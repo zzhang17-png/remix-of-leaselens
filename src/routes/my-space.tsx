@@ -24,7 +24,7 @@ export const Route = createFileRoute("/my-space")({
       },
     ],
   }),
-  component: MySpace;
+  component: MySpace,
 });
 
 const TABS = ["Saved", "Tours & Notes", "Preferences"] as const;
