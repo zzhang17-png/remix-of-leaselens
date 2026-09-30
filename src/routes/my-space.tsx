@@ -118,7 +118,7 @@ function SavedTab() {
                   search={{ section: "overview" }}
                   className="inline-flex h-8 items-center rounded-lg border border-input px-3 text-[13px] font-medium"
                 >
-                  Plan Tour
+                  Open to plan tour
                 </Link>
                 <Button size="sm" variant="ghost" onClick={() => setNotInterested(unit.id)}>
                   Not Interested
