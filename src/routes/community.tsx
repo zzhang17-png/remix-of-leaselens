@@ -212,7 +212,7 @@ function ComposeDialog({
     alertSource?: "Resident-reported";
     alertActive?: boolean;
     sold?: boolean;
-    photo?: string;
+    photo?: string | undefined;
   }) => void;
 }) {
   const [title, setTitle] = useState("");

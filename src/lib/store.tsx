@@ -58,7 +58,7 @@ const initialState: State = {
 export interface Toast {
   id: number;
   message: string;
-  undo?: () => void;
+  undo?: (() => void) | undefined;
 }
 
 interface Ctx {

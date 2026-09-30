@@ -23,7 +23,7 @@ type SectionKey = (typeof SECTIONS)[number]["key"];
 
 export const Route = createFileRoute("/unit/$unitId")({
   validateSearch: (search: Record<string, unknown>): { section?: SectionKey } => {
-    const s = search.section;
+    const s = search['section'];
     const valid = SECTIONS.some((x) => x.key === s);
     return valid ? { section: s as SectionKey } : {};
   },

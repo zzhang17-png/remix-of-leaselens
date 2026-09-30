@@ -20,7 +20,7 @@ export interface CostProfile {
   /** eligible rent credits keyed by 1-indexed lease month */
   credits: { month: number; amount: number }[];
   deposit: { refundable: number; nonrefundable: number };
-  referralBonus?: number;
+  referralBonus?: number | undefined;
 }
 
 export interface Poi {
@@ -106,8 +106,8 @@ export interface Concern {
   text: string;
   date: string;
   resolved: boolean;
-  answer?: string;
-  sourceRef?: string;
+  answer?: string | undefined;
+  sourceRef?: string | undefined;
 }
 
 export interface Observation {
@@ -121,7 +121,7 @@ export interface Observation {
   glare: boolean;
   obstructions: string;
   notes: string;
-  photo?: string;
+  photo?: string | undefined;
 }
 
 export type ChecklistStatus =
@@ -136,8 +136,8 @@ export interface ChecklistItem {
   question: string;
   status: ChecklistStatus;
   answer: string;
-  custom?: boolean;
-  includeInCompare?: boolean;
+  custom?: boolean | undefined;
+  includeInCompare?: boolean | undefined;
 }
 
 export interface Tour {
@@ -155,7 +155,7 @@ export interface CostAssumptions {
   parkingOn: boolean;
   petOn: boolean;
   overrides: Partial<Record<"rent" | "requiredFees" | "utilities" | "insurance" | "parking" | "petRent", number>>;
-  leaseMonths?: number;
+  leaseMonths?: number | undefined;
 }
 
 export interface SunScenario {
@@ -192,15 +192,15 @@ export interface CommunityPost {
   body: string;
   author: string;
   date: string;
-  alertSource?: "Property-issued" | "Resident-reported";
-  alertActive?: boolean;
-  price?: number;
-  condition?: string;
-  pickupArea?: string;
-  sold?: boolean;
-  photo?: string;
-  reported?: boolean;
-  mine?: boolean;
+  alertSource?: "Property-issued" | "Resident-reported" | undefined;
+  alertActive?: boolean | undefined;
+  price?: number | undefined;
+  condition?: string | undefined;
+  pickupArea?: string | undefined;
+  sold?: boolean | undefined;
+  photo?: string | undefined;
+  reported?: boolean | undefined;
+  mine?: boolean | undefined;
 }
 
 export interface FeedbackEntry {

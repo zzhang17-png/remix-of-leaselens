@@ -452,7 +452,7 @@ function RecordLightDialog({
     glare: boolean;
     obstructions: string;
     notes: string;
-    photo?: string;
+    photo?: string | undefined;
   }) => void;
 }) {
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
