@@ -1,0 +1,219 @@
+import { Link } from "@tanstack/react-router";
+import { useState, type ReactNode } from "react";
+import { useStore } from "@/lib/store";
+import { Button, Field, Input, Select, Textarea } from "./ui";
+import { cn } from "@/lib/utils";
+
+const tabs = [
+  { to: "/", label: "Discover", icon: "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" },
+  { to: "/compare", label: "Compare", icon: "M4 6h7M4 12h7M4 18h7M17 4v16M14 8l3-3 3 3" },
+  {
+    to: "/community",
+    label: "Community",
+    icon: "M4 20v-1a4 4 0 0 1 4-4h2a4 4 0 0 1 4 4v1M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM17 20v-1a4 4 0 0 0-3-3.9M15 5.1a3 3 0 0 1 0 5.8",
+  },
+  {
+    to: "/my-space",
+    label: "My Space",
+    icon: "M5 21V8l7-5 7 5v13M10 21v-6h4v6",
+  },
+] as const;
+
+function Icon({ d }: { d: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-5 w-5 shrink-0"
+      aria-hidden="true"
+    >
+      <path d={d} />
+    </svg>
+  );
+}
+
+export function Shell({ children }: { children: ReactNode }) {
+  const { state, toasts, dismissToast } = useStore();
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
+
+  return (
+    <div className="min-h-screen pb-20 md:pb-0">
+      <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur">
+        <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 sm:px-6">
+          <div className="flex min-w-0 items-center gap-3">
+            <Link to="/" className="flex min-w-0 items-center gap-2">
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground">
+                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8">
+                  <circle cx="11" cy="11" r="6" />
+                  <path d="M20 20l-4.5-4.5" strokeLinecap="round" />
+                </svg>
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate text-[15px] leading-tight font-semibold">
+                  Lease Lens
+                </span>
+                <span className="hidden text-xs text-muted-foreground sm:block">
+                  See beyond the listing.
+                </span>
+              </span>
+            </Link>
+            <nav className="ml-4 hidden items-center gap-1 md:flex">
+              {tabs.map((t) => (
+                <Link
+                  key={t.to}
+                  to={t.to}
+                  activeOptions={{ exact: t.to === "/" }}
+                  className="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary/60 data-[status=active]:bg-secondary data-[status=active]:text-secondary-foreground"
+                >
+                  {t.label}
+                  {t.to === "/compare" && state.compare.length > 0 ? (
+                    <span className="ml-1.5 rounded-full bg-primary px-1.5 text-xs text-primary-foreground tnum">
+                      {state.compare.length}
+                    </span>
+                  ) : null}
+                </Link>
+              ))}
+            </nav>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="rounded-full border border-border bg-card px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
+              Demo data
+            </span>
+            <Button size="sm" variant="outline" onClick={() => setFeedbackOpen(true)}>
+              Feedback
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">{children}</main>
+
+      <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-border bg-card md:hidden">
+        {tabs.map((t) => (
+          <Link
+            key={t.to}
+            to={t.to}
+            activeOptions={{ exact: t.to === "/" }}
+            className="flex min-h-14 flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium text-muted-foreground data-[status=active]:text-primary"
+          >
+            <Icon d={t.icon} />
+            {t.label}
+          </Link>
+        ))}
+      </nav>
+
+      <div className="pointer-events-none fixed inset-x-0 bottom-20 z-40 flex flex-col items-center gap-2 px-4 md:bottom-6">
+        {toasts.map((t) => (
+          <div
+            key={t.id}
+            role="status"
+            className="pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 text-sm shadow-[var(--shadow-float)]"
+          >
+            <span className="min-w-0 flex-1">{t.message}</span>
+            {t.undo ? (
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => {
+                  t.undo?.();
+                  dismissToast(t.id);
+                }}
+              >
+                Undo
+              </Button>
+            ) : null}
+            <button
+              onClick={() => dismissToast(t.id)}
+              aria-label="Dismiss"
+              className="text-muted-foreground"
+            >
+              ✕
+            </button>
+          </div>
+        ))}
+      </div>
+
+      {feedbackOpen ? <FeedbackDialog onClose={() => setFeedbackOpen(false)} /> : null}
+    </div>
+  );
+}
+
+function FeedbackDialog({ onClose }: { onClose: () => void }) {
+  const { addFeedback } = useStore();
+  const [kind, setKind] = useState("Suggestion");
+  const [description, setDescription] = useState("");
+  const [reference, setReference] = useState("");
+
+  return (
+    <Dialog title="Send feedback" onClose={onClose}>
+      <div className="space-y-3">
+        <Field label="Type">
+          <Select value={kind} onChange={(e) => setKind(e.target.value)}>
+            <option>Suggestion</option>
+            <option>Bug</option>
+            <option>Incorrect information</option>
+            <option>Other</option>
+          </Select>
+        </Field>
+        <Field label="Description">
+          <Textarea value={description} onChange={(e) => setDescription(e.target.value)} />
+        </Field>
+        <Field label="Page or unit reference" hint="Optional">
+          <Input value={reference} onChange={(e) => setReference(e.target.value)} />
+        </Field>
+        <div className="flex justify-end gap-2">
+          <Button variant="ghost" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button
+            disabled={!description.trim()}
+            onClick={() => {
+              addFeedback({ kind, description, reference });
+              onClose();
+            }}
+          >
+            Save feedback
+          </Button>
+        </div>
+      </div>
+    </Dialog>
+  );
+}
+
+export function Dialog({
+  title,
+  onClose,
+  children,
+  wide,
+}: {
+  title: string;
+  onClose: () => void;
+  children: ReactNode;
+  wide?: boolean;
+}) {
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-foreground/30 p-0 sm:items-center sm:p-6">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        className={cn(
+          "max-h-[90vh] w-full overflow-y-auto rounded-t-2xl border border-border bg-card p-5 shadow-[var(--shadow-float)] sm:rounded-2xl",
+          wide ? "max-w-3xl" : "max-w-lg",
+        )}
+      >
+        <div className="mb-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+          <h2 className="truncate text-lg font-semibold">{title}</h2>
+          <button onClick={onClose} aria-label="Close" className="text-muted-foreground">
+            ✕
+          </button>
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
