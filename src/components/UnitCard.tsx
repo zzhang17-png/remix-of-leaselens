@@ -93,11 +93,13 @@ export function UnitCard({
           >
             {inCompare ? "In Compare" : "Add to Compare"}
           </Button>
-          <Button size="sm" variant="ghost" asChild={false}>
-            <Link to="/unit/$unitId" params={{ unitId: unit.id }}>
-              View unit
-            </Link>
-          </Button>
+          <Link
+            to="/unit/$unitId"
+            params={{ unitId: unit.id }}
+            className="inline-flex h-8 items-center rounded-lg px-3 text-[13px] font-medium text-primary hover:bg-secondary/60"
+          >
+            View unit
+          </Link>
         </div>
       </div>
     </article>
