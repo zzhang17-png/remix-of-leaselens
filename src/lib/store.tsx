@@ -1,0 +1,336 @@
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { defaultPreferences, generateChecklist, seedCommunity } from "./data";
+import type {
+  ChecklistItem,
+  CommunityPost,
+  Concern,
+  CostAssumptions,
+  FeedbackEntry,
+  Observation,
+  Preferences,
+  SavedStatus,
+  SavedUnit,
+  SunScenario,
+  Tour,
+} from "./types";
+
+const KEY = "lease-lens-v1";
+
+interface State {
+  preferences: Preferences;
+  saved: SavedUnit[];
+  compare: string[];
+  costAssumptions: Record<string, CostAssumptions>;
+  sunScenarios: Record<string, SunScenario>;
+  compareScenarios: Record<string, SunScenario>;
+  tours: Tour[];
+  observations: Observation[];
+  concerns: Concern[];
+  community: CommunityPost[];
+  feedback: FeedbackEntry[];
+  notInterestedSent: string[];
+}
+
+const initialState: State = {
+  preferences: defaultPreferences,
+  saved: [],
+  compare: [],
+  costAssumptions: {},
+  sunScenarios: {},
+  compareScenarios: {},
+  tours: [],
+  observations: [],
+  concerns: [],
+  community: seedCommunity,
+  feedback: [],
+  notInterestedSent: [],
+};
+
+export interface Toast {
+  id: number;
+  message: string;
+  undo?: () => void;
+}
+
+interface Ctx {
+  state: State;
+  hydrated: boolean;
+  update: (fn: (s: State) => State) => void;
+  toggleSave: (unitId: string) => void;
+  isSaved: (unitId: string) => boolean;
+  setStatus: (unitId: string, status: SavedStatus) => void;
+  removeSaved: (unitId: string) => void;
+  toggleCompare: (unitId: string) => void;
+  setCompare: (ids: string[]) => void;
+  setAssumptions: (unitId: string, a: CostAssumptions) => void;
+  setScenario: (unitId: string, s: SunScenario) => void;
+  useScenarioInCompare: (unitId: string) => void;
+  addConcern: (c: Omit<Concern, "id" | "date">) => void;
+  updateConcern: (id: string, patch: Partial<Concern>) => void;
+  addObservation: (o: Omit<Observation, "id">) => void;
+  updateObservation: (id: string, patch: Partial<Observation>) => void;
+  removeObservation: (id: string) => void;
+  planTour: (unitId: string, date: string, time: string) => void;
+  updateTour: (id: string, patch: Partial<Tour>) => void;
+  updateChecklistItem: (tourId: string, itemId: string, patch: Partial<ChecklistItem>) => void;
+  addChecklistItem: (tourId: string, question: string, topic: string) => void;
+  addPost: (p: Omit<CommunityPost, "id" | "date">) => void;
+  updatePost: (id: string, patch: Partial<CommunityPost>) => void;
+  addFeedback: (f: Omit<FeedbackEntry, "id" | "date">) => void;
+  setPreferences: (p: Preferences) => void;
+  resetDemo: () => void;
+  toast: (message: string, undo?: () => void) => void;
+  toasts: Toast[];
+  dismissToast: (id: number) => void;
+}
+
+const StoreContext = createContext<Ctx | null>(null);
+
+const uid = () => Math.random().toString(36).slice(2, 10);
+const today = () => new Date().toISOString().slice(0, 10);
+
+export function StoreProvider({ children }: { children: ReactNode }) {
+  const [state, setState] = useState<State>(initialState);
+  const [hydrated, setHydrated] = useState(false);
+  const [toasts, setToasts] = useState<Toast[]>([]);
+  const toastId = useRef(0);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw) setState({ ...initialState, ...(JSON.parse(raw) as State) });
+    } catch {
+      /* ignore corrupt storage */
+    }
+    setHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state));
+    } catch {
+      setToasts((t) => [
+        ...t,
+        { id: ++toastId.current, message: "Storage is full — photos may not be saved." },
+      ]);
+    }
+  }, [state, hydrated]);
+
+  const update = useCallback((fn: (s: State) => State) => setState(fn), []);
+
+  const toast = useCallback((message: string, undo?: () => void) => {
+    const id = ++toastId.current;
+    setToasts((t) => [...t, { id, message, undo }]);
+    setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 7000);
+  }, []);
+
+  const dismissToast = useCallback(
+    (id: number) => setToasts((t) => t.filter((x) => x.id !== id)),
+    [],
+  );
+
+  const value = useMemo<Ctx>(() => {
+    const isSaved = (unitId: string) => state.saved.some((s) => s.unitId === unitId);
+
+    return {
+      state,
+      hydrated,
+      update,
+      toasts,
+      toast,
+      dismissToast,
+      isSaved,
+      toggleSave(unitId) {
+        const existing = state.saved.find((s) => s.unitId === unitId);
+        if (existing) {
+          setState((s) => ({ ...s, saved: s.saved.filter((x) => x.unitId !== unitId) }));
+          toast("Removed from Saved. Tour notes kept.", () =>
+            setState((s) => ({ ...s, saved: [...s.saved, existing] })),
+          );
+        } else {
+          const entry: SavedUnit = { unitId, status: "Considering", savedAt: today() };
+          setState((s) => ({ ...s, saved: [...s.saved, entry] }));
+          toast("Saved to My Space.", () =>
+            setState((s) => ({ ...s, saved: s.saved.filter((x) => x.unitId !== unitId) })),
+          );
+        }
+      },
+      setStatus(unitId, status) {
+        setState((s) => ({
+          ...s,
+          saved: s.saved.some((x) => x.unitId === unitId)
+            ? s.saved.map((x) => (x.unitId === unitId ? { ...x, status } : x))
+            : [...s.saved, { unitId, status, savedAt: today() }],
+        }));
+      },
+      removeSaved(unitId) {
+        const existing = state.saved.find((s) => s.unitId === unitId);
+        setState((s) => ({ ...s, saved: s.saved.filter((x) => x.unitId !== unitId) }));
+        toast("Removed from Saved. Tour notes kept.", () => {
+          if (existing) setState((s) => ({ ...s, saved: [...s.saved, existing] }));
+        });
+      },
+      toggleCompare(unitId) {
+        setState((s) => {
+          if (s.compare.includes(unitId))
+            return { ...s, compare: s.compare.filter((x) => x !== unitId) };
+          if (s.compare.length >= 3) {
+            toast("Compare holds three units — choose one to replace.");
+            return s;
+          }
+          return { ...s, compare: [...s.compare, unitId] };
+        });
+      },
+      setCompare(ids) {
+        setState((s) => ({ ...s, compare: ids.slice(0, 3) }));
+      },
+      setAssumptions(unitId, a) {
+        setState((s) => ({ ...s, costAssumptions: { ...s.costAssumptions, [unitId]: a } }));
+      },
+      setScenario(unitId, sc) {
+        setState((s) => ({ ...s, sunScenarios: { ...s.sunScenarios, [unitId]: sc } }));
+      },
+      useScenarioInCompare(unitId) {
+        setState((s) => {
+          const sc = s.sunScenarios[unitId];
+          if (!sc) return s;
+          return { ...s, compareScenarios: { ...s.compareScenarios, [unitId]: sc } };
+        });
+        toast("Custom scenario now used in Compare.");
+      },
+      addConcern(c) {
+        setState((s) => ({
+          ...s,
+          concerns: [...s.concerns, { ...c, id: uid(), date: today() }],
+        }));
+        toast("Concern saved to My Space.");
+      },
+      updateConcern(id, patch) {
+        setState((s) => ({
+          ...s,
+          concerns: s.concerns.map((c) => (c.id === id ? { ...c, ...patch } : c)),
+        }));
+      },
+      addObservation(o) {
+        setState((s) => ({ ...s, observations: [...s.observations, { ...o, id: uid() }] }));
+        toast("Observation recorded.");
+      },
+      updateObservation(id, patch) {
+        setState((s) => ({
+          ...s,
+          observations: s.observations.map((o) => (o.id === id ? { ...o, ...patch } : o)),
+        }));
+      },
+      removeObservation(id) {
+        const existing = state.observations.find((o) => o.id === id);
+        setState((s) => ({ ...s, observations: s.observations.filter((o) => o.id !== id) }));
+        toast("Observation deleted.", () => {
+          if (existing)
+            setState((s) => ({ ...s, observations: [...s.observations, existing] }));
+        });
+      },
+      planTour(unitId, date, time) {
+        const checklist: ChecklistItem[] = generateChecklist(unitId).map((q) => ({
+          id: uid(),
+          topic: q.topic,
+          question: q.question,
+          status: "To check",
+          answer: "",
+        }));
+        setState((s) => ({
+          ...s,
+          tours: [
+            ...s.tours,
+            { id: uid(), unitId, date, time, completed: false, rating: null, notes: "", checklist },
+          ],
+          saved: s.saved.some((x) => x.unitId === unitId)
+            ? s.saved.map((x) => (x.unitId === unitId ? { ...x, status: "Tour planned" } : x))
+            : [...s.saved, { unitId, status: "Tour planned", savedAt: today() }],
+        }));
+        toast("Tour planned in this demo — nothing was booked with the property.");
+      },
+      updateTour(id, patch) {
+        setState((s) => ({
+          ...s,
+          tours: s.tours.map((t) => (t.id === id ? { ...t, ...patch } : t)),
+        }));
+      },
+      updateChecklistItem(tourId, itemId, patch) {
+        setState((s) => ({
+          ...s,
+          tours: s.tours.map((t) =>
+            t.id === tourId
+              ? {
+                  ...t,
+                  checklist: t.checklist.map((c) => (c.id === itemId ? { ...c, ...patch } : c)),
+                }
+              : t,
+          ),
+        }));
+      },
+      addChecklistItem(tourId, question, topic) {
+        setState((s) => ({
+          ...s,
+          tours: s.tours.map((t) =>
+            t.id === tourId
+              ? {
+                  ...t,
+                  checklist: [
+                    ...t.checklist,
+                    { id: uid(), topic, question, status: "To check", answer: "", custom: true },
+                  ],
+                }
+              : t,
+          ),
+        }));
+      },
+      addPost(p) {
+        setState((s) => ({
+          ...s,
+          community: [{ ...p, id: uid(), date: today(), mine: true }, ...s.community],
+        }));
+        toast("Posted in this demo — stored on this device only.");
+      },
+      updatePost(id, patch) {
+        setState((s) => ({
+          ...s,
+          community: s.community.map((p) => (p.id === id ? { ...p, ...patch } : p)),
+        }));
+      },
+      addFeedback(f) {
+        setState((s) => ({ ...s, feedback: [...s.feedback, { ...f, id: uid(), date: today() }] }));
+        toast("Feedback saved in this demo.");
+      },
+      setPreferences(p) {
+        setState((s) => ({ ...s, preferences: p }));
+      },
+      resetDemo() {
+        setState(initialState);
+        try {
+          localStorage.removeItem(KEY);
+        } catch {
+          /* ignore */
+        }
+        toast("Demo data reset.");
+      },
+    };
+  }, [state, hydrated, toasts, toast, dismissToast, update]);
+
+  return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
+}
+
+export function useStore(): Ctx {
+  const ctx = useContext(StoreContext);
+  if (!ctx) throw new Error("useStore must be used inside StoreProvider");
+  return ctx;
+}
