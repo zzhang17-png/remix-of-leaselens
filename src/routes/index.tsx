@@ -5,6 +5,7 @@ import { computeCost, defaultAssumptions } from "@/lib/cost";
 import { useStore } from "@/lib/store";
 import { DemoMap } from "@/components/DemoMap";
 import { UnitCard } from "@/components/UnitCard";
+import { ProblemSection } from "@/components/ProblemSection";
 import { Button, Field, Input, Pill, Select } from "@/components/ui";
 
 export const Route = createFileRoute("/")({
@@ -121,7 +122,8 @@ function Discover() {
 
   return (
     <div className="space-y-6">
-      <section className="grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+      <ProblemSection />
+      <section id="discover" className="grid scroll-mt-24 gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <div>
           <h1 className="text-3xl font-semibold text-balance sm:text-4xl">
             See the light. Know the cost. Find your fit.
