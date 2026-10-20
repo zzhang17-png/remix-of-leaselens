@@ -7,6 +7,7 @@ import { useStore } from "@/lib/store";
 import { Button, Empty, Pill, Toggle } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import type { Unit } from "@/lib/types";
+import { AIComparison } from "@/components/AIComparison";
 
 export const Route = createFileRoute("/compare")({
   head: () => ({
@@ -18,6 +19,8 @@ export const Route = createFileRoute("/compare")({
           "Compare two or three demo apartments side by side on cost, light, space, commute and your own notes.",
       },
       { property: "og:title", content: "Compare units — Lease Lens" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       {
         property: "og:description",
         content: "Side-by-side cost, sunlight and open questions for your shortlisted apartments.",
@@ -186,6 +189,8 @@ function ComparePage() {
         <Toggle label="Show Priority Rows First" checked={priorityFirst} onChange={setPriorityFirst} />
       </div>
 
+      <AIComparison />
+
       {selected.length === 1 ? (
         <div className="surface p-4 text-sm">
           <p className="font-medium">Add another unit</p>
@@ -238,7 +243,7 @@ function ComparePage() {
                   </th>
                   {values.map((v, i) => (
                     <td
-                      key={selected[i]!.id}
+                      key={selected[i]?.id ?? i}
                       className={cn(
                         "border-l border-border px-3 py-3 tnum",
                         v.tone === "concern" && "text-concern",
