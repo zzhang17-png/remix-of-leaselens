@@ -11,11 +11,13 @@ export function UnitCard({
   selected,
   onSelect,
   match,
+  fromAI = false,
 }: {
   unit: Unit;
   selected?: boolean;
   onSelect?: () => void;
   match?: Match | undefined;
+  fromAI?: boolean;
 }) {
   const { state, toggleSave, isSaved, toggleCompare } = useStore();
   const cost =
@@ -27,7 +29,12 @@ export function UnitCard({
       onMouseEnter={onSelect}
       className={cn("surface overflow-hidden transition-shadow", selected && "ring-2 ring-primary")}
     >
-      <Link to="/unit/$unitId" params={{ unitId: unit.id }} className="block">
+      <Link
+        to="/unit/$unitId"
+        params={{ unitId: unit.id }}
+        search={fromAI ? { fromAI: true } : {}}
+        className="block"
+      >
         <img
           src={unit.photo}
           alt={`${unit.building} unit ${unit.unit}`}
@@ -49,6 +56,7 @@ export function UnitCard({
             <Link
               to="/unit/$unitId"
               params={{ unitId: unit.id }}
+              search={fromAI ? { fromAI: true } : {}}
               className="block truncate text-base font-semibold hover:underline"
             >
               {unit.building} · {unit.unit}
@@ -124,9 +132,10 @@ export function UnitCard({
           <Link
             to="/unit/$unitId"
             params={{ unitId: unit.id }}
+            search={fromAI ? { fromAI: true } : {}}
             className="inline-flex h-8 items-center rounded-lg px-3 text-[13px] font-medium text-primary hover:bg-secondary/60"
           >
-            View unit
+            {fromAI ? "View Details" : "View unit"}
           </Link>
         </div>
       </div>

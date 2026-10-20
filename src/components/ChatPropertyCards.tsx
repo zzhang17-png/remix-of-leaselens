@@ -13,7 +13,7 @@ export function ChatPropertyCards({ output }: { output: unknown }) {
       className="mt-4 grid min-w-0 gap-4 md:grid-cols-2 xl:grid-cols-3"
     >
       {matches.map((match) => (
-        <UnitCard key={match.unit.id} unit={match.unit} match={match} />
+        <UnitCard key={match.unit.id} unit={match.unit} match={match} fromAI />
       ))}
     </div>
   );

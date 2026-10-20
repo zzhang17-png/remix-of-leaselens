@@ -1,4 +1,7 @@
 # Lease Lens AI discovery
+- [x] Restore independent manual Discover and add AI workspace entry.
+- [x] Add full-screen chat, quick actions, message-bound cards and property-details return.
+- [x] Verify isolated filters, shared Save/Compare, persistence, resets and mobile navigation.
 - [x] Integrate compact expandable AI chat into original Discover with one criteria/results state.
 - [x] Synchronize manual controls, preserve listing/map actions, and retire separate AI navigation.
 - [x] Verify AI refinement, manual edits, resets, persistence, and desktop/mobile layouts.

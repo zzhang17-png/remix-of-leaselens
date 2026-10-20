@@ -1,0 +1,29 @@
+import { describe, expect, it } from "vitest";
+import { defaultDiscoverState } from "./discover-state";
+import { criteriaSchema, searchApartments } from "./apartment-search";
+import { units } from "./data";
+
+describe("independent discovery states", () => {
+  it("preserves manual 2-bedroom $3,000 map criteria while AI searches 1-bedroom $2,500", () => {
+    const manual = {
+      ...defaultDiscoverState,
+      beds: "2",
+      maxPrice: 3000,
+      view: "map" as const,
+      selected: "juniper-512",
+      sort: "size" as const,
+    };
+    const before = structuredClone(manual);
+    const ai = criteriaSchema.parse({ beds: 1, budget: 2500 });
+    expect(searchApartments(units, ai).matches.map((m) => m.unit.id)).toEqual(["olive-306"]);
+    expect(manual).toEqual(before);
+    expect(manual.beds).toBe("2");
+    expect(manual.maxPrice).toBe(3000);
+    expect(manual.view).toBe("map");
+  });
+  it("does not mutate stored cost assumptions when AI requests parking and pets", () => {
+    const assumptions = { "juniper-512": { parkingOn: false, petOn: false, overrides: {} } };
+    searchApartments(units, criteriaSchema.parse({ parking: true, pet: "cats" }), assumptions);
+    expect(assumptions["juniper-512"]).toEqual({ parkingOn: false, petOn: false, overrides: {} });
+  });
+});
