@@ -1,4 +1,9 @@
 # Lease Lens AI discovery
+- [x] Unify all screens and overlays into a centered portrait app.
+- [x] Redesign mock map with grouped price markers and detail return.
+- [x] Add browser-saved mock Mail, Calendar, checklists and confirmed verification actions.
+- [x] Connect immersive scripted voice to shared chat and mock actions.
+- [x] Test complete noise-verification journey, persistence and portrait layouts.
 - [x] Add mobile welcome, guest onboarding, optional real accounts and Profile preference editing.
 - [x] Expand fictional inventory by ten listings with consistent costs and images.
 - [x] Simplify mobile Discover, navigation and details while preserving existing tools and narrative.

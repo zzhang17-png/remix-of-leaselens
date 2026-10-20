@@ -35,9 +35,9 @@ export function Shell({ children }: { children: ReactNode }) {
   const [feedbackOpen, setFeedbackOpen] = useState(false);
 
   return (
-    <div className="app-shell min-h-screen pb-20 md:pb-0">
+    <div className="app-shell phone-surface min-h-screen pb-20">
       <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur">
-        <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 sm:px-6">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3">
           <div className="flex min-w-0 items-center gap-3">
             <Link to="/" className="flex min-w-0 items-center gap-2">
               <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground">
@@ -56,12 +56,12 @@ export function Shell({ children }: { children: ReactNode }) {
                 <span className="block truncate text-[15px] leading-tight font-semibold">
                   Lease Lens
                 </span>
-                <span className="hidden text-xs text-muted-foreground sm:block">
+                <span className="hidden text-xs text-muted-foreground">
                   See beyond the listing.
                 </span>
               </span>
             </Link>
-            <nav className="ml-4 hidden items-center gap-1 md:flex">
+            <nav className="hidden">
               {tabs.map((t) => (
                 <Link
                   key={t.to}
@@ -83,17 +83,17 @@ export function Shell({ children }: { children: ReactNode }) {
             <span className="rounded-full border border-border bg-card px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
               Demo data
             </span>
-            {renter.user ? <Link to="/profile" className="hidden text-sm text-primary sm:block">Account</Link> : <Link to="/auth" search={{mode:"login"}} className="hidden text-sm text-primary sm:block">Log In</Link>}
-            <Button size="sm" className="hidden sm:inline-flex" variant="outline" onClick={() => setFeedbackOpen(true)}>
+            {renter.user ? <Link to="/profile" className="hidden">Account</Link> : <Link to="/auth" search={{mode:"login"}} className="hidden">Log In</Link>}
+            <Button size="sm" className="hidden" variant="outline" onClick={() => setFeedbackOpen(true)}>
               Feedback
             </Button>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 py-5 sm:px-6">{children}</main>
+      <main className="px-4 py-5">{children}</main>
 
-      <nav className="bottom-nav fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-border bg-card md:hidden">
+      <nav className="bottom-nav fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-border bg-card">
         {tabs.map((t) => (
           <Link
             key={t.to}
@@ -197,7 +197,7 @@ export function Dialog({
   wide?: boolean;
 }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-foreground/30 p-0 sm:items-center sm:p-6">
+    <div className="fixed inset-0 z-[80] flex items-end justify-center bg-foreground/30 p-0 sm:items-center sm:p-6">
       <div
         role="dialog"
         aria-modal="true"

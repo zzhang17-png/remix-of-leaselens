@@ -4,6 +4,7 @@ import { criteriaSchema, emptyCriteria, type SearchCriteria } from "./apartment-
 import { chatEventSchema } from "./chat-contract";
 import { useStore } from "./store";
 import { JOURNEY_KEY } from "./demo-preferences";
+import { isNoiseVerification } from "./mock-tools";
 
 const KEY = "lease-lens-ai-search-v1";
 export function useApartmentChat(visibleIds: string[] | (() => string[]), comparisonMode = false) {
@@ -75,6 +76,16 @@ export function useApartmentChat(visibleIds: string[] | (() => string[]), compar
       };
       const assistantId = crypto.randomUUID();
       const history = [...messagesRef.current, user];
+      if (isNoiseVerification(content)) {
+        const reply: UIMessage = { id: assistantId, role: "assistant", parts: [
+          { type: "text", text: "I can't confirm whether Solana Court 804 is quiet at night based on the available listing information. The demo listing reports street noise on the west face on Friday–Saturday nights; this is not a guarantee of unit-level conditions. But I can help you verify it before making a decision." },
+          { type: "dynamic-tool", toolName: "verify_property", toolCallId: assistantId, state: "output-available", input: { request: content }, output: { unitId: "solana-804" } },
+        ] };
+        messagesRef.current = [...history, reply];
+        setMessages(messagesRef.current);
+        setStatus("ready");
+        return;
+      }
       setMessages([
         ...history,
         {
@@ -232,6 +243,11 @@ export function useApartmentChat(visibleIds: string[] | (() => string[]), compar
     storageError,
     ready,
     send,
+    confirmLocal: (text: string) => {
+      const message: UIMessage = { id: crypto.randomUUID(), role: "assistant", parts: [{ type: "text", text: `${text} This is a local demo action; nothing was sent or booked.` }] };
+      messagesRef.current = [...messagesRef.current, message];
+      setMessages(messagesRef.current);
+    },
     reset,
     textarea,
     stop: () => abort.current?.abort(),

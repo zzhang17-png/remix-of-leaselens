@@ -46,7 +46,7 @@ export function ApartmentWorkspaceProvider({ children }: { children: ReactNode }
     requestAnimationFrame(() => window.scrollTo(0, discoverScroll.current));
   };
   useEffect(() => {
-    if (!visible) return;
+    if (!visible && !voice) return;
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const escape = (e: KeyboardEvent) => {
@@ -58,7 +58,7 @@ export function ApartmentWorkspaceProvider({ children }: { children: ReactNode }
       document.body.style.overflow = previous;
       document.removeEventListener("keydown", escape);
     };
-  }, [visible]);
+  }, [visible, voice]);
   useEffect(() => {
     if (visible && chat.ready && pending.current) {
       const prompt = pending.current;
@@ -86,25 +86,23 @@ export function ApartmentWorkspaceProvider({ children }: { children: ReactNode }
         patchDiscover: (patch) => setDiscover((s) => ({ ...s, ...patch })),
       }}
     >
-      <div inert={visible}>{children}</div>
+      <div inert={visible || voice}>{children}</div>
       {active && (
         <div
           role="dialog"
+          inert={voice}
           aria-modal="true"
           aria-label="AI Apartment Hunter"
-          className={visible ? "ai-workspace fixed inset-0 z-50 flex flex-col bg-background" : "hidden"}
+          className={visible ? "ai-workspace phone-surface fixed inset-0 z-50 flex flex-col bg-background" : "hidden"}
         >
           <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-6">
             <Button variant="ghost" size="sm" onClick={close}>
               <ArrowLeft className="size-4" />
               Back to Discover
             </Button>
-            <span className="hidden text-sm font-semibold sm:block">
-              Lease Lens · Apartment Hunter
-            </span>
           </header>
           <div className="mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col px-4 py-3 sm:px-6">
-            <div className="grid shrink-0 grid-cols-2 gap-1 pb-3 sm:grid-cols-4">
+            <div className="grid shrink-0 grid-cols-2 gap-1 pb-3">
               {[
                 {
                   label: "Best Sunlight",
@@ -146,7 +144,7 @@ export function ApartmentWorkspaceProvider({ children }: { children: ReactNode }
           </div>
         </div>
       )}
-      {voice && <VoiceDemo onClose={() => setVoice(false)} onSelect={(text) => { setVoice(false); open(text); }} />}
+      {voice && pathname === "/" && <VoiceDemo chat={chat} onClose={() => setVoice(false)} onReturn={() => { setVoice(false); open(); }} onSelect={async (text) => { setActive(true); await chat.send(text); }} />}
     </Context.Provider>
   );
 }

@@ -9,6 +9,8 @@ import { LayoutSection } from "@/components/LayoutSection";
 import { Dialog } from "@/components/Shell";
 import { Button, Field, Input, Pill, SourceTag, Textarea } from "@/components/ui";
 import { cn } from "@/lib/utils";
+import { useDemoTools } from "@/components/DemoToolsProvider";
+import { verificationStatus } from "@/lib/mock-tools";
 
 const SECTIONS = [
   { key: "overview", label: "Overview" },
@@ -22,12 +24,13 @@ const SECTIONS = [
 type SectionKey = (typeof SECTIONS)[number]["key"];
 
 export const Route = createFileRoute("/unit/$unitId")({
-  validateSearch: (search: Record<string, unknown>): { section?: SectionKey; fromAI?: boolean } => {
+  validateSearch: (search: Record<string, unknown>): { section?: SectionKey; fromAI?: boolean; fromMap?: boolean } => {
     const s = search["section"];
     const valid = SECTIONS.some((x) => x.key === s);
     return {
       ...(valid ? { section: s as SectionKey } : {}),
       ...(search["fromAI"] === true ? { fromAI: true } : {}),
+      ...(search["fromMap"] === true ? { fromMap: true } : {}),
     };
   },
   loader: ({ params }) => {
@@ -59,7 +62,8 @@ export const Route = createFileRoute("/unit/$unitId")({
 
 function UnitPage() {
   const { unit } = Route.useLoaderData();
-  const { section, fromAI } = Route.useSearch();
+  const { section, fromAI, fromMap } = Route.useSearch();
+  const demo = useDemoTools();
   const navigate = Route.useNavigate();
   const active: SectionKey = section ?? "overview";
   const { state, isSaved, toggleSave, toggleCompare, addConcern } = useStore();
@@ -73,7 +77,7 @@ function UnitPage() {
   return (
     <div className="space-y-5">
       <Link to="/" className="text-sm text-muted-foreground hover:underline">
-        {fromAI ? "← Back to AI Chat" : "← Back to Discover"}
+        {fromAI ? "← Back to AI Chat" : fromMap ? "← Back to Map" : "← Back to Discover"}
       </Link>
 
       <header className="surface overflow-hidden">
@@ -82,7 +86,7 @@ function UnitPage() {
           alt={`${unit.building} unit ${unit.unit}`}
           width={1280}
           height={864}
-          className="aspect-[4/3] w-full object-cover sm:aspect-[21/9]"
+          className="aspect-[4/3] w-full object-cover"
         />
         <div className="grid gap-4 p-4 lg:grid-cols-[minmax(0,1fr)_auto]">
           <div className="min-w-0">
@@ -137,13 +141,18 @@ function UnitPage() {
           </div>
         </div>
       </header>
+      <section className="flex flex-wrap items-center gap-2 border-y border-border py-3" aria-label="Personal verification progress">
+        <Pill tone="sage">{verificationStatus(demo.state,unit.id)}</Pill>
+        <Link to="/verification" search={{unitId:unit.id}} className="text-sm text-primary">Verification checklist →</Link>
+        <p className="w-full text-xs text-muted-foreground">Your progress, not independently verified property facts.</p>
+      </section>
 
       <nav className="flex gap-1 overflow-x-auto rounded-xl border border-border bg-card p-1">
         {SECTIONS.map((s) => (
           <button
             key={s.key}
             onClick={() =>
-              navigate({ search: { section: s.key, ...(fromAI ? { fromAI: true } : {}) } })
+              navigate({ search: { section: s.key, ...(fromAI ? { fromAI: true } : {}), ...(fromMap ? { fromMap: true } : {}) } })
             }
             aria-current={active === s.key}
             className={cn(

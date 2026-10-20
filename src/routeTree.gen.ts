@@ -14,11 +14,14 @@ import { Route as AiSearchRouteImport } from './routes/ai-search'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CommunityRouteImport } from './routes/community'
 import { Route as CompareRouteImport } from './routes/compare'
+import { Route as DemoCalendarRouteImport } from './routes/demo-calendar'
+import { Route as DemoMailRouteImport } from './routes/demo-mail'
 import { Route as MySpaceRouteImport } from './routes/my-space'
 import { Route as ProblemRouteImport } from './routes/problem'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SavedRouteImport } from './routes/saved'
+import { Route as VerificationRouteImport } from './routes/verification'
 import { Route as ApiLeaseChatRouteImport } from './routes/api.lease-chat'
 import { Route as UnitUnitIdRouteImport } from './routes/unit.$unitId'
 
@@ -47,6 +50,16 @@ const CompareRoute = CompareRouteImport.update({
   path: '/compare',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DemoCalendarRoute = DemoCalendarRouteImport.update({
+  id: '/demo-calendar',
+  path: '/demo-calendar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DemoMailRoute = DemoMailRouteImport.update({
+  id: '/demo-mail',
+  path: '/demo-mail',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MySpaceRoute = MySpaceRouteImport.update({
   id: '/my-space',
   path: '/my-space',
@@ -72,6 +85,11 @@ const SavedRoute = SavedRouteImport.update({
   path: '/saved',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VerificationRoute = VerificationRouteImport.update({
+  id: '/verification',
+  path: '/verification',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiLeaseChatRoute = ApiLeaseChatRouteImport.update({
   id: '/api/lease-chat',
   path: '/api/lease-chat',
@@ -89,11 +107,14 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/community': typeof CommunityRoute
   '/compare': typeof CompareRoute
+  '/demo-calendar': typeof DemoCalendarRoute
+  '/demo-mail': typeof DemoMailRoute
   '/my-space': typeof MySpaceRoute
   '/problem': typeof ProblemRoute
   '/profile': typeof ProfileRoute
   '/reset-password': typeof ResetPasswordRoute
   '/saved': typeof SavedRoute
+  '/verification': typeof VerificationRoute
   '/api/lease-chat': typeof ApiLeaseChatRoute
   '/unit/$unitId': typeof UnitUnitIdRoute
 }
@@ -103,11 +124,14 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/community': typeof CommunityRoute
   '/compare': typeof CompareRoute
+  '/demo-calendar': typeof DemoCalendarRoute
+  '/demo-mail': typeof DemoMailRoute
   '/my-space': typeof MySpaceRoute
   '/problem': typeof ProblemRoute
   '/profile': typeof ProfileRoute
   '/reset-password': typeof ResetPasswordRoute
   '/saved': typeof SavedRoute
+  '/verification': typeof VerificationRoute
   '/api/lease-chat': typeof ApiLeaseChatRoute
   '/unit/$unitId': typeof UnitUnitIdRoute
 }
@@ -118,11 +142,14 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/community': typeof CommunityRoute
   '/compare': typeof CompareRoute
+  '/demo-calendar': typeof DemoCalendarRoute
+  '/demo-mail': typeof DemoMailRoute
   '/my-space': typeof MySpaceRoute
   '/problem': typeof ProblemRoute
   '/profile': typeof ProfileRoute
   '/reset-password': typeof ResetPasswordRoute
   '/saved': typeof SavedRoute
+  '/verification': typeof VerificationRoute
   '/api/lease-chat': typeof ApiLeaseChatRoute
   '/unit/$unitId': typeof UnitUnitIdRoute
 }
@@ -134,11 +161,14 @@ export interface FileRouteTypes {
     | '/auth'
     | '/community'
     | '/compare'
+    | '/demo-calendar'
+    | '/demo-mail'
     | '/my-space'
     | '/problem'
     | '/profile'
     | '/reset-password'
     | '/saved'
+    | '/verification'
     | '/api/lease-chat'
     | '/unit/$unitId'
   fileRoutesByTo: FileRoutesByTo
@@ -148,11 +178,14 @@ export interface FileRouteTypes {
     | '/auth'
     | '/community'
     | '/compare'
+    | '/demo-calendar'
+    | '/demo-mail'
     | '/my-space'
     | '/problem'
     | '/profile'
     | '/reset-password'
     | '/saved'
+    | '/verification'
     | '/api/lease-chat'
     | '/unit/$unitId'
   id:
@@ -162,11 +195,14 @@ export interface FileRouteTypes {
     | '/auth'
     | '/community'
     | '/compare'
+    | '/demo-calendar'
+    | '/demo-mail'
     | '/my-space'
     | '/problem'
     | '/profile'
     | '/reset-password'
     | '/saved'
+    | '/verification'
     | '/api/lease-chat'
     | '/unit/$unitId'
   fileRoutesById: FileRoutesById
@@ -177,11 +213,14 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   CommunityRoute: typeof CommunityRoute
   CompareRoute: typeof CompareRoute
+  DemoCalendarRoute: typeof DemoCalendarRoute
+  DemoMailRoute: typeof DemoMailRoute
   MySpaceRoute: typeof MySpaceRoute
   ProblemRoute: typeof ProblemRoute
   ProfileRoute: typeof ProfileRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SavedRoute: typeof SavedRoute
+  VerificationRoute: typeof VerificationRoute
   ApiLeaseChatRoute: typeof ApiLeaseChatRoute
   UnitUnitIdRoute: typeof UnitUnitIdRoute
 }
@@ -223,6 +262,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CompareRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/demo-calendar': {
+      id: '/demo-calendar'
+      path: '/demo-calendar'
+      fullPath: '/demo-calendar'
+      preLoaderRoute: typeof DemoCalendarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/demo-mail': {
+      id: '/demo-mail'
+      path: '/demo-mail'
+      fullPath: '/demo-mail'
+      preLoaderRoute: typeof DemoMailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/my-space': {
       id: '/my-space'
       path: '/my-space'
@@ -258,6 +311,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SavedRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/verification': {
+      id: '/verification'
+      path: '/verification'
+      fullPath: '/verification'
+      preLoaderRoute: typeof VerificationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/lease-chat': {
       id: '/api/lease-chat'
       path: '/api/lease-chat'
@@ -281,11 +341,14 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   CommunityRoute: CommunityRoute,
   CompareRoute: CompareRoute,
+  DemoCalendarRoute: DemoCalendarRoute,
+  DemoMailRoute: DemoMailRoute,
   MySpaceRoute: MySpaceRoute,
   ProblemRoute: ProblemRoute,
   ProfileRoute: ProfileRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SavedRoute: SavedRoute,
+  VerificationRoute: VerificationRoute,
   ApiLeaseChatRoute: ApiLeaseChatRoute,
   UnitUnitIdRoute: UnitUnitIdRoute,
 }
