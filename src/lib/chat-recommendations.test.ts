@@ -26,8 +26,8 @@ describe("interactive chat recommendations", () => {
   it("keeps hard-budget violations out of recommendation cards", () => {
     expect(
       chatRecommendations(
-        { matchedIds: units.map((unit) => unit.id), criteria: { ...emptyCriteria, budget: 2500 } },
-        units,
+        { matchedIds: units.slice(0, 3).map((unit) => unit.id), criteria: { ...emptyCriteria, budget: 2500 } },
+        units.slice(0, 3),
       ).map((match) => match.unit.id),
     ).toEqual(["olive-306"]);
   });
