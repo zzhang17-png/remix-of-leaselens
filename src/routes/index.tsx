@@ -310,7 +310,7 @@ function Discover() {
         </div>
         <div className={view === "list" ? "hidden" : ""}>
           <div>
-            <DemoMap visible={results} selectedId={selected} onSelect={setSelected} />
+            <DemoMap visible={results} selectedId={selected} onSelect={setSelected} zoom={discover.mapZoom} onZoom={(mapZoom)=>patchDiscover({mapZoom})} />
           </div>
         </div>
       </div>

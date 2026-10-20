@@ -46,7 +46,7 @@ export function ApartmentWorkspaceProvider({ children }: { children: ReactNode }
     requestAnimationFrame(() => window.scrollTo(0, discoverScroll.current));
   };
   useEffect(() => {
-    if (!visible) return;
+    if (!visible && !voice) return;
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const escape = (e: KeyboardEvent) => {
@@ -58,7 +58,7 @@ export function ApartmentWorkspaceProvider({ children }: { children: ReactNode }
       document.body.style.overflow = previous;
       document.removeEventListener("keydown", escape);
     };
-  }, [visible]);
+  }, [visible, voice]);
   useEffect(() => {
     if (visible && chat.ready && pending.current) {
       const prompt = pending.current;
@@ -86,7 +86,7 @@ export function ApartmentWorkspaceProvider({ children }: { children: ReactNode }
         patchDiscover: (patch) => setDiscover((s) => ({ ...s, ...patch })),
       }}
     >
-      <div inert={visible}>{children}</div>
+      <div inert={visible || voice}>{children}</div>
       {active && (
         <div
           role="dialog"
