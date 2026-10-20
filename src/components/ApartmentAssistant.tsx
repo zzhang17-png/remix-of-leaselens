@@ -21,7 +21,7 @@ import assistantMark from "@/assets/lease-assistant.png";
 import { ChatPropertyCards } from "./ChatPropertyCards";
 import type { StickToBottomContext } from "use-stick-to-bottom";
 
-export const examplePrompts = [
+const examplePrompts = [
   "Find a sunny 1-bedroom in DTLA under $2,500.",
   "I need a pet-friendly apartment with parking.",
   "Find apartments with the lowest actual monthly cost.",
