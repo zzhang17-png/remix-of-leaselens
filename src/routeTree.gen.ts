@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as CommunityRouteImport } from './routes/community'
 import { Route as CompareRouteImport } from './routes/compare'
 import { Route as MySpaceRouteImport } from './routes/my-space'
+import { Route as ApiLeaseChatRouteImport } from './routes/api.lease-chat'
 import { Route as UnitUnitIdRouteImport } from './routes/unit.$unitId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -35,6 +36,11 @@ const MySpaceRoute = MySpaceRouteImport.update({
   path: '/my-space',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiLeaseChatRoute = ApiLeaseChatRouteImport.update({
+  id: '/api/lease-chat',
+  path: '/api/lease-chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const UnitUnitIdRoute = UnitUnitIdRouteImport.update({
   id: '/unit/$unitId',
   path: '/unit/$unitId',
@@ -46,6 +52,7 @@ export interface FileRoutesByFullPath {
   '/community': typeof CommunityRoute
   '/compare': typeof CompareRoute
   '/my-space': typeof MySpaceRoute
+  '/api/lease-chat': typeof ApiLeaseChatRoute
   '/unit/$unitId': typeof UnitUnitIdRoute
 }
 export interface FileRoutesByTo {
@@ -53,6 +60,7 @@ export interface FileRoutesByTo {
   '/community': typeof CommunityRoute
   '/compare': typeof CompareRoute
   '/my-space': typeof MySpaceRoute
+  '/api/lease-chat': typeof ApiLeaseChatRoute
   '/unit/$unitId': typeof UnitUnitIdRoute
 }
 export interface FileRoutesById {
@@ -61,15 +69,34 @@ export interface FileRoutesById {
   '/community': typeof CommunityRoute
   '/compare': typeof CompareRoute
   '/my-space': typeof MySpaceRoute
+  '/api/lease-chat': typeof ApiLeaseChatRoute
   '/unit/$unitId': typeof UnitUnitIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/community' | '/compare' | '/my-space' | '/unit/$unitId'
+  fullPaths:
+    | '/'
+    | '/community'
+    | '/compare'
+    | '/my-space'
+    | '/api/lease-chat'
+    | '/unit/$unitId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/community' | '/compare' | '/my-space' | '/unit/$unitId'
+  to:
+    | '/'
+    | '/community'
+    | '/compare'
+    | '/my-space'
+    | '/api/lease-chat'
+    | '/unit/$unitId'
   id:
-    '__root__' | '/' | '/community' | '/compare' | '/my-space' | '/unit/$unitId'
+    | '__root__'
+    | '/'
+    | '/community'
+    | '/compare'
+    | '/my-space'
+    | '/api/lease-chat'
+    | '/unit/$unitId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -77,6 +104,7 @@ export interface RootRouteChildren {
   CommunityRoute: typeof CommunityRoute
   CompareRoute: typeof CompareRoute
   MySpaceRoute: typeof MySpaceRoute
+  ApiLeaseChatRoute: typeof ApiLeaseChatRoute
   UnitUnitIdRoute: typeof UnitUnitIdRoute
 }
 
@@ -110,6 +138,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MySpaceRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/lease-chat': {
+      id: '/api/lease-chat'
+      path: '/api/lease-chat'
+      fullPath: '/api/lease-chat'
+      preLoaderRoute: typeof ApiLeaseChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/unit/$unitId': {
       id: '/unit/$unitId'
       path: '/unit/$unitId'
@@ -125,6 +160,7 @@ const rootRouteChildren: RootRouteChildren = {
   CommunityRoute: CommunityRoute,
   CompareRoute: CompareRoute,
   MySpaceRoute: MySpaceRoute,
+  ApiLeaseChatRoute: ApiLeaseChatRoute,
   UnitUnitIdRoute: UnitUnitIdRoute,
 }
 export const routeTree = rootRouteImport
