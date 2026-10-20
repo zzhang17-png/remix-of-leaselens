@@ -1,8 +1,17 @@
 import { useState } from "react";
 import { RotateCcw, SlidersHorizontal, ArrowUp, ArrowRight } from "lucide-react";
-import { Conversation, ConversationContent, ConversationScrollButton } from "./ai-elements/conversation";
+import {
+  Conversation,
+  ConversationContent,
+  ConversationScrollButton,
+} from "./ai-elements/conversation";
 import { Message, MessageContent, MessageResponse } from "./ai-elements/message";
-import { PromptInput, PromptInputTextarea, PromptInputFooter, PromptInputSubmit } from "./ai-elements/prompt-input";
+import {
+  PromptInput,
+  PromptInputTextarea,
+  PromptInputFooter,
+  PromptInputSubmit,
+} from "./ai-elements/prompt-input";
 import { Shimmer } from "./ai-elements/shimmer";
 import { Tool, ToolHeader, ToolContent, ToolInput, ToolOutput } from "./ai-elements/tool";
 import { Button, Field, Input, Select, Pill } from "./ui";
@@ -10,74 +19,350 @@ import { preferenceLabels } from "@/lib/apartment-search";
 import type { useApartmentChat } from "@/lib/use-apartment-chat";
 import assistantMark from "@/assets/lease-assistant.png";
 
-export const examplePrompts = ["Find a sunny 1-bedroom in DTLA under $2,500.", "I need a pet-friendly apartment with parking.", "Find apartments with the lowest actual monthly cost.", "Help me compare my top apartment choices."];
+export const examplePrompts = [
+  "Find a sunny 1-bedroom in DTLA under $2,500.",
+  "I need a pet-friendly apartment with parking.",
+  "Find apartments with the lowest actual monthly cost.",
+  "Help me compare my top apartment choices.",
+];
 
-export function ApartmentAssistant({ chat, compact = false }: { chat: ReturnType<typeof useApartmentChat>; compact?: boolean }) {
+export function ApartmentAssistant({
+  chat,
+  compact = false,
+}: {
+  chat: ReturnType<typeof useApartmentChat>;
+  compact?: boolean;
+}) {
   const [draft, setDraft] = useState("");
   const [editing, setEditing] = useState(false);
   const busy = chat.status === "submitted" || chat.status === "streaming";
   const active = chat.messages.length > 0;
   const c = chat.criteria;
   const patch = (value: Partial<typeof c>) => chat.setCriteria({ ...c, ...value });
-  const submit = async (text: string) => { if (!text.trim() || busy) return; setDraft(""); await chat.send(text); };
+  const submit = async (text: string) => {
+    if (!text.trim() || busy) return;
+    setDraft("");
+    await chat.send(text);
+  };
   return (
     <div className="min-w-0 space-y-4">
-      {(active || compact) && <div className="flex items-center justify-between gap-2 border-b border-border pb-3">
-        <div className="flex items-center gap-2"><img src={assistantMark} alt="" width={40} height={40} className="size-10 object-contain" /><div><p className="font-semibold">Lease Lens</p><p className="text-xs text-muted-foreground">Your apartment hunter</p></div></div>
-        <Button variant="ghost" size="sm" title="Start a new search" aria-label="Start a new search" disabled={busy} onClick={chat.reset}><RotateCcw className="size-4" /></Button>
-      </div>}
-      {active && <Conversation className={compact ? "h-[340px]" : "h-[400px]"}>
-        <ConversationContent className="gap-5 px-0 py-2">
-          {chat.messages.map((message) => <Message key={message.id} from={message.role} className="max-w-full">
-            <MessageContent className="w-full group-[.is-user]:bg-primary group-[.is-user]:text-primary-foreground">
-              {message.parts.map((part, i) => part.type === "text" ? <MessageResponse key={i}>{part.text}</MessageResponse> : part.type === "dynamic-tool" ?
-                <Tool key={i} defaultOpen={false} className="mb-0">
-                  <ToolHeader type="dynamic-tool" toolName={part.toolName} title="Apartment search" state={part.state} />
-                  <ToolContent><ToolInput input={part.input} /><ToolOutput output={part.output} errorText={part.errorText} /></ToolContent>
-                </Tool> : null)}
-            </MessageContent>
-          </Message>)}
-          {chat.status === "submitted" && <Shimmer className="text-sm">Finding your fit…</Shimmer>}
-        </ConversationContent>
-        <ConversationScrollButton />
-      </Conversation>}
+      {(active || compact) && (
+        <div className="flex items-center justify-between gap-2 border-b border-border pb-3">
+          <div className="flex items-center gap-2">
+            <img
+              src={assistantMark}
+              alt=""
+              width={40}
+              height={40}
+              className="size-10 object-contain"
+            />
+            <div>
+              <p className="font-semibold">Lease Lens</p>
+              <p className="text-xs text-muted-foreground">Your apartment hunter</p>
+            </div>
+          </div>
+          <Button
+            variant="ghost"
+            size="sm"
+            title="Start a new search"
+            aria-label="Start a new search"
+            disabled={busy}
+            onClick={chat.reset}
+          >
+            <RotateCcw className="size-4" />
+          </Button>
+        </div>
+      )}
+      {active && (
+        <Conversation className={compact ? "h-[340px]" : "h-[400px]"}>
+          <ConversationContent className="gap-5 px-0 py-2">
+            {chat.messages.map((message) => (
+              <Message key={message.id} from={message.role} className="max-w-full">
+                <MessageContent className="w-full group-[.is-user]:bg-primary group-[.is-user]:text-primary-foreground">
+                  {message.parts.map((part, i) =>
+                    part.type === "text" ? (
+                      <MessageResponse key={i}>{part.text}</MessageResponse>
+                    ) : part.type === "dynamic-tool" ? (
+                      <Tool key={i} defaultOpen={false} className="mb-0">
+                        <ToolHeader
+                          type="dynamic-tool"
+                          toolName={part.toolName}
+                          title="Apartment search"
+                          state={part.state}
+                        />
+                        <ToolContent>
+                          <ToolInput input={part.input} />
+                          <ToolOutput output={part.output} errorText={part.errorText} />
+                        </ToolContent>
+                      </Tool>
+                    ) : null,
+                  )}
+                </MessageContent>
+              </Message>
+            ))}
+            {chat.status === "submitted" && (
+              <Shimmer className="text-sm">Finding your fit…</Shimmer>
+            )}
+          </ConversationContent>
+          <ConversationScrollButton />
+        </Conversation>
+      )}
       <PromptInput onSubmit={({ text }) => submit(text)} className="rounded-lg bg-card shadow-card">
-        <PromptInputTextarea ref={chat.textarea} aria-label="Apartment search message" value={draft} onChange={(e) => setDraft(e.target.value)}
-          placeholder={active || compact ? "Refine your search or ask about the trade-offs…" : "Describe your dream apartment, budget, lifestyle, or must-haves..."}
-          className={active || compact ? "min-h-24 text-sm" : "min-h-32 px-5 pt-5 text-base"} />
+        <PromptInputTextarea
+          ref={chat.textarea}
+          aria-label="Apartment search message"
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          placeholder={
+            active || compact
+              ? "Refine your search or ask about the trade-offs…"
+              : "Describe your dream apartment, budget, lifestyle, or must-haves..."
+          }
+          className={active || compact ? "min-h-24 text-sm" : "min-h-32 px-5 pt-5 text-base"}
+        />
         <PromptInputFooter className="justify-between px-4 pb-4">
           <Pill tone="sage">Demo Data</Pill>
-          <PromptInputSubmit status={chat.status} onStop={chat.stop} disabled={!chat.ready || (!busy && !draft.trim())} className="size-10 rounded-md" title={busy ? "Stop response" : "Search apartments"}>
+          <PromptInputSubmit
+            status={chat.status}
+            onStop={chat.stop}
+            disabled={!chat.ready || (!busy && !draft.trim())}
+            className="size-10 rounded-md"
+            title={busy ? "Stop response" : "Search apartments"}
+          >
             {!busy && <ArrowUp className="size-4" />}
           </PromptInputSubmit>
         </PromptInputFooter>
       </PromptInput>
-      {(chat.error || chat.storageError) && <p role="alert" className="text-sm text-concern">{chat.error || chat.storageError}</p>}
+      {(chat.error || chat.storageError) && (
+        <p role="alert" className="text-sm text-concern">
+          {chat.error || chat.storageError}
+        </p>
+      )}
       <div className="flex flex-wrap gap-2">
-        {(active ? compact ? ["Which is the best value?", "Which has better sunlight?", "What are the biggest downsides?"] : ["Increase my budget to $2,800.", "Only show apartments that allow cats.", "Which one gets the most afternoon sunlight?", "Compare the first two options."] : examplePrompts).map((prompt) =>
-          <Button key={prompt} size="sm" variant="ghost" disabled={busy || !chat.ready} onClick={() => void submit(prompt)} className="h-auto min-h-8 max-w-full justify-start whitespace-normal py-2 text-left text-muted-foreground">
-            <ArrowRight className="size-3 shrink-0" />{prompt}
-          </Button>)}
+        {(active
+          ? compact
+            ? [
+                "Which is the best value?",
+                "Which has better sunlight?",
+                "What are the biggest downsides?",
+              ]
+            : [
+                "Increase my budget to $2,800.",
+                "Only show apartments that allow cats.",
+                "Which one gets the most afternoon sunlight?",
+                "Compare the first two options.",
+              ]
+          : examplePrompts
+        ).map((prompt) => (
+          <Button
+            key={prompt}
+            size="sm"
+            variant="ghost"
+            disabled={busy || !chat.ready}
+            onClick={() => void submit(prompt)}
+            className="h-auto min-h-8 max-w-full justify-start whitespace-normal py-2 text-left text-muted-foreground"
+          >
+            <ArrowRight className="size-3 shrink-0" />
+            {prompt}
+          </Button>
+        ))}
       </div>
       <div className="border-t border-border pt-3">
-        <div className="flex items-center justify-between"><span className="text-xs font-medium text-muted-foreground">Your preferences</span>
-          <Button size="sm" variant="ghost" aria-expanded={editing} onClick={() => setEditing(!editing)}><SlidersHorizontal className="size-4" />Advanced filters</Button></div>
-        <div className="mt-2 flex flex-wrap gap-1.5">{preferenceLabels(c).map((label, i) => <Pill key={`${label}-${i}`} tone="sage">{label}</Pill>)}{!preferenceLabels(c).length && <span className="text-sm text-muted-foreground">No preferences yet</span>}</div>
-        {editing && <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <Field label="Location"><Input value={c.location} onChange={(e) => patch({ location: e.target.value })} placeholder="DTLA" /></Field>
-          <Field label="Budget"><Input type="number" min={0} value={c.budget ?? ""} onChange={(e) => patch({ budget: e.target.value ? Number(e.target.value) : null })} /></Field>
-          <Field label="Price basis"><Select value={c.budgetBasis} onChange={(e) => patch({ budgetBasis: e.target.value === "rent" ? "rent" : "total" })}><option value="total">All-in monthly total</option><option value="rent">Base rent</option></Select></Field>
-          <Field label="Move in by"><Input type="date" value={c.moveIn} onChange={(e) => patch({ moveIn: e.target.value })} /></Field>
-          <Field label="Bedrooms"><Select value={c.beds ?? "any"} onChange={(e) => patch({ beds: e.target.value === "any" ? null : Number(e.target.value) })}><option value="any">Any</option><option value="0">Studio</option><option value="1">1 bedroom</option><option value="2">2 bedrooms</option></Select></Field>
-          <Field label="Bathrooms"><Select value={c.baths ?? "any"} onChange={(e) => patch({ baths: e.target.value === "any" ? null : Number(e.target.value) })}><option value="any">Any</option><option value="1">1+</option><option value="2">2+</option></Select></Field>
-          <Field label="Minimum size"><Input type="number" min={0} value={c.minSize} onChange={(e) => patch({ minSize: Number(e.target.value) })} /></Field>
-          <Field label="Pets"><Select value={c.pet} onChange={(e) => patch({ pet: e.target.value === "cats" ? "cats" : e.target.value === "dogs" ? "dogs" : e.target.value === "pet-friendly" ? "pet-friendly" : "any" })}><option value="any">Any</option><option value="cats">Cats</option><option value="dogs">Dogs</option><option value="pet-friendly">Pet-friendly</option></Select></Field>
-          <Field label="Pet verification"><Select value={String(c.confirmedPetsOnly)} onChange={(e) => patch({ confirmedPetsOnly: e.target.value === "true" })}><option value="false">Include uncertain policies</option><option value="true">Confirmed eligibility only</option></Select></Field>
-          <Field label="Parking"><Select value={String(c.parking)} onChange={(e) => patch({ parking: e.target.value === "true" })}><option value="false">Optional</option><option value="true">Required</option></Select></Field>
-          <Field label="Sunlight"><Select value={c.sunlight} onChange={(e) => patch({ sunlight: e.target.value === "morning" ? "morning" : e.target.value === "afternoon" ? "afternoon" : e.target.value === "bright" ? "bright" : "any" })}><option value="any">Any</option><option value="morning">Morning</option><option value="afternoon">Afternoon</option><option value="bright">Bright daytime</option></Select></Field>
-          <Field label="Required amenities"><Input value={c.amenities.join(", ")} onChange={(e) => patch({ amenities: e.target.value.split(",").map((s) => s.trim()).filter(Boolean) })} placeholder="Gym, In-unit laundry" /></Field>
-          <Button size="sm" variant="outline" disabled={busy} onClick={() => patch({ ...c, location: "", budget: null, beds: null, baths: null, minSize: 0, moveIn: "", pet: "any", parking: false, amenities: [], sunlight: "any", confirmedPetsOnly: false, priorities: [], lifestyle: [], commuteMax: null, sort: "relevance" })}>Reset filters</Button>
-        </div>}
+        <div className="flex items-center justify-between">
+          <span className="text-xs font-medium text-muted-foreground">Your preferences</span>
+          <Button
+            size="sm"
+            variant="ghost"
+            aria-expanded={editing}
+            onClick={() => setEditing(!editing)}
+          >
+            <SlidersHorizontal className="size-4" />
+            Advanced filters
+          </Button>
+        </div>
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {preferenceLabels(c).map((label, i) => (
+            <Pill key={`${label}-${i}`} tone="sage">
+              {label}
+            </Pill>
+          ))}
+          {!preferenceLabels(c).length && (
+            <span className="text-sm text-muted-foreground">No preferences yet</span>
+          )}
+        </div>
+        {editing && (
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <Field label="Location">
+              <Input
+                value={c.location}
+                onChange={(e) => patch({ location: e.target.value })}
+                placeholder="DTLA"
+              />
+            </Field>
+            <Field label="Budget">
+              <Input
+                type="number"
+                min={0}
+                value={c.budget ?? ""}
+                onChange={(e) => patch({ budget: e.target.value ? Number(e.target.value) : null })}
+              />
+            </Field>
+            <Field label="Price basis">
+              <Select
+                value={c.budgetBasis}
+                onChange={(e) =>
+                  patch({ budgetBasis: e.target.value === "rent" ? "rent" : "total" })
+                }
+              >
+                <option value="total">All-in monthly total</option>
+                <option value="rent">Base rent</option>
+              </Select>
+            </Field>
+            <Field label="Move in by">
+              <Input
+                type="date"
+                value={c.moveIn}
+                onChange={(e) => patch({ moveIn: e.target.value })}
+              />
+            </Field>
+            <Field label="Bedrooms">
+              <Select
+                value={c.beds ?? "any"}
+                onChange={(e) =>
+                  patch({ beds: e.target.value === "any" ? null : Number(e.target.value) })
+                }
+              >
+                <option value="any">Any</option>
+                <option value="0">Studio</option>
+                <option value="1">1 bedroom</option>
+                <option value="2">2 bedrooms</option>
+              </Select>
+            </Field>
+            <Field label="Bathrooms">
+              <Select
+                value={c.baths ?? "any"}
+                onChange={(e) =>
+                  patch({ baths: e.target.value === "any" ? null : Number(e.target.value) })
+                }
+              >
+                <option value="any">Any</option>
+                <option value="1">1+</option>
+                <option value="2">2+</option>
+              </Select>
+            </Field>
+            <Field label="Minimum size">
+              <Input
+                type="number"
+                min={0}
+                value={c.minSize}
+                onChange={(e) => patch({ minSize: Number(e.target.value) })}
+              />
+            </Field>
+            <Field label="Pets">
+              <Select
+                value={c.pet}
+                onChange={(e) =>
+                  patch({
+                    pet:
+                      e.target.value === "cats"
+                        ? "cats"
+                        : e.target.value === "dogs"
+                          ? "dogs"
+                          : e.target.value === "pet-friendly"
+                            ? "pet-friendly"
+                            : "any",
+                  })
+                }
+              >
+                <option value="any">Any</option>
+                <option value="cats">Cats</option>
+                <option value="dogs">Dogs</option>
+                <option value="pet-friendly">Pet-friendly</option>
+              </Select>
+            </Field>
+            <Field label="Pet verification">
+              <Select
+                value={String(c.confirmedPetsOnly)}
+                onChange={(e) => patch({ confirmedPetsOnly: e.target.value === "true" })}
+              >
+                <option value="false">Include uncertain policies</option>
+                <option value="true">Confirmed eligibility only</option>
+              </Select>
+            </Field>
+            <Field label="Parking">
+              <Select
+                value={String(c.parking)}
+                onChange={(e) => patch({ parking: e.target.value === "true" })}
+              >
+                <option value="false">Optional</option>
+                <option value="true">Required</option>
+              </Select>
+            </Field>
+            <Field label="Sunlight">
+              <Select
+                value={c.sunlight}
+                onChange={(e) =>
+                  patch({
+                    sunlight:
+                      e.target.value === "morning"
+                        ? "morning"
+                        : e.target.value === "afternoon"
+                          ? "afternoon"
+                          : e.target.value === "bright"
+                            ? "bright"
+                            : "any",
+                  })
+                }
+              >
+                <option value="any">Any</option>
+                <option value="morning">Morning</option>
+                <option value="afternoon">Afternoon</option>
+                <option value="bright">Bright daytime</option>
+              </Select>
+            </Field>
+            <Field label="Required amenities">
+              <Input
+                value={c.amenities.join(", ")}
+                onChange={(e) =>
+                  patch({
+                    amenities: e.target.value
+                      .split(",")
+                      .map((s) => s.trim())
+                      .filter(Boolean),
+                  })
+                }
+                placeholder="Gym, In-unit laundry"
+              />
+            </Field>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={busy}
+              onClick={() =>
+                patch({
+                  ...c,
+                  location: "",
+                  budget: null,
+                  beds: null,
+                  baths: null,
+                  minSize: 0,
+                  moveIn: "",
+                  pet: "any",
+                  parking: false,
+                  amenities: [],
+                  sunlight: "any",
+                  confirmedPetsOnly: false,
+                  priorities: [],
+                  lifestyle: [],
+                  commuteMax: null,
+                  sort: "relevance",
+                })
+              }
+            >
+              Reset filters
+            </Button>
+          </div>
+        )}
       </div>
     </div>
   );

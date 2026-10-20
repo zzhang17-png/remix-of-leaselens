@@ -26,77 +26,212 @@ export function useApartmentChat(visibleIds: string[] | (() => string[]), compar
           const c = criteriaSchema.safeParse(parsed.criteria);
           if (c.success) setCriteria(c.data);
           if (Array.isArray(parsed.messages)) {
-            const restored = parsed.messages.filter((m): m is UIMessage => typeof m === "object" && m !== null && typeof m.id === "string" && ["user", "assistant"].includes(m.role) && Array.isArray(m.parts));
+            const restored = parsed.messages.filter(
+              (m): m is UIMessage =>
+                typeof m === "object" &&
+                m !== null &&
+                typeof m.id === "string" &&
+                ["user", "assistant"].includes(m.role) &&
+                Array.isArray(m.parts),
+            );
             setMessages(restored);
           }
         }
       }
-    } catch { setStorageError("Browser history is unavailable. This search will remain in this session."); }
+    } catch {
+      setStorageError("Browser history is unavailable. This search will remain in this session.");
+    }
     setReady(true);
     textarea.current?.focus();
     return () => abort.current?.abort();
   }, []);
   useEffect(() => {
     if (!ready || status === "submitted" || status === "streaming") return;
-    try { localStorage.setItem(KEY, JSON.stringify({ messages, criteria })); }
-    catch { setStorageError("Browser history could not be saved. This search remains in this session."); }
-  }, [messages, criteria, ready, status]);
-  const send = useCallback(async (content: string) => {
-    if (!content.trim() || abort.current) return;
-    setError("");
-    const user: UIMessage = { id: crypto.randomUUID(), role: "user", parts: [{ type: "text", text: content }] };
-    const assistantId = crypto.randomUUID();
-    const history = [...messagesRef.current, user];
-    setMessages([...history, { id: assistantId, role: "assistant", parts: [{ type: "dynamic-tool", toolName: "search_apartments", toolCallId: assistantId, state: "input-available", input: { request: content } }] }]);
-    setStatus("submitted");
-    textarea.current?.focus();
-    const controller = new AbortController(); abort.current = controller;
-    const update = (fn: (m: UIMessage) => UIMessage) => setMessages((ms) => ms.map((m) => m.id === assistantId ? fn(m) : m));
     try {
-      const response = await fetch("/api/lease-chat", { method: "POST", headers: { "Content-Type": "application/json" }, signal: controller.signal,
-        body: JSON.stringify({ messages: history.map((m) => ({ role: m.role, content: m.parts.filter((p) => p.type === "text").map((p) => p.text).join("\n") })), criteria,
-          comparisonIds: state.compare, visibleIds: comparisonMode ? state.compare : typeof visibleIds === "function" ? visibleIds() : visibleIds, assumptions: state.costAssumptions, scenarios: comparisonMode ? state.compareScenarios : state.sunScenarios }) });
-      if (!response.ok || !response.body) throw new Error("The assistant is unavailable. Your message is preserved.");
-      const reader = response.body.getReader();
-      const decoder = new TextDecoder(); let buffer = ""; let text = ""; let done = false;
-      while (true) {
-        const next = await reader.read();
-        buffer += decoder.decode(next.value, { stream: !next.done });
-        const lines = buffer.split("\n"); buffer = lines.pop() ?? "";
-        for (const line of lines) {
-          if (!line.trim()) continue;
-          const event = chatEventSchema.parse(JSON.parse(line));
-          if (event.type === "result") {
-            setCriteria(event.criteria);
-            for (const id of new Set([...event.matchedIds, ...event.targetIds])) {
-              const existing = state.costAssumptions[id] ?? { parkingOn: false, petOn: false, overrides: {} };
-              setAssumptions(id, { ...existing, parkingOn: event.criteria.parking || existing.parkingOn, petOn: event.criteria.pet !== "any" || existing.petOn });
+      localStorage.setItem(KEY, JSON.stringify({ messages, criteria }));
+    } catch {
+      setStorageError("Browser history could not be saved. This search remains in this session.");
+    }
+  }, [messages, criteria, ready, status]);
+  const send = useCallback(
+    async (content: string) => {
+      if (!content.trim() || abort.current) return;
+      setError("");
+      const user: UIMessage = {
+        id: crypto.randomUUID(),
+        role: "user",
+        parts: [{ type: "text", text: content }],
+      };
+      const assistantId = crypto.randomUUID();
+      const history = [...messagesRef.current, user];
+      setMessages([
+        ...history,
+        {
+          id: assistantId,
+          role: "assistant",
+          parts: [
+            {
+              type: "dynamic-tool",
+              toolName: "search_apartments",
+              toolCallId: assistantId,
+              state: "input-available",
+              input: { request: content },
+            },
+          ],
+        },
+      ]);
+      setStatus("submitted");
+      textarea.current?.focus();
+      const controller = new AbortController();
+      abort.current = controller;
+      const update = (fn: (m: UIMessage) => UIMessage) =>
+        setMessages((ms) => ms.map((m) => (m.id === assistantId ? fn(m) : m)));
+      try {
+        const response = await fetch("/api/lease-chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: controller.signal,
+          body: JSON.stringify({
+            messages: history.map((m) => ({
+              role: m.role,
+              content: m.parts
+                .filter((p) => p.type === "text")
+                .map((p) => p.text)
+                .join("\n"),
+            })),
+            criteria,
+            comparisonIds: state.compare,
+            visibleIds: comparisonMode
+              ? state.compare
+              : typeof visibleIds === "function"
+                ? visibleIds()
+                : visibleIds,
+            assumptions: state.costAssumptions,
+            scenarios: comparisonMode ? state.compareScenarios : state.sunScenarios,
+          }),
+        });
+        if (!response.ok || !response.body)
+          throw new Error("The assistant is unavailable. Your message is preserved.");
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        let text = "";
+        let done = false;
+        while (true) {
+          const next = await reader.read();
+          buffer += decoder.decode(next.value, { stream: !next.done });
+          const lines = buffer.split("\n");
+          buffer = lines.pop() ?? "";
+          for (const line of lines) {
+            if (!line.trim()) continue;
+            const event = chatEventSchema.parse(JSON.parse(line));
+            if (event.type === "result") {
+              setCriteria(event.criteria);
+              for (const id of new Set([...event.matchedIds, ...event.targetIds])) {
+                const existing = state.costAssumptions[id] ?? {
+                  parkingOn: false,
+                  petOn: false,
+                  overrides: {},
+                };
+                setAssumptions(id, {
+                  ...existing,
+                  parkingOn: event.criteria.parking || existing.parkingOn,
+                  petOn: event.criteria.pet !== "any" || existing.petOn,
+                });
+              }
+              if (event.action === "compare" && event.targetIds.length) setCompare(event.targetIds);
+              if (event.action === "save")
+                event.targetIds.forEach((id) => {
+                  if (!isSaved(id)) toggleSave(id);
+                });
+              update((m) => ({
+                ...m,
+                parts: [
+                  {
+                    type: "dynamic-tool",
+                    toolName: "search_apartments",
+                    toolCallId: assistantId,
+                    state: "output-available",
+                    input: event.criteria,
+                    output: {
+                      matches: event.matchedIds.length,
+                      excluded: event.excluded,
+                      action: event.action,
+                    },
+                  },
+                ],
+              }));
             }
-            if (event.action === "compare" && event.targetIds.length) setCompare(event.targetIds);
-            if (event.action === "save") event.targetIds.forEach((id) => { if (!isSaved(id)) toggleSave(id); });
-            update((m) => ({ ...m, parts: [{ type: "dynamic-tool", toolName: "search_apartments", toolCallId: assistantId, state: "output-available", input: event.criteria,
-              output: { matches: event.matchedIds.length, excluded: event.excluded, action: event.action } }] }));
+            if (event.type === "delta") {
+              text += event.text;
+              setStatus("streaming");
+              update((m) => ({
+                ...m,
+                parts: [...m.parts.filter((p) => p.type !== "text"), { type: "text", text }],
+              }));
+            }
+            if (event.type === "error") throw new Error(event.message);
+            if (event.type === "done") done = true;
           }
-          if (event.type === "delta") {
-            text += event.text; setStatus("streaming");
-            update((m) => ({ ...m, parts: [...m.parts.filter((p) => p.type !== "text"), { type: "text", text }] }));
-          }
-          if (event.type === "error") throw new Error(event.message);
-          if (event.type === "done") done = true;
+          if (next.done) break;
         }
-        if (next.done) break;
+        if (!done)
+          throw new Error("The response stopped early. Your search results are preserved.");
+        setStatus("ready");
+      } catch (e) {
+        if (controller.signal.aborted) setStatus("ready");
+        else {
+          const message =
+            e instanceof Error ? e.message : "The assistant could not finish this request.";
+          setError(message);
+          setStatus("error");
+          update((m) => ({
+            ...m,
+            parts: m.parts.map((p) =>
+              p.type === "dynamic-tool" && p.state === "input-available"
+                ? { ...p, state: "output-error", errorText: message }
+                : p,
+            ),
+          }));
+        }
+      } finally {
+        abort.current = null;
+        textarea.current?.focus();
       }
-      if (!done) throw new Error("The response stopped early. Your search results are preserved.");
-      setStatus("ready");
-    } catch (e) {
-      if (controller.signal.aborted) setStatus("ready");
-      else {
-        const message = e instanceof Error ? e.message : "The assistant could not finish this request.";
-        setError(message); setStatus("error");
-        update((m) => ({ ...m, parts: m.parts.map((p) => p.type === "dynamic-tool" && p.state === "input-available" ? { ...p, state: "output-error", errorText: message } : p) }));
-      }
-    } finally { abort.current = null; textarea.current?.focus(); }
-  }, [criteria, state.compare, state.costAssumptions, state.sunScenarios, state.compareScenarios, visibleIds, comparisonMode, setCompare, isSaved, toggleSave, setAssumptions]);
-  const reset = () => { abort.current?.abort(); setMessages([]); setCriteria(emptyCriteria); setError(""); setStatus("ready"); textarea.current?.focus(); };
-  return { messages, criteria, setCriteria, status, error, storageError, ready, send, reset, textarea, stop: () => abort.current?.abort() };
+    },
+    [
+      criteria,
+      state.compare,
+      state.costAssumptions,
+      state.sunScenarios,
+      state.compareScenarios,
+      visibleIds,
+      comparisonMode,
+      setCompare,
+      isSaved,
+      toggleSave,
+      setAssumptions,
+    ],
+  );
+  const reset = () => {
+    abort.current?.abort();
+    setMessages([]);
+    setCriteria(emptyCriteria);
+    setError("");
+    setStatus("ready");
+    textarea.current?.focus();
+  };
+  return {
+    messages,
+    criteria,
+    setCriteria,
+    status,
+    error,
+    storageError,
+    ready,
+    send,
+    reset,
+    textarea,
+    stop: () => abort.current?.abort(),
+  };
 }

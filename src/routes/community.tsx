@@ -61,7 +61,11 @@ function Community() {
             Everything here is fictional and stored on this device only.
           </p>
         </div>
-        <Button size="sm" onClick={() => setComposing(true)} disabled={scope === "building" && !residentMode}>
+        <Button
+          size="sm"
+          onClick={() => setComposing(true)}
+          disabled={scope === "building" && !residentMode}
+        >
           New post
         </Button>
       </div>
@@ -136,7 +140,9 @@ function Community() {
               <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
                 <p className="min-w-0 font-semibold">{p.title}</p>
                 {p.kind === "alert" ? (
-                  <Pill tone={p.alertSource === "Property-issued" ? "sage" : "muted"}>{p.alertSource}</Pill>
+                  <Pill tone={p.alertSource === "Property-issued" ? "sage" : "muted"}>
+                    {p.alertSource}
+                  </Pill>
                 ) : null}
                 {p.kind === "marketplace" ? (
                   <span className="font-semibold tnum">{money(p.price ?? 0)}</span>
@@ -148,10 +154,16 @@ function Community() {
                 {p.kind === "marketplace" ? ` · ${p.condition} · pickup in ${p.pickupArea}` : ""}
               </p>
               <p className="mt-2">{p.body}</p>
-              {p.photo ? <img src={p.photo} alt="" className="mt-2 max-h-44 rounded-lg object-cover" /> : null}
+              {p.photo ? (
+                <img src={p.photo} alt="" className="mt-2 max-h-44 rounded-lg object-cover" />
+              ) : null}
               <div className="mt-3 flex flex-wrap gap-2">
                 {p.kind === "marketplace" && p.mine ? (
-                  <Button size="sm" variant="outline" onClick={() => updatePost(p.id, { sold: !p.sold })}>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => updatePost(p.id, { sold: !p.sold })}
+                  >
                     {p.sold ? "Mark available" : "Mark sold"}
                   </Button>
                 ) : null}
