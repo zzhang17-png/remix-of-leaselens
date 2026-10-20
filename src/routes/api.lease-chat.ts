@@ -122,6 +122,9 @@ export const Route = createFileRoute("/api/lease-chat")({
                   "The assistant did not return search preferences. Please rephrase your request.",
                 );
               const extraction = extractionSchema.parse(JSON.parse(text));
+              // No destination-specific routing is configured. Never apply demo commute minutes as real routing.
+              extraction.criteria.commuteMax = null;
+              extraction.criteria.priorities = extraction.criteria.priorities.filter((p) => p !== "commute");
               const outcome = searchApartments(
                 units,
                 extraction.criteria,

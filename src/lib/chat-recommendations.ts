@@ -1,10 +1,13 @@
 import { z } from "zod";
 import { criteriaSchema, searchApartments } from "./apartment-search";
 import type { CostAssumptions, SunScenario, Unit } from "./types";
+import { chatRequestSchema } from "./chat-contract";
 
 const recommendationSchema = z.object({
   matchedIds: z.array(z.string()),
   criteria: criteriaSchema,
+  assumptions: chatRequestSchema.shape.assumptions.optional(),
+  scenarios: chatRequestSchema.shape.scenarios.optional(),
 });
 
 export function chatRecommendations(
@@ -15,7 +18,7 @@ export function chatRecommendations(
 ) {
   const parsed = recommendationSchema.safeParse(output);
   if (!parsed.success) return [];
-  const matches = searchApartments(source, parsed.data.criteria, assumptions, scenarios).matches;
+  const matches = searchApartments(source, parsed.data.criteria, parsed.data.assumptions ?? assumptions, parsed.data.scenarios ?? scenarios).matches;
   return parsed.data.matchedIds
     .flatMap((id) => {
       const match = matches.find((m) => m.unit.id === id);
