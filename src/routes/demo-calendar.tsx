@@ -1,0 +1,3 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { DemoCalendar } from '@/components/DemoToolsProvider';
+export const Route=createFileRoute('/demo-calendar')({head:()=>({meta:[{title:'Lease Lens Calendar — Personal visit plans'},{name:'description',content:'Manage internal demo nighttime visits and apartment checklists. No tours are booked.'},{property:'og:title',content:'Lease Lens Calendar — Personal visit plans'},{property:'og:description',content:'Browser-saved visit plans and observations.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]}),component:DemoCalendar});
