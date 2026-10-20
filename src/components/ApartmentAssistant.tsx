@@ -19,6 +19,7 @@ import { preferenceLabels } from "@/lib/apartment-search";
 import type { useApartmentChat } from "@/lib/use-apartment-chat";
 import assistantMark from "@/assets/lease-assistant.png";
 import { ChatPropertyCards } from "./ChatPropertyCards";
+import type { StickToBottomContext } from "use-stick-to-bottom";
 
 export const examplePrompts = [
   "Find a sunny 1-bedroom in DTLA under $2,500.",
@@ -32,13 +33,16 @@ export function ApartmentAssistant({
   compact = false,
   integrated = false,
   workspace = false,
+  workspaceVisible = false,
 }: {
   chat: ReturnType<typeof useApartmentChat>;
   compact?: boolean;
   integrated?: boolean;
   workspace?: boolean;
+  workspaceVisible?: boolean;
 }) {
   const scrollContainer = useRef<HTMLDivElement | null>(null);
+  const scrollContext = useRef<StickToBottomContext | null>(null);
   const savedScroll = useRef(0);
   useEffect(() => {
     if (!workspace || !scrollContainer.current) return;
@@ -47,9 +51,14 @@ export function ApartmentAssistant({
     } catch {
       /* session-only fallback */
     }
-    const scroller = scrollContainer.current.querySelector<HTMLElement>("[data-chat-scroll]");
-    if (scroller) scroller.scrollTop = savedScroll.current;
-  }, [workspace]);
+    const frame = requestAnimationFrame(() => {
+      if (!workspaceVisible || !scrollContext.current) return;
+      scrollContext.current.stopScroll();
+      const scroller = scrollContext.current.scrollRef.current;
+      if (scroller) scroller.scrollTop = savedScroll.current;
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [workspace, workspaceVisible]);
   const [expanded, setExpanded] = useState(false);
   const [draft, setDraft] = useState("");
   const [editing, setEditing] = useState(false);
@@ -118,6 +127,7 @@ export function ApartmentAssistant({
       )}
       {(active || workspace) && (
         <Conversation
+          contextRef={scrollContext}
           className={
             workspace
               ? "min-h-0 flex-1"

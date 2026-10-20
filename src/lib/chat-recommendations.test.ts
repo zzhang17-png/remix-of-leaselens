@@ -31,4 +31,9 @@ describe("interactive chat recommendations", () => {
       ).map((match) => match.unit.id),
     ).toEqual(["olive-306"]);
   });
+  it("keeps message costs stable when later calculator assumptions change", () => {
+    const output = { matchedIds: ["olive-306"], criteria: emptyCriteria, assumptions: {}, scenarios: {} };
+    const updated = { "olive-306": { parkingOn: true, petOn: true, overrides: {} } };
+    expect(chatRecommendations(output, units, updated)[0]?.cost.monthlyTotal).toBe(2415);
+  });
 });

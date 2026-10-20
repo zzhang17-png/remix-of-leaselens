@@ -138,7 +138,7 @@ export function ApartmentWorkspaceProvider({ children }: { children: ReactNode }
                 </Button>
               ))}
             </div>
-            <ApartmentAssistant chat={chat} workspace />
+            <ApartmentAssistant chat={chat} workspace workspaceVisible={visible} />
           </div>
         </div>
       )}
