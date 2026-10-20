@@ -19,3 +19,6 @@
 - Keep mock mail, visits and verification progress in a hydration-restored root provider and pure shared state rules; confirmed local actions must never imply external delivery, bookings or verified listing facts.
 - Use one centered portrait shell including fixed overlays, with single-column content at every viewport; desktop viewport breakpoints must not expand phone-contained layouts.
 - Route scripted noise verification through the shared chat send path with typed tool output; voice and text share conversation and confirmed mock action state.
+
+- Calendar visits are the canonical tour records; adapt legacy tour consumers and import legacy storage once by stable ID to avoid disconnected or duplicate events.
+- Mail writing, sending, replies and analysis stay deterministic and local; message threads and related event activity share the mock root store so no external services or listing claims are introduced.

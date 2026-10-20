@@ -23,6 +23,9 @@ import type {
   Tour,
 } from "./types";
 
+import { useDemoTools } from "@/components/DemoToolsProvider";
+import { asTour, addVisit, updateVisit, logActivity } from "./mock-tools";
+
 const KEY = "lease-lens-v1";
 
 interface State {
@@ -99,6 +102,7 @@ const uid = () => Math.random().toString(36).slice(2, 10);
 const today = () => new Date().toISOString().slice(0, 10);
 
 export function StoreProvider({ children }: { children: ReactNode }) {
+  const tools = useDemoTools();
   const [state, setState] = useState<State>(initialState);
   const [hydrated, setHydrated] = useState(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -107,7 +111,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     try {
       const raw = localStorage.getItem(KEY);
-      if (raw) setState({ ...initialState, ...(JSON.parse(raw) as State) });
+      if (raw) setState({ ...initialState, ...(JSON.parse(raw) as State), tours: [] });
     } catch {
       /* ignore corrupt storage */
     }
@@ -143,7 +147,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const isSaved = (unitId: string) => state.saved.some((s) => s.unitId === unitId);
 
     return {
-      state,
+      state: { ...state, tours: tools.state.visits.map(asTour) },
       hydrated,
       update,
       toasts,
@@ -247,12 +251,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           status: "To check",
           answer: "",
         }));
+        const id = crypto.randomUUID();
+        tools.setState(s=>logActivity(addVisit(s,{id,unitId,date,time,notes:"",checklist,title:"Apartment Tour",type:"Personal Apartment Tour"}),unitId,`Tour planned · ${date} at ${time}`,id));
         setState((s) => ({
           ...s,
-          tours: [
-            ...s.tours,
-            { id: uid(), unitId, date, time, completed: false, rating: null, notes: "", checklist },
-          ],
           saved: s.saved.some((x) => x.unitId === unitId)
             ? s.saved.map((x) => (x.unitId === unitId ? { ...x, status: "Tour planned" } : x))
             : [...s.saved, { unitId, status: "Tour planned", savedAt: today() }],
@@ -260,39 +262,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         toast("Tour planned in this demo — nothing was booked with the property.");
       },
       updateTour(id, patch) {
-        setState((s) => ({
-          ...s,
-          tours: s.tours.map((t) => (t.id === id ? { ...t, ...patch } : t)),
-        }));
+        const {completed,...rest}=patch;
+        tools.setState(s=>updateVisit(s,id,{...rest,...(completed===undefined?{}:{status:completed?'Completed' as const:'Planned' as const})}));
       },
       updateChecklistItem(tourId, itemId, patch) {
-        setState((s) => ({
-          ...s,
-          tours: s.tours.map((t) =>
-            t.id === tourId
-              ? {
-                  ...t,
-                  checklist: t.checklist.map((c) => (c.id === itemId ? { ...c, ...patch } : c)),
-                }
-              : t,
-          ),
-        }));
+        tools.setState(s=>({...s,visits:s.visits.map(t=>t.id===tourId?{...t,checklist:t.checklist.map(c=>c.id===itemId?{...c,...patch}:c)}:t)}));
       },
       addChecklistItem(tourId, question, topic) {
-        setState((s) => ({
-          ...s,
-          tours: s.tours.map((t) =>
-            t.id === tourId
-              ? {
-                  ...t,
-                  checklist: [
-                    ...t.checklist,
-                    { id: uid(), topic, question, status: "To check", answer: "", custom: true },
-                  ],
-                }
-              : t,
-          ),
-        }));
+        tools.setState(s=>({...s,visits:s.visits.map(t=>t.id===tourId?{...t,checklist:[...t.checklist,{id:uid(),topic,question,status:"To check" as const,answer:"",custom:true}]}:t)}));
       },
       addPost(p) {
         setState((s) => ({
@@ -324,7 +301,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         toast("Demo data reset.");
       },
     };
-  }, [state, hydrated, toasts, toast, dismissToast, update]);
+  }, [state, hydrated, toasts, toast, dismissToast, update, tools]);
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }

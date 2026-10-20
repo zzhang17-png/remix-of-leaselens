@@ -1,3 +1,4 @@
+import { PropertyVisits } from "@/components/DemoCalendarPanel";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useState } from "react";
 import { getUnit, units } from "@/lib/data";
@@ -147,6 +148,7 @@ function UnitPage() {
         <p className="w-full text-xs text-muted-foreground">Your progress, not independently verified property facts.</p>
       </section>
 
+      <PropertyVisits unitId={unit.id}/>
       <nav className="flex gap-1 overflow-x-auto rounded-xl border border-border bg-card p-1">
         {SECTIONS.map((s) => (
           <button

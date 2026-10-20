@@ -1,3 +1,4 @@
+import { useDemoTools } from "@/components/DemoToolsProvider";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { AMENITY_OPTIONS, PRIORITY_OPTIONS, getUnit, units } from "@/lib/data";
@@ -206,6 +207,7 @@ function SavedTab() {
 const CHECK_STATUSES: ChecklistStatus[] = ["To check", "Confirmed", "Concern", "Still unanswered"];
 
 function ToursTab() {
+  const demo = useDemoTools();
   const { state, updateTour, updateChecklistItem, addChecklistItem, addConcern, planTour } =
     useStore();
   const [sharing, setSharing] = useState<string | null>(null);
@@ -252,7 +254,8 @@ function ToursTab() {
       ) : null}
 
       {state.tours.map((t) => {
-        const unit = getUnit(t.unitId)!;
+        const unit = getUnit(t.unitId);
+        if (!unit) return null;
         return (
           <div key={t.id} className="surface p-4 text-sm">
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
@@ -261,7 +264,7 @@ function ToursTab() {
                   {unit.building} {unit.unit}
                 </p>
                 <p className="text-muted-foreground">
-                  {t.date} at {t.time} · {t.completed ? "Completed" : "Upcoming"}
+                  {t.date} at {t.time} · {demo.state.visits.find(v=>v.id===t.id)?.status??(t.completed ? "Completed" : "Upcoming")}
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
