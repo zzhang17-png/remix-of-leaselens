@@ -1,4 +1,8 @@
 # Lease Lens AI discovery
+- [ ] Synchronize every tour entry point with one persistent calendar event and shared status.
+- [ ] Add monthly Calendar, event details, editing, cancellation and completion observations.
+- [ ] Upgrade mock Mail with generated drafts, simulated send/reply, analysis and follow-up actions.
+- [ ] Verify Calendar/Mail persistence and shared apartment/conversation history.
 - [x] Unify all screens and overlays into a centered portrait app.
 - [x] Redesign mock map with grouped price markers and detail return.
 - [x] Add browser-saved mock Mail, Calendar, checklists and confirmed verification actions.
