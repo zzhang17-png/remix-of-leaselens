@@ -82,7 +82,7 @@ function UnitPage() {
           alt={`${unit.building} unit ${unit.unit}`}
           width={1280}
           height={864}
-          className="aspect-[21/9] w-full object-cover"
+          className="aspect-[4/3] w-full object-cover sm:aspect-[21/9]"
         />
         <div className="grid gap-4 p-4 lg:grid-cols-[minmax(0,1fr)_auto]">
           <div className="min-w-0">
@@ -90,11 +90,12 @@ function UnitPage() {
               {unit.building} · Unit {unit.unit}
             </h1>
             <p className="text-muted-foreground">{unit.neighborhood}</p>
+            {unit.description && <p className="mt-2 text-sm text-muted-foreground">{unit.description}</p>}
             <p className="mt-2 text-sm">
               {unit.beds} bd · {unit.baths} ba · <span className="tnum">{unit.sqft}</span> sq ft ·
               floor {unit.floor} · {unit.orientation} facing
             </p>
-            <div className="mt-2 flex flex-wrap gap-1.5">
+            <div className="mt-2 flex flex-wrap gap-1.5"><Pill tone="sage">Demo Data</Pill>
               <Pill tone="muted">{unit.availability}</Pill>
               {unit.offer ? <Pill tone="sage">{unit.offer}</Pill> : null}
               {concerns.length > 0 ? (

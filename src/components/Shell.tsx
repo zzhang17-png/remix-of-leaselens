@@ -1,22 +1,15 @@
 import { Link } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
+import { useRenter } from "./RenterProvider";
 import { useStore } from "@/lib/store";
 import { Button, Field, Input, Select, Textarea } from "./ui";
 import { cn } from "@/lib/utils";
 
 const tabs = [
-  { to: "/", label: "Discover", icon: "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" },
-  { to: "/compare", label: "Compare", icon: "M4 6h7M4 12h7M4 18h7M17 4v16M14 8l3-3 3 3" },
-  {
-    to: "/community",
-    label: "Community",
-    icon: "M4 20v-1a4 4 0 0 1 4-4h2a4 4 0 0 1 4 4v1M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM17 20v-1a4 4 0 0 0-3-3.9M15 5.1a3 3 0 0 1 0 5.8",
-  },
-  {
-    to: "/my-space",
-    label: "My Space",
-    icon: "M5 21V8l7-5 7 5v13M10 21v-6h4v6",
-  },
+  {to: "/", label: "Discover", icon: "M3 11l9-7 9 7v9H14v-6h-4v6H3z"},
+  {to: "/saved", label: "Saved", icon: "M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"},
+  {to: "/compare", label: "Compare", icon: "M4 6h7M4 12h7M4 18h7M17 4v16M14 8l3-3 3 3"},
+  {to: "/profile", label: "Profile", icon: "M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0"},
 ] as const;
 
 function Icon({ d }: { d: string }) {
@@ -38,10 +31,11 @@ function Icon({ d }: { d: string }) {
 
 export function Shell({ children }: { children: ReactNode }) {
   const { state, toasts, dismissToast } = useStore();
+  const renter = useRenter();
   const [feedbackOpen, setFeedbackOpen] = useState(false);
 
   return (
-    <div className="min-h-screen pb-20 md:pb-0">
+    <div className="app-shell min-h-screen pb-20 md:pb-0">
       <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur">
         <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
@@ -89,16 +83,17 @@ export function Shell({ children }: { children: ReactNode }) {
             <span className="rounded-full border border-border bg-card px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
               Demo data
             </span>
-            <Button size="sm" variant="outline" onClick={() => setFeedbackOpen(true)}>
+            {renter.user ? <Link to="/profile" className="hidden text-sm text-primary sm:block">Account</Link> : <Link to="/auth" className="hidden text-sm text-primary sm:block">Log In</Link>}
+            <Button size="sm" className="hidden sm:inline-flex" variant="outline" onClick={() => setFeedbackOpen(true)}>
               Feedback
             </Button>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">{children}</main>
+      <main className="mx-auto max-w-7xl px-4 py-5 sm:px-6">{children}</main>
 
-      <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-border bg-card md:hidden">
+      <nav className="bottom-nav fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-border bg-card md:hidden">
         {tabs.map((t) => (
           <Link
             key={t.to}

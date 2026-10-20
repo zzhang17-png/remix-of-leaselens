@@ -1,4 +1,4 @@
-import { ArrowUp, ArrowRight } from "lucide-react";
+import { ArrowUp, ArrowRight, Mic } from "lucide-react";
 import { useWorkspace } from "./ApartmentWorkspace";
 import { Button, Pill } from "./ui";
 import {
@@ -9,29 +9,25 @@ import {
 } from "./ai-elements/prompt-input";
 
 export function ApartmentSearchEntry() {
-  const { open } = useWorkspace();
+  const { open, openVoice } = useWorkspace();
   return (
-    <section aria-label="AI apartment search" className="space-y-3 border-y border-border py-5">
-      <h2 className="text-2xl font-semibold">Find a home that actually fits your life.</h2>
-      <p className="text-muted-foreground">
-        Tell Lease Lens what you're looking for. Your AI apartment hunter will help you find your
-        best match.
-      </p>
+    <section aria-label="AI apartment search" className="space-y-3 pb-2">
+      <div className="flex items-center justify-between"><h1 className="text-2xl font-semibold">Your next home.</h1><Pill tone="sage">AI Apartment Hunter</Pill></div>
       <PromptInput onSubmit={({ text }) => open(text)} className="rounded-lg bg-card shadow-card">
         <PromptInputTextarea
           aria-label="Open AI apartment search"
-          placeholder="Describe your dream apartment, budget, lifestyle, or must-haves..."
+          placeholder="Tell me what feels like home…"
           onFocus={() => open()}
-          className="min-h-24"
+          className="min-h-20"
         />
         <PromptInputFooter className="justify-between">
-          <Pill tone="sage">Demo Data</Pill>
+          <div className="flex items-center gap-2"><Pill tone="sage">Demo Data</Pill><Button type="button" variant="ghost" title="Voice Demo" aria-label="Open Voice Demo" onClick={openVoice}><Mic className="size-5"/></Button></div>
           <PromptInputSubmit className="size-10" title="Open Apartment Hunter">
             <ArrowUp className="size-4" />
           </PromptInputSubmit>
         </PromptInputFooter>
       </PromptInput>
-      <div className="flex flex-wrap gap-1">
+      <div className="flex gap-1 overflow-x-auto pb-1">
         {[
           "Find a sunny 1-bedroom under $2,500.",
           "I need a pet-friendly apartment with parking.",
@@ -42,7 +38,7 @@ export function ApartmentSearchEntry() {
             key={prompt}
             size="sm"
             variant="ghost"
-            className="h-auto max-w-full whitespace-normal py-2 text-left"
+            className="h-auto max-w-56 shrink-0 whitespace-normal py-2 text-left text-xs"
             onClick={() => open(prompt)}
           >
             <ArrowRight className="size-3 shrink-0" />

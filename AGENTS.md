@@ -13,3 +13,6 @@
 - Use the Gateway SDK only inside server execution boundaries; validate complete conversation input and stream typed updates to AI Elements.
 - Keep chat state separate from existing saved-listing state, restored after hydration; share the conversation across discovery and comparison.
 - Keep manual Discover state and full-screen AI workspace state independent in a root provider so detail navigation preserves both; AI searches must never mutate manual filters or stored cost assumptions. Render message-bound recommendations through shared listing cards and use an explicit detail return marker.
+
+- Keep renter onboarding and account profiles in a root provider; public browsing stays guest-accessible and only owner-scoped profiles sync to Cloud.
+- Store additional fictional inventory in a shared typed data module and render voice simulation through the existing text-chat send path; this avoids duplicate matching engines.

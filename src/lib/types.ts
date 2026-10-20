@@ -66,6 +66,9 @@ export interface Unit {
   photo: string;
   mapX: number;
   mapY: number;
+  latitude?: number;
+  longitude?: number;
+  description?: string;
   cost: CostProfile;
   sunlightSummary: string;
   management: {

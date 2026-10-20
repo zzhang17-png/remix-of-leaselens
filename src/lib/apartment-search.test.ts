@@ -55,13 +55,13 @@ const make = (id: string, patch: Partial<Unit> = {}): Unit => ({
 describe("deterministic apartment requirements", () => {
   it("uses manually revised AI criteria for the same listing results", () => {
     const aiCriteria = criteriaSchema.parse({ location: "DTLA", beds: 1, budget: 2500 });
-    expect(searchApartments(units, aiCriteria).matches.map((m) => m.unit.id)).toEqual([
+    expect(searchApartments(units.slice(0, 3), aiCriteria).matches.map((m) => m.unit.id)).toEqual([
       "olive-306",
     ]);
     const manualCriteria = { ...aiCriteria, budget: 2800 };
-    expect(searchApartments(units, manualCriteria).matches).toHaveLength(3);
+    expect(searchApartments(units.slice(0, 3), manualCriteria).matches).toHaveLength(3);
     expect(manualCriteria.beds).toBe(1);
-    expect(searchApartments(units, criteriaSchema.parse({})).matches).toHaveLength(3);
+    expect(searchApartments(units.slice(0, 3), criteriaSchema.parse({})).matches).toHaveLength(3);
   });
   it("excludes known all-in costs over $2,500 rather than checking only rent", () => {
     const result = searchApartments(

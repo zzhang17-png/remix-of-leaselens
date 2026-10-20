@@ -6,12 +6,14 @@ import { searchApartments } from "@/lib/apartment-search";
 import { units } from "@/lib/data";
 import { useStore } from "@/lib/store";
 import { defaultDiscoverState, type DiscoverState } from "@/lib/discover-state";
+import { VoiceDemo } from "./VoiceDemo";
 import { ApartmentAssistant } from "./ApartmentAssistant";
 import { Button } from "./ui";
 
 interface WorkspaceContext {
   open: (prompt?: string) => void;
   active: boolean;
+  openVoice: () => void;
   discover: DiscoverState;
   patchDiscover: (patch: Partial<DiscoverState>) => void;
 }
@@ -25,6 +27,7 @@ export function useWorkspace() {
 export function ApartmentWorkspaceProvider({ children }: { children: ReactNode }) {
   const { state } = useStore();
   const { pathname } = useLocation();
+  const [voice, setVoice] = useState(false);
   const [active, setActive] = useState(false);
   const [discover, setDiscover] = useState(defaultDiscoverState);
   const ids = useRef(units.map((u) => u.id));
@@ -78,6 +81,7 @@ export function ApartmentWorkspaceProvider({ children }: { children: ReactNode }
       value={{
         open,
         active,
+        openVoice: () => setVoice(true),
         discover,
         patchDiscover: (patch) => setDiscover((s) => ({ ...s, ...patch })),
       }}
@@ -88,7 +92,7 @@ export function ApartmentWorkspaceProvider({ children }: { children: ReactNode }
           role="dialog"
           aria-modal="true"
           aria-label="AI Apartment Hunter"
-          className={visible ? "fixed inset-0 z-50 flex flex-col bg-background" : "hidden"}
+          className={visible ? "ai-workspace fixed inset-0 z-50 flex flex-col bg-background" : "hidden"}
         >
           <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-6">
             <Button variant="ghost" size="sm" onClick={close}>
@@ -138,10 +142,11 @@ export function ApartmentWorkspaceProvider({ children }: { children: ReactNode }
                 </Button>
               ))}
             </div>
-            <ApartmentAssistant chat={chat} workspace workspaceVisible={visible} />
+            <ApartmentAssistant chat={chat} workspace workspaceVisible={visible} onVoice={() => setVoice(true)} />
           </div>
         </div>
       )}
+      {voice && <VoiceDemo onClose={() => setVoice(false)} onSelect={(text) => { setVoice(false); open(text); }} />}
     </Context.Provider>
   );
 }
