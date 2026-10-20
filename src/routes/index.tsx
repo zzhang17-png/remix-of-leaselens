@@ -17,7 +17,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Browse fictional Downtown Los Angeles apartments with estimated sunlight, true monthly cost, and a neighborhood map.",
+          "Search fictional Downtown Los Angeles apartments conversationally or with manual filters, with transparent costs, sunlight simulations, and a shared neighborhood map.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -48,19 +48,22 @@ function Discover() {
   const beds = c.beds === null ? "any" : String(c.beds);
   const baths = c.baths === null ? "any" : String(c.baths);
   const minSize = c.minSize;
-  const pets = c.confirmedPetsOnly && c.pet !== "any" ? "allowed" : "any";
+  const pets = c.confirmedPetsOnly && c.pet !== "any" ? "allowed" : c.pet;
   const parking = c.parking ? "required" : "any";
   const amenity = c.amenities[0] ?? "any";
   const moveIn = c.moveIn;
   const sort = c.sort;
   const setQ = (location: string) => patch({ location });
-  const setMaxPrice = (budget: number) => patch({ budget: budget === 4000 ? null : budget });
+  const setMaxPrice = (budget: number) => patch({ budget });
   const setPriceBasis = (budgetBasis: SearchCriteria["budgetBasis"]) => patch({ budgetBasis });
   const setBeds = (value: string) => patch({ beds: value === "any" ? null : Number(value) });
   const setBaths = (value: string) => patch({ baths: value === "any" ? null : Number(value) });
   const setMinSize = (value: number) => patch({ minSize: value });
   const setPets = (value: string) =>
-    patch({ pet: value === "any" ? "any" : "pet-friendly", confirmedPetsOnly: value !== "any" });
+    patch({
+      pet: value === "cats" ? "cats" : value === "dogs" ? "dogs" : value === "any" ? "any" : "pet-friendly",
+      confirmedPetsOnly: value === "allowed",
+    });
   const setParking = (value: string) => patch({ parking: value !== "any" });
   const setAmenity = (value: string) => patch({ amenities: value === "any" ? [] : [value] });
   const setMoveIn = (value: string) => patch({ moveIn: value });
@@ -77,11 +80,11 @@ function Discover() {
 
   const chips = [
     q ? { label: `“${q}”`, clear: () => setQ("") } : null,
-    maxPrice < 4000 ? { label: `Up to $${maxPrice}`, clear: () => setMaxPrice(4000) } : null,
+    c.budget !== null ? { label: `Up to $${maxPrice}`, clear: () => patch({ budget: null }) } : null,
     beds !== "any" ? { label: `${beds} bd`, clear: () => setBeds("any") } : null,
     baths !== "any" ? { label: `${baths} ba`, clear: () => setBaths("any") } : null,
     minSize > 0 ? { label: `${minSize}+ sq ft`, clear: () => setMinSize(0) } : null,
-    pets !== "any" ? { label: "Pets allowed", clear: () => setPets("any") } : null,
+    pets !== "any" ? { label: pets === "allowed" ? "Confirmed pet-friendly" : c.pet, clear: () => setPets("any") } : null,
     parking !== "any" ? { label: "Parking", clear: () => setParking("any") } : null,
     amenity !== "any" ? { label: amenity, clear: () => setAmenity("any") } : null,
     moveIn ? { label: `By ${moveIn}`, clear: () => setMoveIn("") } : null,
@@ -202,6 +205,9 @@ function Discover() {
               <Select value={pets} onChange={(e) => setPets(e.target.value)}>
                 <option value="any">Any</option>
                 <option value="allowed">Confirmed pet-friendly</option>
+                <option value="pet-friendly">Pet-friendly · include unverified</option>
+                <option value="cats">Cats · include unverified</option>
+                <option value="dogs">Dogs · include unverified</option>
               </Select>
             </Field>
             <Field label="Parking">

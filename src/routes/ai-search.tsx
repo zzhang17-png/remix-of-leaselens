@@ -3,13 +3,13 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 export const Route = createFileRoute("/ai-search")({
   head: () => ({
     meta: [
-      { title: "AI Search — Lease Lens" },
+      { title: "Continue in Discover — Lease Lens" },
       {
         name: "description",
         content:
-          "Describe your apartment preferences and explore grounded demo recommendations with interactive property cards.",
+          "AI apartment search is now part of Discover, alongside manual filters and the same interactive demo listings.",
       },
-      { property: "og:title", content: "AI Search — Lease Lens" },
+      { property: "og:title", content: "Continue in Discover — Lease Lens" },
       {
         property: "og:description",
         content:

@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { criteriaSchema, searchApartments, lightOf } from "./apartment-search";
 import type { Unit } from "./types";
+import { units } from "./data";
 
 const make = (id: string, patch: Partial<Unit> = {}): Unit => ({
   id,
@@ -52,6 +53,14 @@ const make = (id: string, patch: Partial<Unit> = {}): Unit => ({
   ...patch,
 });
 describe("deterministic apartment requirements", () => {
+  it("uses manually revised AI criteria for the same listing results", () => {
+    const aiCriteria = criteriaSchema.parse({ location: "DTLA", beds: 1, budget: 2500 });
+    expect(searchApartments(units, aiCriteria).matches.map((m) => m.unit.id)).toEqual(["olive-306"]);
+    const manualCriteria = { ...aiCriteria, budget: 2800 };
+    expect(searchApartments(units, manualCriteria).matches).toHaveLength(3);
+    expect(manualCriteria.beds).toBe(1);
+    expect(searchApartments(units, criteriaSchema.parse({})).matches).toHaveLength(3);
+  });
   it("excludes known all-in costs over $2,500 rather than checking only rent", () => {
     const result = searchApartments(
       [make("Juniper")],
