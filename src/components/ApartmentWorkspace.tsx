@@ -95,7 +95,9 @@ export function ApartmentWorkspaceProvider({ children }: { children: ReactNode }
               <ArrowLeft className="size-4" />
               Back to Discover
             </Button>
-            <span className="hidden text-sm font-semibold sm:block">Lease Lens · Apartment Hunter</span>
+            <span className="hidden text-sm font-semibold sm:block">
+              Lease Lens · Apartment Hunter
+            </span>
           </header>
           <div className="mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col px-4 py-3 sm:px-6">
             <div className="grid shrink-0 grid-cols-2 gap-1 pb-3 sm:grid-cols-4">

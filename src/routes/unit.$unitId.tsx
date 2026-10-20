@@ -141,7 +141,9 @@ function UnitPage() {
         {SECTIONS.map((s) => (
           <button
             key={s.key}
-            onClick={() => navigate({ search: { section: s.key, ...(fromAI ? { fromAI: true } : {}) } })}
+            onClick={() =>
+              navigate({ search: { section: s.key, ...(fromAI ? { fromAI: true } : {}) } })
+            }
             aria-current={active === s.key}
             className={cn(
               "shrink-0 rounded-lg px-3 py-2 text-sm font-medium transition-colors",

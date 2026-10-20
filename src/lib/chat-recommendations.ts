@@ -18,7 +18,12 @@ export function chatRecommendations(
 ) {
   const parsed = recommendationSchema.safeParse(output);
   if (!parsed.success) return [];
-  const matches = searchApartments(source, parsed.data.criteria, parsed.data.assumptions ?? assumptions, parsed.data.scenarios ?? scenarios).matches;
+  const matches = searchApartments(
+    source,
+    parsed.data.criteria,
+    parsed.data.assumptions ?? assumptions,
+    parsed.data.scenarios ?? scenarios,
+  ).matches;
   return parsed.data.matchedIds
     .flatMap((id) => {
       const match = matches.find((m) => m.unit.id === id);
