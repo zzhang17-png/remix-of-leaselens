@@ -18,6 +18,7 @@ import { Button, Field, Input, Select, Pill } from "./ui";
 import { preferenceLabels } from "@/lib/apartment-search";
 import type { useApartmentChat } from "@/lib/use-apartment-chat";
 import assistantMark from "@/assets/lease-assistant.png";
+import { ChatPropertyCards } from "./ChatPropertyCards";
 
 export const examplePrompts = [
   "Find a sunny 1-bedroom in DTLA under $2,500.",
@@ -74,7 +75,7 @@ export function ApartmentAssistant({
         </div>
       )}
       {active && (
-        <Conversation className={compact ? "h-[340px]" : "h-[400px]"}>
+        <Conversation className={compact ? "h-[340px]" : "h-[680px]"}>
           <ConversationContent className="gap-5 px-0 py-2">
             {chat.messages.map((message) => (
               <Message key={message.id} from={message.role} className="max-w-full">
@@ -97,6 +98,13 @@ export function ApartmentAssistant({
                       </Tool>
                     ) : null,
                   )}
+                  {message.role === "assistant" &&
+                    message.parts.some((part) => part.type === "text" && part.text.trim()) &&
+                    message.parts.map((part, i) =>
+                      part.type === "dynamic-tool" && part.state === "output-available" ? (
+                        <ChatPropertyCards key={`cards-${i}`} output={part.output} />
+                      ) : null,
+                    )}
                 </MessageContent>
               </Message>
             ))}

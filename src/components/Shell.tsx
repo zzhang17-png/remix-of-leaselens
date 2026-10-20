@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 
 const tabs = [
   { to: "/", label: "Discover", icon: "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" },
+  { to: "/ai-search", label: "AI Search", icon: "M4 4h16v12H9l-5 4V4zM8 8h8M8 12h5" },
   { to: "/compare", label: "Compare", icon: "M4 6h7M4 12h7M4 18h7M17 4v16M14 8l3-3 3 3" },
   {
     to: "/community",
@@ -41,13 +42,19 @@ export function Shell({ children }: { children: ReactNode }) {
   const [feedbackOpen, setFeedbackOpen] = useState(false);
 
   return (
-    <div className="min-h-screen pb-20 md:pb-0">
+    <div className="min-h-screen pb-20 lg:pb-0">
       <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur">
         <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <Link to="/" className="flex min-w-0 items-center gap-2">
               <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground">
-                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8">
+                <svg
+                  viewBox="0 0 24 24"
+                  className="h-4 w-4"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                >
                   <circle cx="11" cy="11" r="6" />
                   <path d="M20 20l-4.5-4.5" strokeLinecap="round" />
                 </svg>
@@ -61,7 +68,7 @@ export function Shell({ children }: { children: ReactNode }) {
                 </span>
               </span>
             </Link>
-            <nav className="ml-4 hidden items-center gap-1 md:flex">
+            <nav className="ml-4 hidden items-center gap-1 lg:flex">
               {tabs.map((t) => (
                 <Link
                   key={t.to}
@@ -92,7 +99,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">{children}</main>
 
-      <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-border bg-card md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-border bg-card lg:hidden">
         {tabs.map((t) => (
           <Link
             key={t.to}
