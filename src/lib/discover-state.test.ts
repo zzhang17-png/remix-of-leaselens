@@ -5,7 +5,14 @@ import { units } from "./data";
 
 describe("independent discovery states", () => {
   it("preserves manual 2-bedroom $3,000 map criteria while AI searches 1-bedroom $2,500", () => {
-    const manual = { ...defaultDiscoverState, beds: "2", maxPrice: 3000, view: "map" as const, selected: "juniper-512", sort: "size" as const };
+    const manual = {
+      ...defaultDiscoverState,
+      beds: "2",
+      maxPrice: 3000,
+      view: "map" as const,
+      selected: "juniper-512",
+      sort: "size" as const,
+    };
     const before = structuredClone(manual);
     const ai = criteriaSchema.parse({ beds: 1, budget: 2500 });
     expect(searchApartments(units, ai).matches.map((m) => m.unit.id)).toEqual(["olive-306"]);
