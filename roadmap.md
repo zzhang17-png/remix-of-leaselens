@@ -1,4 +1,9 @@
 # Lease Lens AI discovery
+- [ ] Add mobile welcome, guest onboarding, optional real accounts and Profile preference editing.
+- [ ] Expand fictional inventory by ten listings with consistent costs and images.
+- [ ] Simplify mobile Discover, navigation and details while preserving existing tools and narrative.
+- [ ] Add transparent simulated voice requests to existing AI workspace.
+- [ ] Verify mobile guest journey, accounts/profile access, persistence, independent searches, saves and comparisons.
 - [x] Restore independent manual Discover and add AI workspace entry.
 - [x] Add full-screen chat, quick actions, message-bound cards and property-details return.
 - [x] Verify isolated filters, shared Save/Compare, persistence, resets and mobile navigation.
