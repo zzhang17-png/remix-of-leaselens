@@ -5,7 +5,9 @@ import { emptyCriteria } from "./apartment-search";
 
 describe("interactive chat recommendations", () => {
   it("renders no more than three known apartments in the returned order", () => {
-    const source = [...units, { ...units[0], ...units[0], id: "extra" }].filter((unit): unit is typeof units[number] => Boolean(unit.building));
+    const first = units[0];
+    if (!first) throw new Error("Expected demo listings");
+    const source = [...units, { ...first, id: "extra" }];
     const ids = ["extra", ...units.map((unit) => unit.id)];
     expect(chatRecommendations({ matchedIds: ids, criteria: emptyCriteria }, source).map((match) => match.unit.id)).toEqual(ids.slice(0, 3));
   });
