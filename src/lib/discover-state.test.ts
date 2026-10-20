@@ -1,9 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { defaultDiscoverState } from "./discover-state";
+import { defaultDiscoverState, discoverStateSchema } from "./discover-state";
 import { criteriaSchema, searchApartments } from "./apartment-search";
 import { units } from "./data";
 
 describe("independent discovery states", () => {
+  it("retains selected property and zoom after map-state restoration", () => {
+    const state = discoverStateSchema.parse({ view: "map", mapZoom: 2, selected: "solana-804" });
+    const restored = discoverStateSchema.parse(JSON.parse(JSON.stringify(state)));
+    expect(restored.mapZoom).toBe(2);
+    expect(restored.selected).toBe("solana-804");
+    expect(restored.view).toBe("map");
+  });
   it("preserves manual 2-bedroom $3,000 map criteria while AI searches 1-bedroom $2,500", () => {
     const manual = {
       ...defaultDiscoverState,
