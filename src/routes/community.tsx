@@ -16,6 +16,8 @@ export const Route = createFileRoute("/community")({
           "Building and neighborhood discussion, alerts and a resident marketplace in the Lease Lens demo.",
       },
       { property: "og:title", content: "Community — Lease Lens" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       {
         property: "og:description",
         content: "Discussion, alerts and marketplace posts from demo residents and neighbors.",

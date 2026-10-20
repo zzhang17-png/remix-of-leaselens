@@ -18,6 +18,8 @@ export const Route = createFileRoute("/my-space")({
           "Your saved units, tour notes, checklists, concerns and search preferences in the Lease Lens demo.",
       },
       { property: "og:title", content: "My Space — Lease Lens" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       {
         property: "og:description",
         content: "Saved apartments, tour checklists and preferences, kept privately on your device.",
