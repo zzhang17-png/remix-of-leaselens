@@ -98,7 +98,13 @@ export function ApartmentAssistant({
                       </Tool>
                     ) : null,
                   )}
-                  {message.role === "assistant" && message.parts.some((part) => part.type === "text" && part.text.trim()) && message.parts.map((part, i) => part.type === "dynamic-tool" && part.state === "output-available" ? <ChatPropertyCards key={`cards-${i}`} output={part.output} /> : null)}
+                  {message.role === "assistant" &&
+                    message.parts.some((part) => part.type === "text" && part.text.trim()) &&
+                    message.parts.map((part, i) =>
+                      part.type === "dynamic-tool" && part.state === "output-available" ? (
+                        <ChatPropertyCards key={`cards-${i}`} output={part.output} />
+                      ) : null,
+                    )}
                 </MessageContent>
               </Message>
             ))}
