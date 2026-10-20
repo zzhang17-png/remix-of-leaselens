@@ -7,6 +7,7 @@ import { useStore } from "@/lib/store";
 import { Button, Empty, Pill, Toggle } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import type { Unit } from "@/lib/types";
+import { AIComparison } from "@/components/AIComparison";
 
 export const Route = createFileRoute("/compare")({
   head: () => ({
@@ -18,6 +19,8 @@ export const Route = createFileRoute("/compare")({
           "Compare two or three demo apartments side by side on cost, light, space, commute and your own notes.",
       },
       { property: "og:title", content: "Compare units — Lease Lens" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       {
         property: "og:description",
         content: "Side-by-side cost, sunlight and open questions for your shortlisted apartments.",
@@ -43,20 +46,37 @@ function ComparePage() {
   const priorities = state.preferences.priorities;
 
   const rows: RowDef[] = useMemo(() => {
-    const costOf = (u: Unit) => computeCost(u.cost, state.costAssumptions[u.id] ?? defaultAssumptions);
+    const costOf = (u: Unit) =>
+      computeCost(u.cost, state.costAssumptions[u.id] ?? defaultAssumptions);
     const sunOf = (u: Unit) => {
       const sc = state.compareScenarios[u.id] ?? scenarioFromUnit(u);
       const morning = computeSun({ ...sc, time: 9 }, sc.orientation).intensity;
       const afternoon = computeSun({ ...sc, time: 16 }, sc.orientation).intensity;
       const label =
-        morning > afternoon ? "Stronger morning light" : afternoon > 0.1 ? "Stronger afternoon light" : "Limited direct light";
+        morning > afternoon
+          ? "Stronger morning light"
+          : afternoon > 0.1
+            ? "Stronger afternoon light"
+            : "Limited direct light";
       return `${label}${sc.custom ? " (custom scenario)" : ""}`;
     };
     return [
       { label: "Base rent", priority: "cost", render: (u) => ({ text: money(u.cost.rent) }) },
-      { label: "Monthly total before concessions", priority: "cost", render: (u) => ({ text: money(costOf(u).monthlyTotal) }) },
-      { label: "Lease-average monthly", priority: "cost", render: (u) => ({ text: money(costOf(u).leaseAverage, true) }) },
-      { label: "Payment after credits end", priority: "cost", render: (u) => ({ text: money(costOf(u).monthlyTotal) }) },
+      {
+        label: "Monthly total before concessions",
+        priority: "cost",
+        render: (u) => ({ text: money(costOf(u).monthlyTotal) }),
+      },
+      {
+        label: "Lease-average monthly",
+        priority: "cost",
+        render: (u) => ({ text: money(costOf(u).leaseAverage, true) }),
+      },
+      {
+        label: "Payment after credits end",
+        priority: "cost",
+        render: (u) => ({ text: money(costOf(u).monthlyTotal) }),
+      },
       {
         label: "Move-in amount",
         priority: "cost",
@@ -65,9 +85,23 @@ function ComparePage() {
           return { text: `${money(c.moveInTotal)} (${money(c.moveInRefundable)} refundable)` };
         },
       },
-      { label: "Commute", priority: "commute", render: (u) => ({ text: `about ${u.commuteMin} min (estimated)` }) },
-      { label: "Size & layout", priority: "space", render: (u) => ({ text: `${u.sqft} sq ft · ${u.beds} bd / ${u.baths} ba · floor ${u.floor}` }) },
-      { label: "Estimated sunlight", priority: "light", render: (u) => ({ text: sunOf(u), tone: "sage" }) },
+      {
+        label: "Commute",
+        priority: "commute",
+        render: (u) => ({ text: `about ${u.commuteMin} min (estimated)` }),
+      },
+      {
+        label: "Size & layout",
+        priority: "space",
+        render: (u) => ({
+          text: `${u.sqft} sq ft · ${u.beds} bd / ${u.baths} ba · floor ${u.floor}`,
+        }),
+      },
+      {
+        label: "Estimated sunlight",
+        priority: "light",
+        render: (u) => ({ text: sunOf(u), tone: "sage" }),
+      },
       {
         label: "Your light observations",
         priority: "light",
@@ -84,7 +118,10 @@ function ComparePage() {
       {
         label: "Noise concerns",
         priority: "quiet",
-        render: (u) => ({ text: u.noiseNote ?? "Nothing reported", tone: u.noiseNote ? "concern" : "muted" }),
+        render: (u) => ({
+          text: u.noiseNote ?? "Nothing reported",
+          tone: u.noiseNote ? "concern" : "muted",
+        }),
       },
       {
         label: "Pets",
@@ -95,7 +132,11 @@ function ComparePage() {
         }),
       },
       { label: "Parking", priority: "parking", render: (u) => ({ text: u.parkingPolicy }) },
-      { label: "Amenities", priority: "amenities", render: (u) => ({ text: u.amenities.join(", ") }) },
+      {
+        label: "Amenities",
+        priority: "amenities",
+        render: (u) => ({ text: u.amenities.join(", ") }),
+      },
       {
         label: "Management",
         render: (u) => ({
@@ -120,7 +161,9 @@ function ComparePage() {
             .flatMap((t) => t.checklist)
             .filter((c) => c.status === "Still unanswered" || c.status === "To check");
           return {
-            text: items.length ? `${items.length} open · ${items.map((i) => i.question).join(" · ")}` : "None",
+            text: items.length
+              ? `${items.length} open · ${items.map((i) => i.question).join(" · ")}`
+              : "None",
             tone: items.length ? "concern" : "muted",
           };
         },
@@ -133,7 +176,9 @@ function ComparePage() {
             .flatMap((t) => t.checklist)
             .filter((c) => c.includeInCompare && c.answer);
           return {
-            text: items.length ? items.map((i) => `${i.topic}: ${i.answer}`).join(" · ") : "None selected",
+            text: items.length
+              ? items.map((i) => `${i.topic}: ${i.answer}`).join(" · ")
+              : "None selected",
             tone: items.length ? "sage" : "muted",
           };
         },
@@ -157,7 +202,10 @@ function ComparePage() {
         title="Nothing to compare yet"
         body="Add units from Discover or Saved to compare cost, light and your own notes side by side."
         action={
-          <Link to="/" className="mt-2 inline-flex h-9 items-center rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground">
+          <Link
+            to="/"
+            className="mt-2 inline-flex h-9 items-center rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground"
+          >
             Browse units
           </Link>
         }
@@ -183,8 +231,14 @@ function ComparePage() {
 
       <div className="flex flex-wrap gap-4">
         <Toggle label="Highlight Differences" checked={highlight} onChange={setHighlight} />
-        <Toggle label="Show Priority Rows First" checked={priorityFirst} onChange={setPriorityFirst} />
+        <Toggle
+          label="Show Priority Rows First"
+          checked={priorityFirst}
+          onChange={setPriorityFirst}
+        />
       </div>
+
+      <AIComparison />
 
       {selected.length === 1 ? (
         <div className="surface p-4 text-sm">
@@ -193,7 +247,12 @@ function ComparePage() {
             {units
               .filter((u) => !state.compare.includes(u.id))
               .map((u) => (
-                <Button key={u.id} size="sm" variant="outline" onClick={() => setCompare([...state.compare, u.id])}>
+                <Button
+                  key={u.id}
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setCompare([...state.compare, u.id])}
+                >
                   {u.building} {u.unit}
                 </Button>
               ))}
@@ -208,7 +267,11 @@ function ComparePage() {
               <th className="w-56 px-3 py-3 text-left font-medium text-muted-foreground">Row</th>
               {selected.map((u) => (
                 <th key={u.id} className="min-w-52 border-l border-border px-3 py-3 text-left">
-                  <Link to="/unit/$unitId" params={{ unitId: u.id }} className="font-semibold hover:underline">
+                  <Link
+                    to="/unit/$unitId"
+                    params={{ unitId: u.id }}
+                    className="font-semibold hover:underline"
+                  >
                     {u.building} {u.unit}
                   </Link>
                   <p className="text-xs font-normal text-muted-foreground">{u.neighborhood}</p>
@@ -238,7 +301,7 @@ function ComparePage() {
                   </th>
                   {values.map((v, i) => (
                     <td
-                      key={selected[i]!.id}
+                      key={selected[i]?.id ?? i}
                       className={cn(
                         "border-l border-border px-3 py-3 tnum",
                         v.tone === "concern" && "text-concern",
@@ -256,8 +319,8 @@ function ComparePage() {
       </div>
 
       <p className="text-xs text-muted-foreground">
-        Listing information and your own observations are both shown with dates. Neither overwrites the
-        other.
+        Listing information and your own observations are both shown with dates. Neither overwrites
+        the other.
       </p>
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -315,16 +378,22 @@ function SummaryCard({ unit, all }: { unit: Unit; all: Unit[] }) {
   const largest = all.reduce((a, b) => (a.sqft >= b.sqft ? a : b));
   const fastest = all.reduce((a, b) => (a.commuteMin <= b.commuteMin ? a : b));
 
-  if (cheapest.id === unit.id) strengths.push("Lowest lease-average monthly cost of the units compared");
-  else tradeoffs.push(`Costs about ${money(cost(unit).leaseAverage - cost(cheapest).leaseAverage, true)} more per month on average than ${cheapest.building}`);
+  if (cheapest.id === unit.id)
+    strengths.push("Lowest lease-average monthly cost of the units compared");
+  else
+    tradeoffs.push(
+      `Costs about ${money(cost(unit).leaseAverage - cost(cheapest).leaseAverage, true)} more per month on average than ${cheapest.building}`,
+    );
   if (largest.id === unit.id && all.length > 1) strengths.push("Most floor area");
   if (fastest.id === unit.id && all.length > 1) strengths.push("Shortest estimated commute");
-  else if (all.length > 1) tradeoffs.push(`Commute is ${unit.commuteMin - fastest.commuteMin} min longer than ${fastest.building}`);
+  else if (all.length > 1)
+    tradeoffs.push(
+      `Commute is ${unit.commuteMin - fastest.commuteMin} min longer than ${fastest.building}`,
+    );
   if (!unit.obstructed) strengths.push("No recorded obstruction on the main windows");
   else tradeoffs.push("Main windows face a nearby building");
   if (unit.noiseNote) tradeoffs.push(unit.noiseNote);
-  if (unit.cost.credits.length > 0)
-    tradeoffs.push("Payments rise once the rent credits end");
+  if (unit.cost.credits.length > 0) tradeoffs.push("Payments rise once the rent credits end");
   if (unit.petPolicy === "unknown") questions.push("Pet policy and pet rent");
   if (unit.cost.petRent === "unknown") questions.push("Whether pet rent applies at all");
   unit.building_info
@@ -349,12 +418,18 @@ function SummaryCard({ unit, all }: { unit: Unit; all: Unit[] }) {
 
   return (
     <div className="surface p-4 text-sm">
-      <p className="font-semibold">{unit.building} {unit.unit}</p>
+      <p className="font-semibold">
+        {unit.building} {unit.unit}
+      </p>
       <p className="mt-2 text-xs text-muted-foreground uppercase">Best for</p>
       <p>{bestFor.length ? bestFor.join(", ") : "None of your top three priorities outright"}</p>
       <p className="mt-2 text-xs text-muted-foreground uppercase">Strengths</p>
       <ul className="list-disc pl-4">
-        {strengths.length ? strengths.map((s) => <li key={s}>{s}</li>) : <li>Nothing stands out on known data</li>}
+        {strengths.length ? (
+          strengths.map((s) => <li key={s}>{s}</li>)
+        ) : (
+          <li>Nothing stands out on known data</li>
+        )}
       </ul>
       <p className="mt-2 text-xs text-muted-foreground uppercase">Tradeoffs</p>
       <ul className="list-disc pl-4">
@@ -362,7 +437,11 @@ function SummaryCard({ unit, all }: { unit: Unit; all: Unit[] }) {
       </ul>
       <p className="mt-2 text-xs text-muted-foreground uppercase">Questions to confirm</p>
       <ul className="list-disc pl-4">
-        {questions.length ? questions.map((s) => <li key={s}>{s}</li>) : <li>Nothing outstanding</li>}
+        {questions.length ? (
+          questions.map((s) => <li key={s}>{s}</li>)
+        ) : (
+          <li>Nothing outstanding</li>
+        )}
       </ul>
       <p className="mt-3 text-xs text-muted-foreground">
         Based only on your ranked priorities and the data present. No overall winner is declared.

@@ -23,7 +23,7 @@ type SectionKey = (typeof SECTIONS)[number]["key"];
 
 export const Route = createFileRoute("/unit/$unitId")({
   validateSearch: (search: Record<string, unknown>): { section?: SectionKey } => {
-    const s = search['section'];
+    const s = search["section"];
     const valid = SECTIONS.some((x) => x.key === s);
     return valid ? { section: s as SectionKey } : {};
   },
@@ -34,7 +34,9 @@ export const Route = createFileRoute("/unit/$unitId")({
   },
   head: ({ loaderData }) => {
     if (!loaderData)
-      return { meta: [{ title: "Unit unavailable — Lease Lens" }, { name: "robots", content: "noindex" }] };
+      return {
+        meta: [{ title: "Unit unavailable — Lease Lens" }, { name: "robots", content: "noindex" }],
+      };
     const u = loaderData.unit;
     const title = `${u.building} ${u.unit} — Lease Lens`;
     const description = `${u.beds} bed, ${u.baths} bath, ${u.sqft} sq ft in ${u.neighborhood}. Estimated sunlight and full monthly cost (demo data).`;
@@ -44,6 +46,8 @@ export const Route = createFileRoute("/unit/$unitId")({
         { name: "description", content: description },
         { property: "og:title", content: title },
         { property: "og:description", content: description },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
       ],
     };
   },
@@ -91,7 +95,9 @@ function UnitPage() {
               <Pill tone="muted">{unit.availability}</Pill>
               {unit.offer ? <Pill tone="sage">{unit.offer}</Pill> : null}
               {concerns.length > 0 ? (
-                <Pill tone="concern">{concerns.length} open concern{concerns.length > 1 ? "s" : ""}</Pill>
+                <Pill tone="concern">
+                  {concerns.length} open concern{concerns.length > 1 ? "s" : ""}
+                </Pill>
               ) : null}
             </div>
           </div>
@@ -103,7 +109,11 @@ function UnitPage() {
               <p className="text-xs text-muted-foreground">monthly total before concessions</p>
             </div>
             <div className="flex flex-wrap gap-2">
-              <Button variant={isSaved(unit.id) ? "secondary" : "outline"} size="sm" onClick={() => toggleSave(unit.id)}>
+              <Button
+                variant={isSaved(unit.id) ? "secondary" : "outline"}
+                size="sm"
+                onClick={() => toggleSave(unit.id)}
+              >
                 {isSaved(unit.id) ? "Saved" : "Save"}
               </Button>
               <Button
@@ -144,7 +154,9 @@ function UnitPage() {
         ))}
       </nav>
 
-      {active === "overview" ? <Overview unitId={unit.id} onConcern={() => setConcernOpen(true)} /> : null}
+      {active === "overview" ? (
+        <Overview unitId={unit.id} onConcern={() => setConcernOpen(true)} />
+      ) : null}
       {active === "sunlight" ? <SunlightSim unit={unit} /> : null}
       {active === "cost" ? <TrueCost unit={unit} /> : null}
       {active === "layout" ? <LayoutSection unit={unit} /> : null}
@@ -152,13 +164,21 @@ function UnitPage() {
       {active === "neighborhood" ? <NeighborhoodSection unitId={unit.id} /> : null}
 
       {tourOpen ? <TourDialog unitId={unit.id} onClose={() => setTourOpen(false)} /> : null}
-      {notInterested ? <NotInterestedDialog unitId={unit.id} onClose={() => setNotInterested(false)} /> : null}
+      {notInterested ? (
+        <NotInterestedDialog unitId={unit.id} onClose={() => setNotInterested(false)} />
+      ) : null}
       {concernOpen ? (
         <ConcernDialog
           title="Save a concern"
           onClose={() => setConcernOpen(false)}
           onSave={(text) => {
-            addConcern({ unitId: unit.id, topic: "general", text, resolved: false, sourceRef: "Overview" });
+            addConcern({
+              unitId: unit.id,
+              topic: "general",
+              text,
+              resolved: false,
+              sourceRef: "Overview",
+            });
             setConcernOpen(false);
           }}
         />
@@ -204,8 +224,16 @@ function Overview({ unitId, onConcern }: { unitId: string; onConcern: () => void
         <h2 className="font-semibold">Cost at a glance</h2>
         <dl className="mt-2 space-y-2 text-sm">
           <Row label="Base rent" value={money(unit.cost.rent)} source="Property-provided" />
-          <Row label="Monthly total before concessions" value={money(cost.monthlyTotal)} source="Estimated" />
-          <Row label="Lease-average monthly" value={money(cost.leaseAverage, true)} source="Estimated" />
+          <Row
+            label="Monthly total before concessions"
+            value={money(cost.monthlyTotal)}
+            source="Estimated"
+          />
+          <Row
+            label="Lease-average monthly"
+            value={money(cost.leaseAverage, true)}
+            source="Estimated"
+          />
           <Row label="Move-in amount" value={money(cost.moveInTotal)} source="Property-provided" />
         </dl>
         <Link
@@ -240,7 +268,9 @@ function BuildingSection({ unitId }: { unitId: string }) {
     <section className="grid gap-4 lg:grid-cols-2">
       <div className="surface p-4">
         <h2 className="font-semibold">Building information</h2>
-        <p className="text-sm text-muted-foreground">Applies to the whole building, not only this unit.</p>
+        <p className="text-sm text-muted-foreground">
+          Applies to the whole building, not only this unit.
+        </p>
         <dl className="mt-3 space-y-2 text-sm">
           {unit.building_info.map((b) => (
             <Row key={b.label} label={b.label} value={b.value} source={b.source} />

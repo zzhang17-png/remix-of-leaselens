@@ -18,9 +18,12 @@ export const Route = createFileRoute("/my-space")({
           "Your saved units, tour notes, checklists, concerns and search preferences in the Lease Lens demo.",
       },
       { property: "og:title", content: "My Space — Lease Lens" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       {
         property: "og:description",
-        content: "Saved apartments, tour checklists and preferences, kept privately on your device.",
+        content:
+          "Saved apartments, tour checklists and preferences, kept privately on your device.",
       },
     ],
   }),
@@ -36,7 +39,12 @@ function MySpace() {
       <h1 className="text-2xl font-semibold">My Space</h1>
       <div className="flex flex-wrap gap-2">
         {TABS.map((t) => (
-          <Button key={t} size="sm" variant={tab === t ? "secondary" : "outline"} onClick={() => setTab(t)}>
+          <Button
+            key={t}
+            size="sm"
+            variant={tab === t ? "secondary" : "outline"}
+            onClick={() => setTab(t)}
+          >
             {t}
           </Button>
         ))}
@@ -60,7 +68,10 @@ function SavedTab() {
         title="Nothing saved yet"
         body="Save a unit from Discover and it appears here with its costs, light summary and open questions."
         action={
-          <Link to="/" className="mt-2 inline-flex h-9 items-center rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground">
+          <Link
+            to="/"
+            className="mt-2 inline-flex h-9 items-center rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground"
+          >
             Browse units
           </Link>
         }
@@ -83,10 +94,16 @@ function SavedTab() {
             <div key={s.unitId} className="surface p-4 text-sm">
               <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
                 <div className="min-w-0">
-                  <Link to="/unit/$unitId" params={{ unitId: unit.id }} className="font-semibold hover:underline">
+                  <Link
+                    to="/unit/$unitId"
+                    params={{ unitId: unit.id }}
+                    className="font-semibold hover:underline"
+                  >
                     {unit.building} {unit.unit}
                   </Link>
-                  <p className="text-muted-foreground">{unit.neighborhood} · saved {s.savedAt}</p>
+                  <p className="text-muted-foreground">
+                    {unit.neighborhood} · saved {s.savedAt}
+                  </p>
                 </div>
                 <Select
                   value={s.status}
@@ -100,7 +117,8 @@ function SavedTab() {
                 </Select>
               </div>
               <p className="mt-2 tnum">
-                {money(cost.monthlyTotal)} monthly total · {money(cost.leaseAverage, true)} lease average
+                {money(cost.monthlyTotal)} monthly total · {money(cost.leaseAverage, true)} lease
+                average
               </p>
               <p className="text-muted-foreground">☀ {unit.sunlightSummary}</p>
               <div className="mt-2 flex flex-wrap gap-1.5">
@@ -148,7 +166,9 @@ function SavedTab() {
                     <p className="min-w-0 font-medium">
                       {unit?.building} {unit?.unit} · {c.topic}
                     </p>
-                    <Pill tone={c.resolved ? "sage" : "concern"}>{c.resolved ? "Resolved" : "Open"}</Pill>
+                    <Pill tone={c.resolved ? "sage" : "concern"}>
+                      {c.resolved ? "Resolved" : "Open"}
+                    </Pill>
                   </div>
                   <p className="mt-1">{c.text}</p>
                   <p className="mt-1 text-xs text-muted-foreground">
@@ -186,7 +206,8 @@ function SavedTab() {
 const CHECK_STATUSES: ChecklistStatus[] = ["To check", "Confirmed", "Concern", "Still unanswered"];
 
 function ToursTab() {
-  const { state, updateTour, updateChecklistItem, addChecklistItem, addConcern, planTour } = useStore();
+  const { state, updateTour, updateChecklistItem, addChecklistItem, addConcern, planTour } =
+    useStore();
   const [sharing, setSharing] = useState<string | null>(null);
   const [applying, setApplying] = useState<string | null>(null);
   const [newQ, setNewQ] = useState("");
@@ -224,7 +245,10 @@ function ToursTab() {
       </div>
 
       {state.tours.length === 0 ? (
-        <Empty title="No tours yet" body="Plan a tour to get a checklist built from whatever this listing hasn't confirmed." />
+        <Empty
+          title="No tours yet"
+          body="Plan a tour to get a checklist built from whatever this listing hasn't confirmed."
+        />
       ) : null}
 
       {state.tours.map((t) => {
@@ -241,7 +265,11 @@ function ToursTab() {
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
-                <Button size="sm" variant="outline" onClick={() => updateTour(t.id, { completed: !t.completed })}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => updateTour(t.id, { completed: !t.completed })}
+                >
                   Mark {t.completed ? "upcoming" : "completed"}
                 </Button>
                 <Button size="sm" variant="ghost" onClick={() => setSharing(t.id)}>
@@ -270,12 +298,17 @@ function ToursTab() {
                   <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
                     <div className="min-w-0">
                       <p className="font-medium">{c.question}</p>
-                      <p className="text-xs text-muted-foreground">{c.topic}{c.custom ? " · your question" : ""}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {c.topic}
+                        {c.custom ? " · your question" : ""}
+                      </p>
                     </div>
                     <Select
                       value={c.status}
                       onChange={(e) =>
-                        updateChecklistItem(t.id, c.id, { status: e.target.value as ChecklistStatus })
+                        updateChecklistItem(t.id, c.id, {
+                          status: e.target.value as ChecklistStatus,
+                        })
                       }
                       className="w-40"
                       aria-label="Status"
@@ -337,12 +370,20 @@ function ToursTab() {
             </div>
 
             <Field label="Personal notes">
-              <Textarea value={t.notes} onChange={(e) => updateTour(t.id, { notes: e.target.value })} />
+              <Textarea
+                value={t.notes}
+                onChange={(e) => updateTour(t.id, { notes: e.target.value })}
+              />
             </Field>
             <p className="mt-1 text-xs text-muted-foreground">
               Notes stay private on this device unless you export them yourself.
             </p>
-            <Button size="sm" variant="outline" className="mt-2" onClick={() => setApplying(t.unitId)}>
+            <Button
+              size="sm"
+              variant="outline"
+              className="mt-2"
+              onClick={() => setApplying(t.unitId)}
+            >
               Start demo application handoff
             </Button>
           </div>
@@ -367,7 +408,9 @@ function ShareDialog({ tourId, onClose }: { tourId: string; onClose: () => void 
     `${unit.building} ${unit.unit} — tour ${tour.date}`,
     includeRating && tour.rating ? `Rating: ${tour.rating}/5` : "",
     includeChecklist
-      ? tour.checklist.map((c) => `- ${c.question} → ${c.status}${c.answer ? `: ${c.answer}` : ""}`).join("\n")
+      ? tour.checklist
+          .map((c) => `- ${c.question} → ${c.status}${c.answer ? `: ${c.answer}` : ""}`)
+          .join("\n")
       : "",
     includeNotes && tour.notes ? `Notes: ${tour.notes}` : "",
   ]
@@ -377,14 +420,21 @@ function ShareDialog({ tourId, onClose }: { tourId: string; onClose: () => void 
   return (
     <Dialog title="Share tour notes" onClose={onClose} wide>
       <p className="mb-3 text-sm text-muted-foreground">
-        Choose what to include, review the preview, then copy or download it. No public link is created.
+        Choose what to include, review the preview, then copy or download it. No public link is
+        created.
       </p>
       <div className="space-y-2">
-        <Toggle label="Checklist answers" checked={includeChecklist} onChange={setIncludeChecklist} />
+        <Toggle
+          label="Checklist answers"
+          checked={includeChecklist}
+          onChange={setIncludeChecklist}
+        />
         <Toggle label="Rating" checked={includeRating} onChange={setIncludeRating} />
         <Toggle label="Private notes" checked={includeNotes} onChange={setIncludeNotes} />
       </div>
-      <pre className="mt-3 max-h-60 overflow-auto rounded-xl bg-muted p-3 text-xs whitespace-pre-wrap">{text}</pre>
+      <pre className="mt-3 max-h-60 overflow-auto rounded-xl bg-muted p-3 text-xs whitespace-pre-wrap">
+        {text}
+      </pre>
       <div className="mt-3 flex flex-wrap justify-end gap-2">
         <Button
           variant="outline"
@@ -429,7 +479,8 @@ function ApplyDialog({ unitId, onClose }: { unitId: string; onClose: () => void 
       ) : (
         <div className="space-y-3 text-sm">
           <p>
-            In a real app this is where you would be handed off to {unit.management.manager}'s application.
+            In a real app this is where you would be handed off to {unit.management.manager}'s
+            application.
           </p>
           <p className="text-muted-foreground">
             This demo never collects identity documents, income details, or payment information.
@@ -460,7 +511,10 @@ function PreferencesTab() {
   return (
     <div className="space-y-4">
       <div className="surface grid gap-4 p-4 md:grid-cols-2">
-        <Field label="Monthly budget" hint={`${money(p.budget)} — used for relevance, never to hide listings`}>
+        <Field
+          label="Monthly budget"
+          hint={`${money(p.budget)} — used for relevance, never to hide listings`}
+        >
           <input
             type="range"
             min={1500}
@@ -475,7 +529,10 @@ function PreferencesTab() {
           <Input type="date" value={p.moveIn} onChange={(e) => set({ moveIn: e.target.value })} />
         </Field>
         <Field label="Bedrooms needed">
-          <Select value={String(p.beds ?? "")} onChange={(e) => set({ beds: e.target.value ? Number(e.target.value) : null })}>
+          <Select
+            value={String(p.beds ?? "")}
+            onChange={(e) => set({ beds: e.target.value ? Number(e.target.value) : null })}
+          >
             <option value="">No preference</option>
             <option value="0">Studio</option>
             <option value="1">1</option>
@@ -483,7 +540,10 @@ function PreferencesTab() {
           </Select>
         </Field>
         <Field label="Bathrooms needed">
-          <Select value={String(p.baths ?? "")} onChange={(e) => set({ baths: e.target.value ? Number(e.target.value) : null })}>
+          <Select
+            value={String(p.baths ?? "")}
+            onChange={(e) => set({ baths: e.target.value ? Number(e.target.value) : null })}
+          >
             <option value="">No preference</option>
             <option value="1">1</option>
             <option value="2">2</option>
@@ -493,7 +553,10 @@ function PreferencesTab() {
           <Input value={p.destination} onChange={(e) => set({ destination: e.target.value })} />
         </Field>
         <Field label="Commute mode">
-          <Select value={p.commuteMode} onChange={(e) => set({ commuteMode: e.target.value as typeof p.commuteMode })}>
+          <Select
+            value={p.commuteMode}
+            onChange={(e) => set({ commuteMode: e.target.value as typeof p.commuteMode })}
+          >
             <option value="transit">Transit</option>
             <option value="drive">Drive</option>
             <option value="bike">Bike</option>
@@ -533,7 +596,11 @@ function PreferencesTab() {
         </Field>
         <div className="flex flex-wrap gap-4">
           <Toggle label="I have a pet" checked={p.pets} onChange={(v) => set({ pets: v })} />
-          <Toggle label="I need parking" checked={p.parking} onChange={(v) => set({ parking: v })} />
+          <Toggle
+            label="I need parking"
+            checked={p.parking}
+            onChange={(v) => set({ parking: v })}
+          />
         </div>
       </div>
 
@@ -562,8 +629,8 @@ function PreferencesTab() {
       <div className="surface p-4">
         <h2 className="font-semibold">Top three priorities, in order</h2>
         <p className="text-sm text-muted-foreground">
-          These order the “Preference relevance” sort on Discover, the priority rows in Compare, and the
-          Best for summaries. Nothing is ever hidden without a visible filter.
+          These order the “Preference relevance” sort on Discover, the priority rows in Compare, and
+          the Best for summaries. Nothing is ever hidden without a visible filter.
         </p>
         <div className="mt-2 flex flex-wrap gap-1.5">
           {PRIORITY_OPTIONS.map((o) => {
@@ -590,7 +657,14 @@ function PreferencesTab() {
         </p>
         {confirmReset ? (
           <div className="mt-3 flex flex-wrap gap-2">
-            <Button size="sm" variant="danger" onClick={() => { resetDemo(); setConfirmReset(false); }}>
+            <Button
+              size="sm"
+              variant="danger"
+              onClick={() => {
+                resetDemo();
+                setConfirmReset(false);
+              }}
+            >
               Yes, erase everything
             </Button>
             <Button size="sm" variant="ghost" onClick={() => setConfirmReset(false)}>
@@ -598,7 +672,12 @@ function PreferencesTab() {
             </Button>
           </div>
         ) : (
-          <Button size="sm" variant="outline" className="mt-3" onClick={() => setConfirmReset(true)}>
+          <Button
+            size="sm"
+            variant="outline"
+            className="mt-3"
+            onClick={() => setConfirmReset(true)}
+          >
             Reset Demo Data
           </Button>
         )}

@@ -4,27 +4,28 @@ import { useStore } from "@/lib/store";
 import type { Unit } from "@/lib/types";
 import { Button, Pill } from "./ui";
 import { cn } from "@/lib/utils";
+import type { Match } from "@/lib/apartment-search";
 
 export function UnitCard({
   unit,
   selected,
   onSelect,
+  match,
 }: {
   unit: Unit;
   selected?: boolean;
   onSelect?: () => void;
+  match?: Match | undefined;
 }) {
   const { state, toggleSave, isSaved, toggleCompare } = useStore();
-  const cost = computeCost(unit.cost, state.costAssumptions[unit.id] ?? defaultAssumptions);
+  const cost =
+    match?.cost ?? computeCost(unit.cost, state.costAssumptions[unit.id] ?? defaultAssumptions);
   const inCompare = state.compare.includes(unit.id);
 
   return (
     <article
       onMouseEnter={onSelect}
-      className={cn(
-        "surface overflow-hidden transition-shadow",
-        selected && "ring-2 ring-primary",
-      )}
+      className={cn("surface overflow-hidden transition-shadow", selected && "ring-2 ring-primary")}
     >
       <Link to="/unit/$unitId" params={{ unitId: unit.id }} className="block">
         <img
@@ -37,6 +38,12 @@ export function UnitCard({
         />
       </Link>
       <div className="space-y-3 p-4">
+        {match && (
+          <div className="flex items-center justify-between gap-2">
+            <Pill tone="sage">{match.score}% Match</Pill>
+            <span className="text-xs text-muted-foreground">Computed fit · Demo Data</span>
+          </div>
+        )}
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
           <div className="min-w-0">
             <Link
@@ -77,6 +84,27 @@ export function UnitCard({
         </div>
 
         <p className="text-sm text-muted-foreground">{unit.features.join(" · ")}</p>
+
+        {match && (
+          <div className="space-y-2 border-t border-border pt-3 text-sm">
+            <p className="font-medium">Why it fits</p>
+            <p className="text-muted-foreground">{match.reasons.join(" · ")}</p>
+            {match.tradeoffs.length > 0 && (
+              <p>
+                <span className="font-medium">Trade-offs: </span>
+                <span className="text-muted-foreground">{match.tradeoffs.join(" · ")}</span>
+              </p>
+            )}
+            <details className="text-xs text-concern">
+              <summary className="cursor-pointer">{match.unknowns.length} things to verify</summary>
+              <ul className="mt-2 list-disc space-y-1 pl-4">
+                {match.unknowns.map((s) => (
+                  <li key={s}>{s}</li>
+                ))}
+              </ul>
+            </details>
+          </div>
+        )}
 
         <div className="flex flex-wrap gap-2">
           <Button

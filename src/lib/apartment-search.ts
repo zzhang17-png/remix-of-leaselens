@@ -1,0 +1,244 @@
+import { z } from "zod";
+import { computeCost, defaultAssumptions, money } from "./cost";
+import { computeSun, scenarioFromUnit } from "./sun";
+import type { CostAssumptions, SunScenario, Unit } from "./types";
+
+export const criteriaSchema = z.object({
+  location: z.string().max(200).default(""),
+  budget: z.number().nonnegative().nullable().default(null),
+  budgetBasis: z.enum(["rent", "total"]).default("total"),
+  beds: z.number().int().min(0).max(10).nullable().default(null),
+  baths: z.number().min(0).max(10).nullable().default(null),
+  minSize: z.number().nonnegative().default(0),
+  moveIn: z.string().max(20).default(""),
+  pet: z.enum(["any", "cats", "dogs", "pet-friendly"]).default("any"),
+  confirmedPetsOnly: z.boolean().default(false),
+  parking: z.boolean().default(false),
+  amenities: z.array(z.string().max(100)).max(20).default([]),
+  sunlight: z.enum(["any", "morning", "afternoon", "bright"]).default("any"),
+  priorities: z
+    .array(z.enum(["cost", "light", "quiet", "space", "commute", "walkability"]))
+    .max(6)
+    .default([]),
+  commuteMax: z.number().nonnegative().nullable().default(null),
+  lifestyle: z.array(z.string().max(200)).max(10).default([]),
+  sort: z.enum(["relevance", "cost", "size"]).default("relevance"),
+});
+export type SearchCriteria = z.infer<typeof criteriaSchema>;
+export const emptyCriteria = criteriaSchema.parse({});
+
+export interface Match {
+  unit: Unit;
+  score: number;
+  reasons: string[];
+  tradeoffs: string[];
+  unknowns: string[];
+  cost: ReturnType<typeof computeCost>;
+  light: { morning: number; afternoon: number; daytime: number };
+}
+export interface SearchOutcome {
+  matches: Match[];
+  excluded: { id: string; building: string; reasons: string[] }[];
+}
+
+export function lightOf(unit: Unit, scenario = scenarioFromUnit(unit)) {
+  const intensity = (time: number) =>
+    computeSun({ ...scenario, time }, scenario.orientation).intensity;
+  return {
+    morning: intensity(9),
+    afternoon: intensity(16),
+    daytime: (intensity(9) + intensity(12) + intensity(16)) / 3,
+  };
+}
+
+export function searchApartments(
+  source: Unit[],
+  criteria: SearchCriteria,
+  assumptions: Record<string, CostAssumptions> = {},
+  scenarios: Record<string, SunScenario> = {},
+): SearchOutcome {
+  const matches: Match[] = [];
+  const excluded: SearchOutcome["excluded"] = [];
+  const cheapest = Math.min(
+    ...source.map(
+      (u) =>
+        computeCost(u.cost, {
+          ...(assumptions[u.id] ?? defaultAssumptions),
+          parkingOn: criteria.parking || Boolean(assumptions[u.id]?.parkingOn),
+          petOn: criteria.pet !== "any" || Boolean(assumptions[u.id]?.petOn),
+        }).leaseAverage,
+    ),
+  );
+  for (const unit of source) {
+    const a = assumptions[unit.id] ?? defaultAssumptions;
+    const cost = computeCost(unit.cost, {
+      ...a,
+      parkingOn: criteria.parking || a.parkingOn,
+      petOn: criteria.pet !== "any" || a.petOn,
+    });
+    const price = criteria.budgetBasis === "rent" ? cost.rent : cost.monthlyTotal;
+    const violations: string[] = [];
+    const unknowns = [...cost.unknowns.map((s) => `${s} unknown; total may increase`)];
+    const reasons: string[] = [];
+    const tradeoffs: string[] = [];
+    const location = criteria.location.toLowerCase().trim();
+    const genericLA = /^(dtla|downtown( los angeles| la)?|los angeles|la)$/i.test(location);
+    if (
+      location &&
+      !genericLA &&
+      !`${unit.building} ${unit.neighborhood} ${unit.unit}`.toLowerCase().includes(location)
+    )
+      violations.push("Outside requested location");
+    if (criteria.budget !== null && price > criteria.budget)
+      violations.push(
+        `${money(price)} ${criteria.budgetBasis === "rent" ? "base rent" : "known monthly total"} exceeds ${money(criteria.budget)} budget`,
+      );
+    if (criteria.beds !== null && unit.beds !== criteria.beds)
+      violations.push("Bedroom count does not match");
+    if (criteria.baths !== null && unit.baths < criteria.baths)
+      violations.push("Not enough bathrooms");
+    if (unit.sqft < criteria.minSize) violations.push("Below minimum floor area");
+    if (criteria.commuteMax !== null && unit.commuteMin > criteria.commuteMax)
+      violations.push("Estimated demo-workplace commute exceeds limit");
+    const policy = unit.petPolicy.toLowerCase();
+    if (criteria.pet !== "any") {
+      if (policy === "unknown") {
+        unknowns.push("Pet eligibility and restrictions need confirmation");
+        if (criteria.confirmedPetsOnly) violations.push("Pet eligibility not confirmed");
+      } else if (criteria.pet === "dogs" && /cats only|no dogs/.test(policy))
+        violations.push("Dogs not permitted");
+      else if (criteria.pet === "cats" && /dogs only|no cats/.test(policy))
+        violations.push("Cats not permitted");
+      else if (/no pets|not allowed/.test(policy)) violations.push("Pets not permitted");
+      else reasons.push(`Pet policy: ${unit.petPolicy}`);
+    }
+    if (criteria.parking) {
+      if (/no parking|not available/.test(unit.parkingPolicy.toLowerCase()))
+        violations.push("No parking available");
+      else if (/waitlist|first-come|unknown/.test(unit.parkingPolicy.toLowerCase()))
+        unknowns.push(`Parking is not guaranteed: ${unit.parkingPolicy}`);
+      else reasons.push(unit.parkingPolicy);
+    }
+    for (const amenity of criteria.amenities) {
+      if (
+        ![...unit.amenities, ...unit.features].some(
+          (a) => a.toLowerCase() === amenity.toLowerCase(),
+        )
+      )
+        violations.push(`Required amenity not listed: ${amenity}`);
+      else reasons.push(amenity);
+    }
+    // Yearless demo availability is not a confirmed current date.
+    if (criteria.moveIn) {
+      const fullDate = unit.availability.match(/\d{4}-\d{2}-\d{2}/)?.[0];
+      if (fullDate && fullDate > criteria.moveIn)
+        violations.push("Available after requested move-in");
+      else if (!fullDate)
+        unknowns.push(`Move-in timing unverified: ${unit.availability} (year not specified)`);
+    }
+    if (violations.length) {
+      excluded.push({ id: unit.id, building: unit.building, reasons: violations });
+      continue;
+    }
+    if (criteria.budget !== null)
+      reasons.push(
+        `Within ${money(criteria.budget)} ${criteria.budgetBasis === "rent" ? "base-rent" : "all-in"} ceiling on known costs`,
+      );
+    if (criteria.beds !== null) reasons.push(`${unit.beds}-bedroom layout`);
+    const light = lightOf(unit, scenarios[unit.id]);
+    const factors: number[] = [];
+    const priorities = new Set(criteria.priorities);
+    if (criteria.sunlight !== "any") priorities.add("light");
+    for (const priority of priorities) {
+      if (priority === "cost") {
+        factors.push(Math.min(1, cheapest / cost.leaseAverage));
+        reasons.push(`${money(cost.leaseAverage, true)} lease-average monthly estimate`);
+      }
+      if (priority === "light") {
+        const level =
+          criteria.sunlight === "morning"
+            ? light.morning
+            : criteria.sunlight === "afternoon"
+              ? light.afternoon
+              : light.daytime;
+        factors.push(level);
+        if (level > 0.35)
+          reasons.push(
+            `${criteria.sunlight === "any" ? "Daytime" : criteria.sunlight} light aligns with your preference (simulation)`,
+          );
+        else
+          tradeoffs.push(
+            `Limited ${criteria.sunlight === "any" ? "daytime" : criteria.sunlight} direct light in the simulation`,
+          );
+      }
+      if (priority === "quiet") {
+        factors.push(unit.noiseNote ? 0.2 : 0.5);
+        unknowns.push("Quietness is not measured; no report does not prove quiet");
+      }
+      if (priority === "space") {
+        factors.push(unit.sqft / Math.max(...source.map((u) => u.sqft)));
+        reasons.push(`${unit.sqft} sq ft`);
+      }
+      if (priority === "commute") {
+        factors.push(Math.max(0, 1 - unit.commuteMin / 60));
+        reasons.push(`${unit.commuteMin}-minute estimated commute to demo workplace`);
+      }
+      if (priority === "walkability") {
+        const distance = Math.min(
+          ...unit.pois.filter((p) => p.kind === "transit").map((p) => p.distanceMi),
+        );
+        factors.push(Math.max(0, 1 - distance));
+        reasons.push(`Transit about ${distance} mi away (estimated)`);
+      }
+    }
+    if (unit.noiseNote) tradeoffs.push(unit.noiseNote);
+    if (unit.offer) tradeoffs.push("Rent credits are temporary; payments increase when they end");
+    if (unit.obstructed) tradeoffs.push("Main windows face a nearby building");
+    if (criteria.lifestyle.length)
+      unknowns.push(`Lifestyle preferences require confirmation: ${criteria.lifestyle.join(", ")}`);
+    if (unit.management.source === "Not yet verified")
+      unknowns.push("Management details not verified");
+    unknowns.push("Availability is demo information, not a live vacancy check");
+    // Score = 60% eligible hard-fit baseline + 40% average requested soft alignment,
+    // minus 5 points per unresolved non-availability question, capped at 20.
+    const alignment = factors.length ? factors.reduce((a, b) => a + b, 0) / factors.length : 1;
+    const penalty = Math.min(20, (unknowns.length - 1) * 5);
+    const score = Math.round(Math.max(0, 60 + 40 * alignment - penalty));
+    matches.push({
+      unit,
+      cost,
+      light,
+      score,
+      reasons: reasons.length ? reasons : ["Eligible on the available listing information"],
+      tradeoffs,
+      unknowns,
+    });
+  }
+  matches.sort((a, b) =>
+    criteria.sort === "cost"
+      ? a.cost.leaseAverage - b.cost.leaseAverage
+      : criteria.sort === "size"
+        ? b.unit.sqft - a.unit.sqft
+        : b.score - a.score || a.cost.monthlyTotal - b.cost.monthlyTotal,
+  );
+  return { matches, excluded };
+}
+
+export function preferenceLabels(c: SearchCriteria) {
+  return [
+    c.location,
+    c.budget === null
+      ? ""
+      : `${money(c.budget)} ${c.budgetBasis === "rent" ? "base rent" : "all-in"}`,
+    c.beds === null ? "" : `${c.beds} bedroom`,
+    c.baths === null ? "" : `${c.baths}+ bath`,
+    c.pet === "any" ? "" : c.pet,
+    c.parking ? "Parking" : "",
+    c.moveIn ? `By ${c.moveIn}` : "",
+    c.minSize ? `${c.minSize}+ sq ft` : "",
+    c.sunlight === "any" ? "" : `${c.sunlight} light`,
+    ...c.amenities,
+    ...c.priorities,
+    ...c.lifestyle,
+  ].filter(Boolean);
+}

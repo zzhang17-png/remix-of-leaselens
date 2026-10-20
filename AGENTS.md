@@ -8,3 +8,7 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Keep apartment matching in a pure shared module; AI extracts criteria but deterministic rules own eligibility, costs, scores, and uncertainty.
+- Use the Gateway SDK only inside server execution boundaries; validate complete conversation input and stream typed updates to AI Elements.
+- Keep chat state separate from existing saved-listing state, restored after hydration; share the conversation across discovery and comparison.
