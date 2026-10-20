@@ -260,62 +260,15 @@ function ComparePage() {
         </div>
       ) : null}
 
-      <div className="surface overflow-x-auto">
-        <table className="w-full min-w-[640px] text-sm">
-          <thead className="sticky top-0 z-10 bg-card">
-            <tr>
-              <th className="w-56 px-3 py-3 text-left font-medium text-muted-foreground">Row</th>
-              {selected.map((u) => (
-                <th key={u.id} className="min-w-52 border-l border-border px-3 py-3 text-left">
-                  <Link
-                    to="/unit/$unitId"
-                    params={{ unitId: u.id }}
-                    className="font-semibold hover:underline"
-                  >
-                    {u.building} {u.unit}
-                  </Link>
-                  <p className="text-xs font-normal text-muted-foreground">{u.neighborhood}</p>
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {orderedRows.map((row) => {
-              const values = selected.map((u) => row.render(u));
-              const differs = new Set(values.map((v) => v.text)).size > 1;
-              return (
-                <tr
-                  key={row.label}
-                  className={cn(
-                    "border-t border-border align-top",
-                    highlight && differs && "bg-secondary/40",
-                  )}
-                >
-                  <th className="px-3 py-3 text-left font-medium">
-                    {row.label}
-                    {row.priority && priorities.includes(row.priority) ? (
-                      <Pill tone="sage" className="ml-2">
-                        priority
-                      </Pill>
-                    ) : null}
-                  </th>
-                  {values.map((v, i) => (
-                    <td
-                      key={selected[i]?.id ?? i}
-                      className={cn(
-                        "border-l border-border px-3 py-3 tnum",
-                        v.tone === "concern" && "text-concern",
-                        v.tone === "muted" && "text-muted-foreground",
-                      )}
-                    >
-                      {v.text}
-                    </td>
-                  ))}
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+      <div className="space-y-4" aria-label="Apartment comparison">
+        {orderedRows.map(row => {
+          const values = selected.map(u => row.render(u));
+          const differs = new Set(values.map(v => v.text)).size > 1;
+          return <section key={row.label} className={cn("border-b border-border py-3",highlight && differs && "bg-secondary/40")}>
+            <h2 className="px-3 text-sm font-semibold">{row.label}{row.priority && priorities.includes(row.priority) && <Pill tone="sage" className="ml-2">priority</Pill>}</h2>
+            <dl className="mt-2 space-y-3 px-3">{selected.map((u,i) => <div key={u.id}><dt className="text-xs text-muted-foreground"><Link to="/unit/$unitId" params={{unitId:u.id}}>{u.building} {u.unit}</Link></dt><dd className={cn("mt-1 text-sm tnum",values[i]?.tone==='concern' && "text-concern")}>{values[i]?.text}</dd></div>)}</dl>
+          </section>;
+        })}
       </div>
 
       <p className="text-xs text-muted-foreground">

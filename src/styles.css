@@ -136,3 +136,30 @@
   .ai-workspace [data-chat-scroll] article { border-radius: 12px; }
   .ai-workspace [data-chat-scroll] article img { aspect-ratio: 16 / 9; }
 }
+
+/* Portrait shell applies at every browser width, including desktop. */
+:root { --outside: oklch(0.92 0.003 150); }
+body { background: var(--outside); }
+.phone-surface, .app-shell { width: min(100%, 390px); margin-inline: auto; background: var(--background); }
+.app-shell { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+.app-shell > header { width: 100%; }
+.bottom-nav, body .fixed.inset-0, body .fixed.inset-x-0 { width: min(100%, 390px); margin-inline: auto; }
+body .fixed.inset-0 { left: 0; right: 0; }
+.app-shell main { min-width: 0; }
+.app-shell main .grid, .phone-surface .grid { min-width: 0; }
+.app-shell main [class*="sm:grid-cols"], .app-shell main [class*="md:grid-cols"], .app-shell main [class*="lg:grid-cols"], .app-shell main [class*="xl:grid-cols"], .ai-workspace [class*="sm:grid-cols"] { grid-template-columns: minmax(0, 1fr); }
+.app-shell main [class*="sm:flex-row"] { flex-direction: column; }
+body .fixed > [role="dialog"] { max-width: 390px; border-radius: 8px 8px 0 0; }
+body .fixed:has(> [role="dialog"]) { align-items: end; padding: 0; }
+.app-shell button, .phone-surface button, body [role="dialog"] button { min-height: 44px; }
+.app-shell input, .app-shell textarea, .app-shell select, .phone-surface input, .phone-surface textarea { font-size: 16px; }
+.app-shell main .surface { border-radius: 8px; }
+.app-shell main header img { aspect-ratio: 4 / 3; }
+.app-shell main [class*="max-w-"] { max-width: 100%; }
+.app-shell main .w-44 { width: 8rem; }
+.app-shell main h1 { font-size: 24px; line-height: 1.25; overflow-wrap: anywhere; }
+.ai-workspace { padding-inline: 0; }
+.ai-workspace > header, .ai-workspace > div { padding-inline: 16px; }
+.voice-workspace { height: 100dvh; padding-bottom: env(safe-area-inset-bottom); }
+.map-preview { animation: journey-enter .2s ease-out; }
+.app-shell main > div { animation: journey-enter .2s ease-out; }
