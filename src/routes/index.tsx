@@ -1,12 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useRef, useState } from "react";
+import { useMemo } from "react";
 import { units } from "@/lib/data";
-import { emptyCriteria, searchApartments, type SearchCriteria } from "@/lib/apartment-search";
-import { useApartmentChat } from "@/lib/use-apartment-chat";
-import { ApartmentAssistant } from "@/components/ApartmentAssistant";
+import { computeCost, defaultAssumptions } from "@/lib/cost";
 import { useStore } from "@/lib/store";
 import { DemoMap } from "@/components/DemoMap";
 import { UnitCard } from "@/components/UnitCard";
+import { ApartmentSearchEntry } from "@/components/ApartmentSearchEntry";
+import { useWorkspace } from "@/components/ApartmentWorkspace";
 import { ProblemSection } from "@/components/ProblemSection";
 import { Button, Field, Input, Pill, Select } from "@/components/ui";
 
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Search fictional Downtown Los Angeles apartments conversationally or with manual filters, with transparent costs, sunlight simulations, and a shared neighborhood map.",
+          "Browse fictional Downtown Los Angeles apartments with estimated sunlight, true monthly cost, and a neighborhood map.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -25,7 +25,7 @@ export const Route = createFileRoute("/")({
       {
         property: "og:description",
         content:
-          "Find a home that actually fits your life. A demo apartment search for Downtown Los Angeles.",
+          "See the light. Know the cost. Find your fit. A demo apartment search for Downtown Los Angeles.",
       },
     ],
   }),
@@ -36,75 +36,123 @@ type Sort = "cost" | "size" | "relevance";
 
 function Discover() {
   const { state } = useStore();
-  const ids = useRef(units.map((u) => u.id));
-  const chat = useApartmentChat(() => ids.current);
-  const c = chat.criteria;
-  const busy = chat.status === "submitted" || chat.status === "streaming";
-  const patch = (value: Partial<SearchCriteria>) =>
-    chat.setCriteria((current) => ({ ...current, ...value }));
-  const q = c.location;
-  const maxPrice = c.budget ?? 4000;
-  const priceBasis = c.budgetBasis;
-  const beds = c.beds === null ? "any" : String(c.beds);
-  const baths = c.baths === null ? "any" : String(c.baths);
-  const minSize = c.minSize;
-  const pets = c.confirmedPetsOnly && c.pet !== "any" ? "allowed" : c.pet;
-  const parking = c.parking ? "required" : "any";
-  const amenity = c.amenities[0] ?? "any";
-  const moveIn = c.moveIn;
-  const sort = c.sort;
-  const setQ = (location: string) => patch({ location });
-  const setMaxPrice = (budget: number) => patch({ budget });
-  const setPriceBasis = (budgetBasis: SearchCriteria["budgetBasis"]) => patch({ budgetBasis });
-  const setBeds = (value: string) => patch({ beds: value === "any" ? null : Number(value) });
-  const setBaths = (value: string) => patch({ baths: value === "any" ? null : Number(value) });
-  const setMinSize = (value: number) => patch({ minSize: value });
-  const setPets = (value: string) =>
-    patch({
-      pet:
-        value === "cats"
-          ? "cats"
-          : value === "dogs"
-            ? "dogs"
-            : value === "any"
-              ? "any"
-              : "pet-friendly",
-      confirmedPetsOnly: value === "allowed",
+  const { discover, patchDiscover } = useWorkspace();
+  const {
+    q,
+    maxPrice,
+    priceBasis,
+    beds,
+    baths,
+    minSize,
+    pets,
+    parking,
+    amenity,
+    moveIn,
+    sort,
+    selected,
+    view,
+  } = discover;
+  const setQ = (q: string) => patchDiscover({ q });
+  const setMaxPrice = (maxPrice: number) => patchDiscover({ maxPrice });
+  const setPriceBasis = (priceBasis: "rent" | "total") => patchDiscover({ priceBasis });
+  const setBeds = (beds: string) => patchDiscover({ beds });
+  const setBaths = (baths: string) => patchDiscover({ baths });
+  const setMinSize = (minSize: number) => patchDiscover({ minSize });
+  const setPets = (pets: string) => patchDiscover({ pets });
+  const setParking = (parking: string) => patchDiscover({ parking });
+  const setAmenity = (amenity: string) => patchDiscover({ amenity });
+  const setMoveIn = (moveIn: string) => patchDiscover({ moveIn });
+  const setSort = (sort: Sort) => patchDiscover({ sort });
+  const setSelected = (selected: string | null) => patchDiscover({ selected });
+  const setView = (view: "list" | "map") => patchDiscover({ view });
+
+  const priorities = state.preferences.priorities;
+
+  const results = useMemo(() => {
+    const filtered = units.filter((u) => {
+      const cost = computeCost(u.cost, state.costAssumptions[u.id] ?? defaultAssumptions);
+      const price = priceBasis === "rent" ? u.cost.rent : cost.monthlyTotal;
+      if (price > maxPrice) return false;
+      if (q && !`${u.building} ${u.unit} ${u.neighborhood}`.toLowerCase().includes(q.toLowerCase()))
+        return false;
+      if (beds !== "any" && String(u.beds) !== beds) return false;
+      if (baths !== "any" && String(u.baths) !== baths) return false;
+      if (u.sqft < minSize) return false;
+      if (pets === "allowed" && u.petPolicy === "unknown") return false;
+      if (parking === "required" && !u.parkingPolicy) return false;
+      if (amenity !== "any" && !u.amenities.includes(amenity)) return false;
+      if (moveIn) {
+        const avail = new Date(u.availability.replace("Available ", "") + " 2026");
+        if (!Number.isNaN(avail.valueOf()) && avail > new Date(moveIn)) return false;
+      }
+      return true;
     });
-  const setParking = (value: string) => patch({ parking: value !== "any" });
-  const setAmenity = (value: string) => patch({ amenities: value === "any" ? [] : [value] });
-  const setMoveIn = (value: string) => patch({ moveIn: value });
-  const setSort = (value: Sort) => patch({ sort: value });
-  const [selected, setSelected] = useState<string | null>(null);
-  const [view, setView] = useState<"list" | "map">("list");
-  const outcome = useMemo(
-    () => searchApartments(units, c, state.costAssumptions, state.sunScenarios),
-    [c, state.costAssumptions, state.sunScenarios],
-  );
-  const results = outcome.matches.map((match) => match.unit);
-  ids.current = results.map((unit) => unit.id);
-  const hasCriteria = JSON.stringify(c) !== JSON.stringify(emptyCriteria);
+
+    const score = (u: (typeof units)[number]) => {
+      const cost = computeCost(u.cost, state.costAssumptions[u.id] ?? defaultAssumptions);
+      let s = 0;
+      priorities.forEach((p, idx) => {
+        const weight = 3 - idx;
+        if (p === "cost") s += weight * (4000 - cost.leaseAverage) * 0.01;
+        if (p === "light") s += weight * (u.obstructed ? 0 : 6);
+        if (p === "quiet") s += weight * (u.noiseNote ? 0 : 6);
+        if (p === "space") s += weight * (u.sqft / 120);
+        if (p === "commute") s += weight * ((45 - u.commuteMin) / 5);
+        if (p === "walkability") s += weight * u.pois.length;
+        if (p === "pets") s += weight * (u.petPolicy === "unknown" ? 0 : 6);
+        if (p === "amenities") s += weight * u.amenities.length;
+      });
+      return s;
+    };
+
+    return [...filtered].sort((a, b) => {
+      if (sort === "cost")
+        return (
+          computeCost(a.cost, state.costAssumptions[a.id] ?? defaultAssumptions).leaseAverage -
+          computeCost(b.cost, state.costAssumptions[b.id] ?? defaultAssumptions).leaseAverage
+        );
+      if (sort === "size") return b.sqft - a.sqft;
+      return score(b) - score(a);
+    });
+  }, [
+    q,
+    maxPrice,
+    priceBasis,
+    beds,
+    baths,
+    minSize,
+    pets,
+    parking,
+    amenity,
+    moveIn,
+    sort,
+    state.costAssumptions,
+    priorities,
+  ]);
 
   const chips = [
     q ? { label: `“${q}”`, clear: () => setQ("") } : null,
-    c.budget !== null
-      ? { label: `Up to $${maxPrice}`, clear: () => patch({ budget: null }) }
-      : null,
+    maxPrice < 4000 ? { label: `Up to $${maxPrice}`, clear: () => setMaxPrice(4000) } : null,
     beds !== "any" ? { label: `${beds} bd`, clear: () => setBeds("any") } : null,
     baths !== "any" ? { label: `${baths} ba`, clear: () => setBaths("any") } : null,
     minSize > 0 ? { label: `${minSize}+ sq ft`, clear: () => setMinSize(0) } : null,
-    pets !== "any"
-      ? {
-          label: pets === "allowed" ? "Confirmed pet-friendly" : c.pet,
-          clear: () => setPets("any"),
-        }
-      : null,
+    pets !== "any" ? { label: "Pets allowed", clear: () => setPets("any") } : null,
     parking !== "any" ? { label: "Parking", clear: () => setParking("any") } : null,
     amenity !== "any" ? { label: amenity, clear: () => setAmenity("any") } : null,
     moveIn ? { label: `By ${moveIn}`, clear: () => setMoveIn("") } : null,
   ].filter(Boolean) as { label: string; clear: () => void }[];
 
-  const resetAll = () => chat.setCriteria(emptyCriteria);
+  const resetAll = () => {
+    setQ("");
+    setMaxPrice(4000);
+    setBeds("any");
+    setBaths("any");
+    setMinSize(0);
+    setPets("any");
+    setParking("any");
+    setAmenity("any");
+    setMoveIn("");
+  };
 
   return (
     <div className="space-y-6">
@@ -115,12 +163,11 @@ function Discover() {
       >
         <div>
           <h1 className="text-3xl font-semibold text-balance sm:text-4xl">
-            Find a home that actually fits your life.
+            See the light. Know the cost. Find your fit.
           </h1>
           <p className="mt-2 max-w-xl text-muted-foreground">
-            Tell Lease Lens what you’re looking for, or browse with the filters below. Three
-            fictional Downtown Los Angeles rentals, with sunlight simulations and estimated monthly
-            costs.
+            Three fictional Downtown Los Angeles rentals, with an estimated sunlight preview and the
+            full monthly cost behind each listing price. No account needed.
           </p>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -141,126 +188,109 @@ function Discover() {
         </div>
       </section>
 
-      <section aria-label="AI apartment search" className="border-y border-border py-5">
-        <ApartmentAssistant chat={chat} integrated />
-      </section>
+      <ApartmentSearchEntry />
 
       <section aria-label="Apartment filters" className="surface p-4">
-        <fieldset disabled={busy} className="min-w-0">
-          <div className="grid gap-3 md:grid-cols-4">
-            <Field label="Location or building">
-              <Input
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-                placeholder="Historic Core…"
-              />
-            </Field>
-            <Field
-              label={`Max ${priceBasis === "rent" ? "base rent" : "monthly total"}`}
-              hint={`$${maxPrice}`}
+        <div className="grid gap-3 md:grid-cols-4">
+          <Field label="Location or building">
+            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Historic Core…" />
+          </Field>
+          <Field
+            label={`Max ${priceBasis === "rent" ? "base rent" : "monthly total"}`}
+            hint={`$${maxPrice}`}
+          >
+            <input
+              type="range"
+              min={1800}
+              max={4000}
+              step={50}
+              value={maxPrice}
+              onChange={(e) => setMaxPrice(Number(e.target.value))}
+              className="w-full accent-[var(--color-primary)]"
+            />
+          </Field>
+          <Field label="Price basis" hint="Totals exclude concessions">
+            <Select
+              value={priceBasis}
+              onChange={(e) => setPriceBasis(e.target.value as "rent" | "total")}
             >
-              <input
-                type="range"
-                min={Math.min(1800, maxPrice)}
-                max={Math.max(4000, maxPrice)}
-                step={50}
-                value={maxPrice}
-                onChange={(e) => setMaxPrice(Number(e.target.value))}
-                className="w-full accent-[var(--color-primary)]"
-              />
-            </Field>
-            <Field label="Price basis" hint="Totals exclude concessions">
-              <Select
-                value={priceBasis}
-                onChange={(e) => setPriceBasis(e.target.value as "rent" | "total")}
-              >
-                <option value="total">Estimated monthly total</option>
-                <option value="rent">Base rent</option>
-              </Select>
-            </Field>
-            <Field label="Move in by">
-              <Input type="date" value={moveIn} onChange={(e) => setMoveIn(e.target.value)} />
-            </Field>
-            <Field label="Bedrooms">
-              <Select value={beds} onChange={(e) => setBeds(e.target.value)}>
-                <option value="any">Any</option>
-                <option value="0">Studio</option>
-                <option value="1">1</option>
-                <option value="2">2</option>
-              </Select>
-            </Field>
-            <Field label="Bathrooms">
-              <Select value={baths} onChange={(e) => setBaths(e.target.value)}>
-                <option value="any">Any</option>
-                <option value="1">1</option>
-                <option value="2">2</option>
-              </Select>
-            </Field>
-            <Field label="Minimum size" hint={`${minSize} sq ft`}>
-              <input
-                type="range"
-                min={0}
-                max={900}
-                step={20}
-                value={minSize}
-                onChange={(e) => setMinSize(Number(e.target.value))}
-                className="w-full accent-[var(--color-primary)]"
-              />
-            </Field>
-            <Field label="Amenity">
-              <Select value={amenity} onChange={(e) => setAmenity(e.target.value)}>
-                <option value="any">Any</option>
-                {[...new Set(units.flatMap((u) => u.amenities))].map((a) => (
-                  <option key={a}>{a}</option>
-                ))}
-              </Select>
-            </Field>
-            <Field label="Pets">
-              <Select value={pets} onChange={(e) => setPets(e.target.value)}>
-                <option value="any">Any</option>
-                <option value="allowed">Confirmed pet-friendly</option>
-                <option value="pet-friendly">Pet-friendly · include unverified</option>
-                <option value="cats">Cats · include unverified</option>
-                <option value="dogs">Dogs · include unverified</option>
-              </Select>
-            </Field>
-            <Field label="Parking">
-              <Select value={parking} onChange={(e) => setParking(e.target.value)}>
-                <option value="any">Any</option>
-                <option value="required">Parking available</option>
-              </Select>
-            </Field>
-            <Field label="Sort by">
-              <Select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
-                <option value="relevance">Preference relevance</option>
-                <option value="cost">Lease-average cost</option>
-                <option value="size">Size</option>
-              </Select>
-            </Field>
-          </div>
-
-          <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
-            <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-              <span className="text-sm text-muted-foreground tnum">
-                {results.length} of {units.length} units
-              </span>
-              {chips.map((c) => (
-                <Button
-                  key={c.label}
-                  onClick={c.clear}
-                  size="sm"
-                  variant="ghost"
-                  className="h-auto p-0"
-                >
-                  <Pill tone="sage">{c.label} ✕</Pill>
-                </Button>
+              <option value="total">Estimated monthly total</option>
+              <option value="rent">Base rent</option>
+            </Select>
+          </Field>
+          <Field label="Move in by">
+            <Input type="date" value={moveIn} onChange={(e) => setMoveIn(e.target.value)} />
+          </Field>
+          <Field label="Bedrooms">
+            <Select value={beds} onChange={(e) => setBeds(e.target.value)}>
+              <option value="any">Any</option>
+              <option value="0">Studio</option>
+              <option value="1">1</option>
+              <option value="2">2</option>
+            </Select>
+          </Field>
+          <Field label="Bathrooms">
+            <Select value={baths} onChange={(e) => setBaths(e.target.value)}>
+              <option value="any">Any</option>
+              <option value="1">1</option>
+              <option value="2">2</option>
+            </Select>
+          </Field>
+          <Field label="Minimum size" hint={`${minSize} sq ft`}>
+            <input
+              type="range"
+              min={0}
+              max={900}
+              step={20}
+              value={minSize}
+              onChange={(e) => setMinSize(Number(e.target.value))}
+              className="w-full accent-[var(--color-primary)]"
+            />
+          </Field>
+          <Field label="Amenity">
+            <Select value={amenity} onChange={(e) => setAmenity(e.target.value)}>
+              <option value="any">Any</option>
+              {[...new Set(units.flatMap((u) => u.amenities))].map((a) => (
+                <option key={a}>{a}</option>
               ))}
-            </div>
-            <Button size="sm" variant="ghost" onClick={resetAll}>
-              Reset filters
-            </Button>
+            </Select>
+          </Field>
+          <Field label="Pets">
+            <Select value={pets} onChange={(e) => setPets(e.target.value)}>
+              <option value="any">Any</option>
+              <option value="allowed">Confirmed pet-friendly</option>
+            </Select>
+          </Field>
+          <Field label="Parking">
+            <Select value={parking} onChange={(e) => setParking(e.target.value)}>
+              <option value="any">Any</option>
+              <option value="required">Parking available</option>
+            </Select>
+          </Field>
+          <Field label="Sort by">
+            <Select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
+              <option value="relevance">Preference relevance</option>
+              <option value="cost">Lease-average cost</option>
+              <option value="size">Size</option>
+            </Select>
+          </Field>
+        </div>
+
+        <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+          <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+            <span className="text-sm text-muted-foreground tnum">
+              {results.length} of {units.length} units
+            </span>
+            {chips.map((c) => (
+              <button key={c.label} onClick={c.clear} className="focus-visible:outline-none">
+                <Pill tone="sage">{c.label} ✕</Pill>
+              </button>
+            ))}
           </div>
-        </fieldset>
+          <Button size="sm" variant="ghost" onClick={resetAll}>
+            Reset filters
+          </Button>
+        </div>
       </section>
 
       <div className="flex gap-2 lg:hidden">
@@ -299,11 +329,6 @@ function Discover() {
                 <UnitCard
                   key={u.id}
                   unit={u}
-                  match={
-                    hasCriteria
-                      ? outcome.matches.find((match) => match.unit.id === u.id)
-                      : undefined
-                  }
                   selected={selected === u.id}
                   onSelect={() => setSelected(u.id)}
                 />

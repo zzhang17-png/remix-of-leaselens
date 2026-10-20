@@ -6,7 +6,7 @@ import { useStore } from "./store";
 
 const KEY = "lease-lens-ai-search-v1";
 export function useApartmentChat(visibleIds: string[] | (() => string[]), comparisonMode = false) {
-  const { state, setCompare, toggleSave, isSaved, setAssumptions } = useStore();
+  const { state, setCompare, toggleSave, isSaved } = useStore();
   const [messages, setMessages] = useState<UIMessage[]>([]);
   const [criteria, setCriteria] = useState<SearchCriteria>(emptyCriteria);
   const [status, setStatus] = useState<ChatStatus>("ready");
@@ -127,18 +127,6 @@ export function useApartmentChat(visibleIds: string[] | (() => string[]), compar
             const event = chatEventSchema.parse(JSON.parse(line));
             if (event.type === "result") {
               setCriteria(event.criteria);
-              for (const id of new Set([...event.matchedIds, ...event.targetIds])) {
-                const existing = state.costAssumptions[id] ?? {
-                  parkingOn: false,
-                  petOn: false,
-                  overrides: {},
-                };
-                setAssumptions(id, {
-                  ...existing,
-                  parkingOn: event.criteria.parking || existing.parkingOn,
-                  petOn: event.criteria.pet !== "any" || existing.petOn,
-                });
-              }
               if (event.action === "compare" && event.targetIds.length) setCompare(event.targetIds);
               if (event.action === "save")
                 event.targetIds.forEach((id) => {
@@ -157,6 +145,8 @@ export function useApartmentChat(visibleIds: string[] | (() => string[]), compar
                       matches: event.matchedIds.length,
                       matchedIds: event.matchedIds,
                       criteria: event.criteria,
+                      assumptions: state.costAssumptions,
+                      scenarios: comparisonMode ? state.compareScenarios : state.sunScenarios,
                       excluded: event.excluded,
                       action: event.action,
                     },
@@ -212,7 +202,6 @@ export function useApartmentChat(visibleIds: string[] | (() => string[]), compar
       setCompare,
       isSaved,
       toggleSave,
-      setAssumptions,
     ],
   );
   const reset = () => {

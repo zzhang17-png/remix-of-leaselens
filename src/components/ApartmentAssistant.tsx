@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { RotateCcw, SlidersHorizontal, ArrowUp, ArrowRight } from "lucide-react";
 import {
   Conversation,
@@ -31,11 +31,25 @@ export function ApartmentAssistant({
   chat,
   compact = false,
   integrated = false,
+  workspace = false,
 }: {
   chat: ReturnType<typeof useApartmentChat>;
   compact?: boolean;
   integrated?: boolean;
+  workspace?: boolean;
 }) {
+  const scrollContainer = useRef<HTMLDivElement | null>(null);
+  const savedScroll = useRef(0);
+  useEffect(() => {
+    if (!workspace || !scrollContainer.current) return;
+    try {
+      savedScroll.current = Number(sessionStorage.getItem("lease-lens-ai-scroll") ?? 0);
+    } catch {
+      /* session-only fallback */
+    }
+    const scroller = scrollContainer.current.querySelector<HTMLElement>("[data-chat-scroll]");
+    if (scroller) scroller.scrollTop = savedScroll.current;
+  }, [workspace]);
   const [expanded, setExpanded] = useState(false);
   const [draft, setDraft] = useState("");
   const [editing, setEditing] = useState(false);
@@ -49,8 +63,20 @@ export function ApartmentAssistant({
     await chat.send(text);
   };
   return (
-    <div className="min-w-0 space-y-4">
-      {(active || compact || integrated) && (
+    <div
+      ref={scrollContainer}
+      className={workspace ? "flex min-h-0 flex-1 flex-col gap-3" : "min-w-0 space-y-4"}
+      onScrollCapture={(event) => {
+        if (!workspace || !(event.target instanceof HTMLElement)) return;
+        savedScroll.current = event.target.scrollTop;
+        try {
+          sessionStorage.setItem("lease-lens-ai-scroll", String(savedScroll.current));
+        } catch {
+          /* session-only fallback */
+        }
+      }}
+    >
+      {(active || compact || integrated || workspace) && (
         <div className="flex items-center justify-between gap-2 border-b border-border pb-3">
           <div className="flex items-center gap-2">
             <img
@@ -79,29 +105,43 @@ export function ApartmentAssistant({
             <Button
               variant="ghost"
               size="sm"
-              title="Start a new search"
-              aria-label="Start a new search"
+              title={workspace ? "New AI Search" : "Start a new search"}
+              aria-label={workspace ? "New AI Search" : "Start a new search"}
               disabled={busy}
               onClick={chat.reset}
             >
               <RotateCcw className="size-4" />
+              {workspace && "New AI Search"}
             </Button>
           </div>
         </div>
       )}
-      {active && (
+      {(active || workspace) && (
         <Conversation
           className={
-            integrated
-              ? expanded
-                ? "h-[360px]"
-                : "h-[180px]"
-              : compact
-                ? "h-[340px]"
-                : "h-[680px]"
+            workspace
+              ? "min-h-0 flex-1"
+              : integrated
+                ? expanded
+                  ? "h-[360px]"
+                  : "h-[180px]"
+                : compact
+                  ? "h-[340px]"
+                  : "h-[680px]"
           }
         >
-          <ConversationContent className="gap-5 px-0 py-2">
+          <ConversationContent data-chat-scroll className="gap-5 px-0 py-2">
+            {!active && workspace && (
+              <div className="py-8">
+                <h1 className="text-2xl font-semibold">
+                  Find a home that actually fits your life.
+                </h1>
+                <p className="mt-2 text-muted-foreground">
+                  Tell Lease Lens what you're looking for. Your AI apartment hunter will help you
+                  find your best match.
+                </p>
+              </div>
+            )}
             {(integrated && !expanded
               ? chat.messages.filter((m) => m.role === "assistant").slice(-1)
               : chat.messages
@@ -144,7 +184,10 @@ export function ApartmentAssistant({
           <ConversationScrollButton />
         </Conversation>
       )}
-      <PromptInput onSubmit={({ text }) => submit(text)} className="rounded-lg bg-card shadow-card">
+      <PromptInput
+        onSubmit={({ text }) => submit(text)}
+        className="shrink-0 rounded-lg bg-card shadow-card"
+      >
         <PromptInputTextarea
           ref={chat.textarea}
           aria-label="Apartment search message"
@@ -155,7 +198,9 @@ export function ApartmentAssistant({
               ? "Refine your search or ask about the trade-offs…"
               : "Describe your dream apartment, budget, lifestyle, or must-haves..."
           }
-          className={active || compact ? "min-h-24 text-sm" : "min-h-32 px-5 pt-5 text-base"}
+          className={
+            active || compact || workspace ? "min-h-20 text-sm" : "min-h-32 px-5 pt-5 text-base"
+          }
         />
         <PromptInputFooter className="justify-between px-4 pb-4">
           <Pill tone="sage">Demo Data</Pill>
@@ -175,7 +220,9 @@ export function ApartmentAssistant({
           {chat.error || chat.storageError}
         </p>
       )}
-      <div className="flex flex-wrap gap-2">
+      <div
+        className={workspace ? "hidden shrink-0 flex-wrap gap-2 sm:flex" : "flex flex-wrap gap-2"}
+      >
         {(active
           ? compact
             ? [
@@ -204,7 +251,13 @@ export function ApartmentAssistant({
           </Button>
         ))}
       </div>
-      <div className="border-t border-border pt-3">
+      <div
+        className={
+          workspace
+            ? "max-h-40 shrink-0 overflow-y-auto border-t border-border pt-2"
+            : "border-t border-border pt-3"
+        }
+      >
         <div className="flex items-center justify-between">
           <span className="text-xs font-medium text-muted-foreground">Your preferences</span>
           <Button

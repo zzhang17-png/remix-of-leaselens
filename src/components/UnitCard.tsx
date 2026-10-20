@@ -29,7 +29,12 @@ export function UnitCard({
       onMouseEnter={onSelect}
       className={cn("surface overflow-hidden transition-shadow", selected && "ring-2 ring-primary")}
     >
-      <Link to="/unit/$unitId" params={{ unitId: unit.id }} search={fromAI ? { fromAI: true } : {}} className="block">
+      <Link
+        to="/unit/$unitId"
+        params={{ unitId: unit.id }}
+        search={fromAI ? { fromAI: true } : {}}
+        className="block"
+      >
         <img
           src={unit.photo}
           alt={`${unit.building} unit ${unit.unit}`}

@@ -22,10 +22,13 @@ const SECTIONS = [
 type SectionKey = (typeof SECTIONS)[number]["key"];
 
 export const Route = createFileRoute("/unit/$unitId")({
-  validateSearch: (search: Record<string, unknown>): { section?: SectionKey } => {
+  validateSearch: (search: Record<string, unknown>): { section?: SectionKey; fromAI?: boolean } => {
     const s = search["section"];
     const valid = SECTIONS.some((x) => x.key === s);
-    return valid ? { section: s as SectionKey } : {};
+    return {
+      ...(valid ? { section: s as SectionKey } : {}),
+      ...(search.fromAI === true ? { fromAI: true } : {}),
+    };
   },
   loader: ({ params }) => {
     const unit = getUnit(params.unitId);
@@ -56,7 +59,7 @@ export const Route = createFileRoute("/unit/$unitId")({
 
 function UnitPage() {
   const { unit } = Route.useLoaderData();
-  const { section } = Route.useSearch();
+  const { section, fromAI } = Route.useSearch();
   const navigate = Route.useNavigate();
   const active: SectionKey = section ?? "overview";
   const { state, isSaved, toggleSave, toggleCompare, addConcern } = useStore();
@@ -70,7 +73,7 @@ function UnitPage() {
   return (
     <div className="space-y-5">
       <Link to="/" className="text-sm text-muted-foreground hover:underline">
-        ← Back to Discover
+        {fromAI ? "← Back to AI Chat" : "← Back to Discover"}
       </Link>
 
       <header className="surface overflow-hidden">
@@ -138,7 +141,7 @@ function UnitPage() {
         {SECTIONS.map((s) => (
           <button
             key={s.key}
-            onClick={() => navigate({ search: { section: s.key } })}
+            onClick={() => navigate({ search: { section: s.key, fromAI } })}
             aria-current={active === s.key}
             className={cn(
               "shrink-0 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
