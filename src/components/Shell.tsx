@@ -197,7 +197,7 @@ export function Dialog({
   wide?: boolean;
 }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-foreground/30 p-0 sm:items-center sm:p-6">
+    <div className="fixed inset-0 z-[80] flex items-end justify-center bg-foreground/30 p-0 sm:items-center sm:p-6">
       <div
         role="dialog"
         aria-modal="true"

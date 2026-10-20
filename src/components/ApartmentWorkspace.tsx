@@ -90,6 +90,7 @@ export function ApartmentWorkspaceProvider({ children }: { children: ReactNode }
       {active && (
         <div
           role="dialog"
+          inert={voice}
           aria-modal="true"
           aria-label="AI Apartment Hunter"
           className={visible ? "ai-workspace phone-surface fixed inset-0 z-50 flex flex-col bg-background" : "hidden"}
@@ -143,7 +144,7 @@ export function ApartmentWorkspaceProvider({ children }: { children: ReactNode }
           </div>
         </div>
       )}
-      {voice && <VoiceDemo chat={chat} onClose={() => setVoice(false)} onReturn={() => { setVoice(false); open(); }} onSelect={async (text) => { setActive(true); await chat.send(text); }} />}
+      {voice && pathname === "/" && <VoiceDemo chat={chat} onClose={() => setVoice(false)} onReturn={() => { setVoice(false); open(); }} onSelect={async (text) => { setActive(true); await chat.send(text); }} />}
     </Context.Provider>
   );
 }
