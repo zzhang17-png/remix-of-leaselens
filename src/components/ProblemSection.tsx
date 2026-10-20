@@ -247,7 +247,7 @@ export function ProblemSection() {
 
       <div className="text-center">
         <a
-          href="#discover"
+          href="/#discover"
           className="inline-flex h-11 items-center justify-center rounded-xl bg-primary px-5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
         >
           See the one-search experience ↓
