@@ -4,4 +4,4 @@
 - [x] Add deterministic hard filters, explainable ranking, uncertainty, and cost/sunlight integration.
 - [x] Integrate AI comparison and advanced filters, save, compare, and map actions.
 - [x] Verify search, refinement, browser restoration, comparisons, and mobile layout.
-- [ ] Finalize conversation shape and history storage; waiting for the user's selection.
+- [x] Finalize conversation shape and history storage: one ongoing conversation saved in this browser.
