@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { StoreProvider } from "../lib/store";
 import { Shell } from "../components/Shell";
+import { ApartmentWorkspaceProvider } from "../components/ApartmentWorkspace";
 
 function NotFoundComponent() {
   return (
@@ -127,10 +128,12 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <StoreProvider>
+        <ApartmentWorkspaceProvider>
         <Shell>
           {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
           <Outlet />
         </Shell>
+        </ApartmentWorkspaceProvider>
       </StoreProvider>
     </QueryClientProvider>
   );

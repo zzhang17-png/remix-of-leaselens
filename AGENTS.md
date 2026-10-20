@@ -12,4 +12,4 @@
 - Keep apartment matching in a pure shared module; AI extracts criteria but deterministic rules own eligibility, costs, scores, and uncertainty.
 - Use the Gateway SDK only inside server execution boundaries; validate complete conversation input and stream typed updates to AI Elements.
 - Keep chat state separate from existing saved-listing state, restored after hydration; share the conversation across discovery and comparison.
-- Keep AI and manual discovery at / with chat criteria as the single filter state and shared deterministic matching as the single results source; /ai-search redirects to Discover to preserve old links without duplicating results.
+- Keep manual Discover state and full-screen AI workspace state independent in a root provider so detail navigation preserves both; AI searches must never mutate manual filters or stored cost assumptions. Render message-bound recommendations through shared listing cards and use an explicit detail return marker.
