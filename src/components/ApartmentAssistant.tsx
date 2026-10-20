@@ -30,10 +30,13 @@ export const examplePrompts = [
 export function ApartmentAssistant({
   chat,
   compact = false,
+  integrated = false,
 }: {
   chat: ReturnType<typeof useApartmentChat>;
   compact?: boolean;
+  integrated?: boolean;
 }) {
+  const [expanded, setExpanded] = useState(false);
   const [draft, setDraft] = useState("");
   const [editing, setEditing] = useState(false);
   const busy = chat.status === "submitted" || chat.status === "streaming";
@@ -47,7 +50,7 @@ export function ApartmentAssistant({
   };
   return (
     <div className="min-w-0 space-y-4">
-      {(active || compact) && (
+      {(active || compact || integrated) && (
         <div className="flex items-center justify-between gap-2 border-b border-border pb-3">
           <div className="flex items-center gap-2">
             <img
@@ -62,22 +65,47 @@ export function ApartmentAssistant({
               <p className="text-xs text-muted-foreground">Your apartment hunter</p>
             </div>
           </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            title="Start a new search"
-            aria-label="Start a new search"
-            disabled={busy}
-            onClick={chat.reset}
-          >
-            <RotateCcw className="size-4" />
-          </Button>
+          <div className="flex items-center gap-1">
+            {integrated && active && (
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-expanded={expanded}
+                onClick={() => setExpanded(!expanded)}
+              >
+                {expanded ? "Collapse conversation" : "Conversation history"}
+              </Button>
+            )}
+            <Button
+              variant="ghost"
+              size="sm"
+              title="Start a new search"
+              aria-label="Start a new search"
+              disabled={busy}
+              onClick={chat.reset}
+            >
+              <RotateCcw className="size-4" />
+            </Button>
+          </div>
         </div>
       )}
       {active && (
-        <Conversation className={compact ? "h-[340px]" : "h-[680px]"}>
+        <Conversation
+          className={
+            integrated
+              ? expanded
+                ? "h-[360px]"
+                : "h-[180px]"
+              : compact
+                ? "h-[340px]"
+                : "h-[680px]"
+          }
+        >
           <ConversationContent className="gap-5 px-0 py-2">
-            {chat.messages.map((message) => (
+            {(integrated && !expanded
+              ? chat.messages.filter((m) => m.role === "assistant").slice(-1)
+              : chat.messages
+            ).map((message) => (
               <Message key={message.id} from={message.role} className="max-w-full">
                 <MessageContent className="w-full group-[.is-user]:bg-primary group-[.is-user]:text-primary-foreground">
                   {message.parts.map((part, i) =>
@@ -98,7 +126,8 @@ export function ApartmentAssistant({
                       </Tool>
                     ) : null,
                   )}
-                  {message.role === "assistant" &&
+                  {!integrated &&
+                    message.role === "assistant" &&
                     message.parts.some((part) => part.type === "text" && part.text.trim()) &&
                     message.parts.map((part, i) =>
                       part.type === "dynamic-tool" && part.state === "output-available" ? (
@@ -181,6 +210,7 @@ export function ApartmentAssistant({
           <Button
             size="sm"
             variant="ghost"
+            disabled={busy}
             aria-expanded={editing}
             onClick={() => setEditing(!editing)}
           >
@@ -199,7 +229,7 @@ export function ApartmentAssistant({
           )}
         </div>
         {editing && (
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <fieldset disabled={busy} className="mt-4 grid min-w-0 gap-3 sm:grid-cols-2">
             <Field label="Location">
               <Input
                 value={c.location}
@@ -369,7 +399,7 @@ export function ApartmentAssistant({
             >
               Reset filters
             </Button>
-          </div>
+          </fieldset>
         )}
       </div>
     </div>

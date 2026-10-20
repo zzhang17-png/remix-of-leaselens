@@ -1,4 +1,7 @@
 # Lease Lens AI discovery
+- [x] Integrate compact expandable AI chat into original Discover with one criteria/results state.
+- [x] Synchronize manual controls, preserve listing/map actions, and retire separate AI navigation.
+- [x] Verify AI refinement, manual edits, resets, persistence, and desktop/mobile layouts.
 - [x] Restore original Discover layout and manual browsing controls.
 - [x] Separate AI Search and add shared navigation.
 - [x] Render up to three interactive recommendation cards within assistant messages.
