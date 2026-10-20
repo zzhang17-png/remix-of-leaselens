@@ -61,7 +61,14 @@ function Discover() {
   const setMinSize = (value: number) => patch({ minSize: value });
   const setPets = (value: string) =>
     patch({
-      pet: value === "cats" ? "cats" : value === "dogs" ? "dogs" : value === "any" ? "any" : "pet-friendly",
+      pet:
+        value === "cats"
+          ? "cats"
+          : value === "dogs"
+            ? "dogs"
+            : value === "any"
+              ? "any"
+              : "pet-friendly",
       confirmedPetsOnly: value === "allowed",
     });
   const setParking = (value: string) => patch({ parking: value !== "any" });
@@ -80,11 +87,18 @@ function Discover() {
 
   const chips = [
     q ? { label: `“${q}”`, clear: () => setQ("") } : null,
-    c.budget !== null ? { label: `Up to $${maxPrice}`, clear: () => patch({ budget: null }) } : null,
+    c.budget !== null
+      ? { label: `Up to $${maxPrice}`, clear: () => patch({ budget: null }) }
+      : null,
     beds !== "any" ? { label: `${beds} bd`, clear: () => setBeds("any") } : null,
     baths !== "any" ? { label: `${baths} ba`, clear: () => setBaths("any") } : null,
     minSize > 0 ? { label: `${minSize}+ sq ft`, clear: () => setMinSize(0) } : null,
-    pets !== "any" ? { label: pets === "allowed" ? "Confirmed pet-friendly" : c.pet, clear: () => setPets("any") } : null,
+    pets !== "any"
+      ? {
+          label: pets === "allowed" ? "Confirmed pet-friendly" : c.pet,
+          clear: () => setPets("any"),
+        }
+      : null,
     parking !== "any" ? { label: "Parking", clear: () => setParking("any") } : null,
     amenity !== "any" ? { label: amenity, clear: () => setAmenity("any") } : null,
     moveIn ? { label: `By ${moveIn}`, clear: () => setMoveIn("") } : null,
