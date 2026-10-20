@@ -130,17 +130,17 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <StoreProvider>
+      <DemoToolsProvider><StoreProvider>
         <RenterProvider>
-        <DemoToolsProvider><ApartmentWorkspaceProvider>
+        <ApartmentWorkspaceProvider>
           <Shell>
             {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
             <Outlet />
           </Shell>
         <WelcomeJourney />
-        </ApartmentWorkspaceProvider></DemoToolsProvider>
+        </ApartmentWorkspaceProvider>
         </RenterProvider>
-      </StoreProvider>
+      </StoreProvider></DemoToolsProvider>
     </QueryClientProvider>
   );
 }
