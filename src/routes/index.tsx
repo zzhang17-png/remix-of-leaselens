@@ -265,7 +265,7 @@ function Discover() {
       </section>
       </details>
 
-      <div className="flex gap-2 lg:hidden">
+      <div className="flex gap-2">
         <Button
           size="sm"
           variant={view === "list" ? "secondary" : "outline"}
@@ -282,8 +282,8 @@ function Discover() {
         </Button>
       </div>
 
-      <div aria-label="Apartment results" className="grid gap-5 lg:grid-cols-[55%_1fr]">
-        <div className={view === "map" ? "hidden lg:block" : ""}>
+      <div aria-label="Apartment results" className="grid gap-5">
+        <div className={view === "map" ? "hidden" : ""}>
           {results.length === 0 ? (
             <div className="surface p-8 text-center">
               <p className="font-medium">No units match these filters</p>
@@ -308,8 +308,8 @@ function Discover() {
             </div>
           )}
         </div>
-        <div className={view === "list" ? "hidden lg:block" : ""}>
-          <div className="lg:sticky lg:top-24">
+        <div className={view === "list" ? "hidden" : ""}>
+          <div>
             <DemoMap visible={results} selectedId={selected} onSelect={setSelected} />
           </div>
         </div>

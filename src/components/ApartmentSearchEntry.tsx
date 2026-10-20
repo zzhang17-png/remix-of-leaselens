@@ -12,7 +12,7 @@ export function ApartmentSearchEntry() {
   const { open, openVoice } = useWorkspace();
   return (
     <section aria-label="AI apartment search" className="space-y-3 pb-2">
-      <div className="flex items-center justify-between"><h1 className="text-2xl font-semibold">Your next home.</h1><Pill tone="sage">AI Apartment Hunter</Pill></div>
+      <h1 className="text-sm font-semibold">AI Apartment Search</h1>
       <PromptInput onSubmit={({ text }) => open(text)} className="rounded-lg bg-card shadow-card">
         <PromptInputTextarea
           aria-label="Open AI apartment search"

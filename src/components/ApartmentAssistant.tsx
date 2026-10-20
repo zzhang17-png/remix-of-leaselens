@@ -19,6 +19,7 @@ import { preferenceLabels } from "@/lib/apartment-search";
 import type { useApartmentChat } from "@/lib/use-apartment-chat";
 import assistantMark from "@/assets/lease-assistant.png";
 import { ChatPropertyCards } from "./ChatPropertyCards";
+import { AgentActions } from "./DemoToolsProvider";
 import type { StickToBottomContext } from "use-stick-to-bottom";
 
 const examplePrompts = [
@@ -163,6 +164,8 @@ export function ApartmentAssistant({
                   {message.parts.map((part, i) =>
                     part.type === "text" ? (
                       <MessageResponse key={i}>{part.text}</MessageResponse>
+                    ) : part.type === "dynamic-tool" && part.toolName === "verify_property" ? (
+                      <AgentActions key={i} unitId="solana-804" onConfirm={chat.confirmLocal} />
                     ) : part.type === "dynamic-tool" ? (
                       <Tool key={i} defaultOpen={false} className="mb-0">
                         <ToolHeader
@@ -182,7 +185,7 @@ export function ApartmentAssistant({
                     message.role === "assistant" &&
                     message.parts.some((part) => part.type === "text" && part.text.trim()) &&
                     message.parts.map((part, i) =>
-                      part.type === "dynamic-tool" && part.state === "output-available" ? (
+                      part.type === "dynamic-tool" && part.toolName === "search_apartments" && part.state === "output-available" ? (
                         <ChatPropertyCards key={`cards-${i}`} output={part.output} />
                       ) : null,
                     )}

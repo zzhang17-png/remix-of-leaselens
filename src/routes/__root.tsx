@@ -17,6 +17,7 @@ import { Shell } from "../components/Shell";
 import { RenterProvider } from "../components/RenterProvider";
 import { WelcomeJourney } from "../components/WelcomeJourney";
 import { ApartmentWorkspaceProvider } from "../components/ApartmentWorkspace";
+import { DemoToolsProvider } from "../components/DemoToolsProvider";
 
 function NotFoundComponent() {
   return (
@@ -131,13 +132,13 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <StoreProvider>
         <RenterProvider>
-        <ApartmentWorkspaceProvider>
+        <DemoToolsProvider><ApartmentWorkspaceProvider>
           <Shell>
             {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
             <Outlet />
           </Shell>
         <WelcomeJourney />
-        </ApartmentWorkspaceProvider>
+        </ApartmentWorkspaceProvider></DemoToolsProvider>
         </RenterProvider>
       </StoreProvider>
     </QueryClientProvider>
