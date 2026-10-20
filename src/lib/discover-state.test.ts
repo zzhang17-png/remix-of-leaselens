@@ -15,7 +15,7 @@ describe("independent discovery states", () => {
     };
     const before = structuredClone(manual);
     const ai = criteriaSchema.parse({ beds: 1, budget: 2500 });
-    expect(searchApartments(units, ai).matches.map((m) => m.unit.id)).toEqual(["olive-306"]);
+    expect(searchApartments(units.slice(0, 3), ai).matches.map((m) => m.unit.id)).toEqual(["olive-306"]);
     expect(manual).toEqual(before);
     expect(manual.beds).toBe("2");
     expect(manual.maxPrice).toBe(3000);

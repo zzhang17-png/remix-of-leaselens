@@ -11,9 +11,14 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AiSearchRouteImport } from './routes/ai-search'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CommunityRouteImport } from './routes/community'
 import { Route as CompareRouteImport } from './routes/compare'
 import { Route as MySpaceRouteImport } from './routes/my-space'
+import { Route as ProblemRouteImport } from './routes/problem'
+import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SavedRouteImport } from './routes/saved'
 import { Route as ApiLeaseChatRouteImport } from './routes/api.lease-chat'
 import { Route as UnitUnitIdRouteImport } from './routes/unit.$unitId'
 
@@ -25,6 +30,11 @@ const IndexRoute = IndexRouteImport.update({
 const AiSearchRoute = AiSearchRouteImport.update({
   id: '/ai-search',
   path: '/ai-search',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CommunityRoute = CommunityRouteImport.update({
@@ -42,6 +52,26 @@ const MySpaceRoute = MySpaceRouteImport.update({
   path: '/my-space',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProblemRoute = ProblemRouteImport.update({
+  id: '/problem',
+  path: '/problem',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SavedRoute = SavedRouteImport.update({
+  id: '/saved',
+  path: '/saved',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiLeaseChatRoute = ApiLeaseChatRouteImport.update({
   id: '/api/lease-chat',
   path: '/api/lease-chat',
@@ -56,18 +86,28 @@ const UnitUnitIdRoute = UnitUnitIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/ai-search': typeof AiSearchRoute
+  '/auth': typeof AuthRoute
   '/community': typeof CommunityRoute
   '/compare': typeof CompareRoute
   '/my-space': typeof MySpaceRoute
+  '/problem': typeof ProblemRoute
+  '/profile': typeof ProfileRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/saved': typeof SavedRoute
   '/api/lease-chat': typeof ApiLeaseChatRoute
   '/unit/$unitId': typeof UnitUnitIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/ai-search': typeof AiSearchRoute
+  '/auth': typeof AuthRoute
   '/community': typeof CommunityRoute
   '/compare': typeof CompareRoute
   '/my-space': typeof MySpaceRoute
+  '/problem': typeof ProblemRoute
+  '/profile': typeof ProfileRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/saved': typeof SavedRoute
   '/api/lease-chat': typeof ApiLeaseChatRoute
   '/unit/$unitId': typeof UnitUnitIdRoute
 }
@@ -75,9 +115,14 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/ai-search': typeof AiSearchRoute
+  '/auth': typeof AuthRoute
   '/community': typeof CommunityRoute
   '/compare': typeof CompareRoute
   '/my-space': typeof MySpaceRoute
+  '/problem': typeof ProblemRoute
+  '/profile': typeof ProfileRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/saved': typeof SavedRoute
   '/api/lease-chat': typeof ApiLeaseChatRoute
   '/unit/$unitId': typeof UnitUnitIdRoute
 }
@@ -86,27 +131,42 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/ai-search'
+    | '/auth'
     | '/community'
     | '/compare'
     | '/my-space'
+    | '/problem'
+    | '/profile'
+    | '/reset-password'
+    | '/saved'
     | '/api/lease-chat'
     | '/unit/$unitId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/ai-search'
+    | '/auth'
     | '/community'
     | '/compare'
     | '/my-space'
+    | '/problem'
+    | '/profile'
+    | '/reset-password'
+    | '/saved'
     | '/api/lease-chat'
     | '/unit/$unitId'
   id:
     | '__root__'
     | '/'
     | '/ai-search'
+    | '/auth'
     | '/community'
     | '/compare'
     | '/my-space'
+    | '/problem'
+    | '/profile'
+    | '/reset-password'
+    | '/saved'
     | '/api/lease-chat'
     | '/unit/$unitId'
   fileRoutesById: FileRoutesById
@@ -114,9 +174,14 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AiSearchRoute: typeof AiSearchRoute
+  AuthRoute: typeof AuthRoute
   CommunityRoute: typeof CommunityRoute
   CompareRoute: typeof CompareRoute
   MySpaceRoute: typeof MySpaceRoute
+  ProblemRoute: typeof ProblemRoute
+  ProfileRoute: typeof ProfileRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
+  SavedRoute: typeof SavedRoute
   ApiLeaseChatRoute: typeof ApiLeaseChatRoute
   UnitUnitIdRoute: typeof UnitUnitIdRoute
 }
@@ -135,6 +200,13 @@ declare module '@tanstack/react-router' {
       path: '/ai-search'
       fullPath: '/ai-search'
       preLoaderRoute: typeof AiSearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/community': {
@@ -158,6 +230,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MySpaceRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/problem': {
+      id: '/problem'
+      path: '/problem'
+      fullPath: '/problem'
+      preLoaderRoute: typeof ProblemRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/saved': {
+      id: '/saved'
+      path: '/saved'
+      fullPath: '/saved'
+      preLoaderRoute: typeof SavedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/lease-chat': {
       id: '/api/lease-chat'
       path: '/api/lease-chat'
@@ -178,9 +278,14 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AiSearchRoute: AiSearchRoute,
+  AuthRoute: AuthRoute,
   CommunityRoute: CommunityRoute,
   CompareRoute: CompareRoute,
   MySpaceRoute: MySpaceRoute,
+  ProblemRoute: ProblemRoute,
+  ProfileRoute: ProfileRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
+  SavedRoute: SavedRoute,
   ApiLeaseChatRoute: ApiLeaseChatRoute,
   UnitUnitIdRoute: UnitUnitIdRoute,
 }

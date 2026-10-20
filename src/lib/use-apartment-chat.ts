@@ -3,6 +3,7 @@ import type { UIMessage, ChatStatus } from "ai";
 import { criteriaSchema, emptyCriteria, type SearchCriteria } from "./apartment-search";
 import { chatEventSchema } from "./chat-contract";
 import { useStore } from "./store";
+import { JOURNEY_KEY } from "./demo-preferences";
 
 const KEY = "lease-lens-ai-search-v1";
 export function useApartmentChat(visibleIds: string[] | (() => string[]), comparisonMode = false) {
@@ -20,6 +21,11 @@ export function useApartmentChat(visibleIds: string[] | (() => string[]), compar
   useEffect(() => {
     try {
       const saved = localStorage.getItem(KEY);
+      if (!saved) {
+        const journey = JSON.parse(localStorage.getItem(JOURNEY_KEY) || "null");
+        const initial = criteriaSchema.safeParse(journey?.preferences);
+        if (initial.success) setCriteria(initial.data);
+      }
       if (saved) {
         const parsed: unknown = JSON.parse(saved);
         if (typeof parsed === "object" && parsed && "criteria" in parsed && "messages" in parsed) {
@@ -53,6 +59,11 @@ export function useApartmentChat(visibleIds: string[] | (() => string[]), compar
       setStorageError("Browser history could not be saved. This search remains in this session.");
     }
   }, [messages, criteria, ready, status]);
+  useEffect(() => {
+    const receive = (event: Event) => { if (event instanceof CustomEvent) { const parsed = criteriaSchema.safeParse(event.detail); if (parsed.success) setCriteria(parsed.data); } };
+    window.addEventListener('lease-preferences', receive);
+    return () => window.removeEventListener('lease-preferences', receive);
+  }, []);
   const send = useCallback(
     async (content: string) => {
       if (!content.trim() || abort.current) return;

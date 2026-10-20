@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { units } from "@/lib/data";
 import { computeCost, defaultAssumptions } from "@/lib/cost";
@@ -7,7 +7,7 @@ import { DemoMap } from "@/components/DemoMap";
 import { UnitCard } from "@/components/UnitCard";
 import { ApartmentSearchEntry } from "@/components/ApartmentSearchEntry";
 import { useWorkspace } from "@/components/ApartmentWorkspace";
-import { ProblemSection } from "@/components/ProblemSection";
+
 import { Button, Field, Input, Pill, Select } from "@/components/ui";
 
 export const Route = createFileRoute("/")({
@@ -78,11 +78,12 @@ function Discover() {
       if (beds !== "any" && String(u.beds) !== beds) return false;
       if (baths !== "any" && String(u.baths) !== baths) return false;
       if (u.sqft < minSize) return false;
-      if (pets === "allowed" && u.petPolicy === "unknown") return false;
-      if (parking === "required" && !u.parkingPolicy) return false;
+      if (pets === "allowed" && /unknown|no pets|not allowed/i.test(u.petPolicy)) return false;
+      if (parking === "required" && (!u.parkingPolicy || /no parking|not available/i.test(u.parkingPolicy))) return false;
       if (amenity !== "any" && !u.amenities.includes(amenity)) return false;
       if (moveIn) {
-        const avail = new Date(u.availability.replace("Available ", "") + " 2026");
+        const fullDate = u.availability.match(/\d{4}-\d{2}-\d{2}/)?.[0];
+        const avail = new Date(fullDate ?? (u.availability.replace("Available ", "") + " 2026"));
         if (!Number.isNaN(avail.valueOf()) && avail > new Date(moveIn)) return false;
       }
       return true;
@@ -156,41 +157,11 @@ function Discover() {
 
   return (
     <div className="space-y-6">
-      <ProblemSection />
-      <section
-        id="discover"
-        className="grid scroll-mt-24 gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]"
-      >
-        <div>
-          <h1 className="text-3xl font-semibold text-balance sm:text-4xl">
-            See the light. Know the cost. Find your fit.
-          </h1>
-          <p className="mt-2 max-w-xl text-muted-foreground">
-            Three fictional Downtown Los Angeles rentals, with an estimated sunlight preview and the
-            full monthly cost behind each listing price. No account needed.
-          </p>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <FeatureCard
-            title="Sunlight Simulation"
-            body="Move the time of day and see where light lands."
-            cta="Try Sunlight Preview"
-            to="juniper-512"
-            section="sunlight"
-          />
-          <FeatureCard
-            title="True Cost"
-            body="Fees, credits and the payment after concessions end."
-            cta="Explore True Cost"
-            to="solana-804"
-            section="cost"
-          />
-        </div>
-      </section>
-
       <ApartmentSearchEntry />
-
-      <section aria-label="Apartment filters" className="surface p-4">
+      <h2 id="discover" className="text-xl font-semibold">Discover Apartments</h2>
+      <details className="discover-filters border-y border-border py-3">
+      <summary className="cursor-pointer text-sm font-medium">Filters & sorting · {results.length} homes</summary>
+      <section aria-label="Apartment filters" className="pt-4">
         <div className="grid gap-3 md:grid-cols-4">
           <Field label="Location or building">
             <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Historic Core…" />
@@ -292,6 +263,7 @@ function Discover() {
           </Button>
         </div>
       </section>
+      </details>
 
       <div className="flex gap-2 lg:hidden">
         <Button
@@ -342,37 +314,6 @@ function Discover() {
           </div>
         </div>
       </div>
-    </div>
-  );
-}
-
-function FeatureCard({
-  title,
-  body,
-  cta,
-  to,
-  section,
-}: {
-  title: string;
-  body: string;
-  cta: string;
-  to: string;
-  section: "sunlight" | "cost";
-}) {
-  return (
-    <div className="surface flex flex-col justify-between gap-3 p-4">
-      <div>
-        <p className="font-semibold">{title}</p>
-        <p className="mt-1 text-sm text-muted-foreground">{body}</p>
-      </div>
-      <Link
-        to="/unit/$unitId"
-        params={{ unitId: to }}
-        search={{ section }}
-        className="inline-flex h-9 w-fit items-center rounded-xl bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90"
-      >
-        {cta}
-      </Link>
     </div>
   );
 }

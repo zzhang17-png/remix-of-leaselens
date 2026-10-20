@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { RotateCcw, SlidersHorizontal, ArrowUp, ArrowRight } from "lucide-react";
+import { RotateCcw, SlidersHorizontal, ArrowUp, ArrowRight, Mic } from "lucide-react";
 import {
   Conversation,
   ConversationContent,
@@ -34,12 +34,14 @@ export function ApartmentAssistant({
   integrated = false,
   workspace = false,
   workspaceVisible = false,
+  onVoice,
 }: {
   chat: ReturnType<typeof useApartmentChat>;
   compact?: boolean;
   integrated?: boolean;
   workspace?: boolean;
   workspaceVisible?: boolean;
+  onVoice?: () => void;
 }) {
   const scrollContainer = useRef<HTMLDivElement | null>(null);
   const scrollContext = useRef<StickToBottomContext | null>(null);
@@ -213,7 +215,7 @@ export function ApartmentAssistant({
           }
         />
         <PromptInputFooter className="justify-between px-4 pb-4">
-          <Pill tone="sage">Demo Data</Pill>
+          <div className="flex items-center gap-2"><Pill tone="sage">Demo Data</Pill>{onVoice && <Button type="button" variant="ghost" aria-label="Open Voice Demo" title="Voice Demo" onClick={onVoice}><Mic className="size-5" /></Button>}</div>
           <PromptInputSubmit
             status={chat.status}
             onStop={chat.stop}
@@ -231,7 +233,7 @@ export function ApartmentAssistant({
         </p>
       )}
       <div
-        className={workspace ? "hidden shrink-0 flex-wrap gap-2 sm:flex" : "flex flex-wrap gap-2"}
+        className={workspace ? "flex shrink-0 gap-2 overflow-x-auto pb-1 [&>button]:max-w-64 [&>button]:shrink-0" : "flex flex-wrap gap-2"}
       >
         {(active
           ? compact

@@ -96,7 +96,7 @@
   h1,
   h2,
   h3 {
-    letter-spacing: -0.015em;
+    letter-spacing: 0;
   }
 }
 
@@ -120,4 +120,19 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
+}
+
+.ai-workspace { height: 100dvh; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+.bottom-nav { padding-bottom: env(safe-area-inset-bottom); }
+.voice-sheet, .journey-screen { padding-bottom: max(1.5rem, env(safe-area-inset-bottom)); }
+@keyframes journey-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes voice-pulse { 50% { transform: scale(1.12); opacity: .7; } }
+.journey-step { animation: journey-enter .25s ease-out; }
+.voice-mic { animation: voice-pulse 1.6s ease-in-out infinite; }
+@media (max-width: 767px) {
+  button, input, select { min-height: 44px; }
+  input, textarea, select { font-size: 16px; }
+  .app-shell { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+  .ai-workspace [data-chat-scroll] article { border-radius: 12px; }
+  .ai-workspace [data-chat-scroll] article img { aspect-ratio: 16 / 9; }
 }

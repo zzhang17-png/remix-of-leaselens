@@ -35,14 +35,14 @@ export function UnitCard({
         search={fromAI ? { fromAI: true } : {}}
         className="block"
       >
-        <img
+        <div className="relative"><img
           src={unit.photo}
           alt={`${unit.building} unit ${unit.unit}`}
           loading="lazy"
           width={1280}
           height={864}
           className="aspect-[16/10] w-full object-cover"
-        />
+        /><span className="absolute left-3 top-3 rounded-full bg-card/95 px-2 py-1 text-[10px] font-medium text-muted-foreground">Demo Data</span></div>
       </Link>
       <div className="space-y-3 p-4">
         {match && (
@@ -57,9 +57,9 @@ export function UnitCard({
               to="/unit/$unitId"
               params={{ unitId: unit.id }}
               search={fromAI ? { fromAI: true } : {}}
-              className="block truncate text-base font-semibold hover:underline"
+              className="block text-base font-semibold hover:underline"
             >
-              {unit.building} · {unit.unit}
+              {unit.building}
             </Link>
             <p className="truncate text-sm text-muted-foreground">{unit.neighborhood}</p>
           </div>
@@ -70,7 +70,7 @@ export function UnitCard({
         </div>
 
         <p className="text-sm text-muted-foreground">
-          {unit.beds} bd · {unit.baths} ba · <span className="tnum">{unit.sqft}</span> sq ft · floor{" "}
+          {unit.beds === 0 ? "Studio" : `${unit.beds} bd`} · {unit.baths} ba · <span className="tnum">{unit.sqft}</span> sq ft · floor{" "}
           {unit.floor}
         </p>
 
@@ -114,7 +114,7 @@ export function UnitCard({
           </div>
         )}
 
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-[auto_auto_minmax(0,1fr)] gap-1.5">
           <Button
             size="sm"
             variant={isSaved(unit.id) ? "secondary" : "outline"}
@@ -127,13 +127,13 @@ export function UnitCard({
             variant={inCompare ? "secondary" : "outline"}
             onClick={() => toggleCompare(unit.id)}
           >
-            {inCompare ? "In Compare" : "Add to Compare"}
+            {inCompare ? "In Compare" : "Compare"}
           </Button>
           <Link
             to="/unit/$unitId"
             params={{ unitId: unit.id }}
             search={fromAI ? { fromAI: true } : {}}
-            className="inline-flex h-8 items-center rounded-lg px-3 text-[13px] font-medium text-primary hover:bg-secondary/60"
+            className="inline-flex min-h-11 items-center justify-center rounded-lg px-3 text-[13px] font-medium text-primary hover:bg-secondary/60"
           >
             {fromAI ? "View Details" : "View unit"}
           </Link>

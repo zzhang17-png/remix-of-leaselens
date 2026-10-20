@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { units } from "@/lib/data";
 import type { Poi, Unit } from "@/lib/types";
-import { Pill } from "./ui";
+import { Link } from "@tanstack/react-router";
+import { Button, Pill } from "./ui";
 import { cn } from "@/lib/utils";
 
 const LAYERS = [
@@ -85,7 +86,8 @@ export function DemoMap({
         </svg>
 
         {pois.map((p) => {
-          const pos = poiPositions[p.id]!;
+          const pos = poiPositions[p.id];
+          if (!pos) return null;
           return (
             <button
               key={p.id}
@@ -97,25 +99,28 @@ export function DemoMap({
           );
         })}
 
-        {visible.map((u) => {
+        {visible.map((u, index) => {
           const active = u.id === selectedId;
           return (
-            <button
+            <Button
               key={u.id}
               onClick={() => onSelect(u.id)}
+              title={u.building}
+              aria-label={`Select ${u.building}`}
               style={{ left: `${u.mapX}%`, top: `${u.mapY}%` }}
               className={cn(
-                "absolute -translate-x-1/2 -translate-y-full rounded-full border px-2.5 py-1 text-xs font-semibold whitespace-nowrap transition-all",
+                "absolute size-9 min-h-9 -translate-x-1/2 -translate-y-1/2 rounded-full border p-0 text-xs font-semibold transition-all",
                 active
                   ? "z-10 scale-105 border-transparent bg-primary text-primary-foreground shadow-[var(--shadow-float)]"
                   : "border-border bg-card text-foreground shadow-[var(--shadow-card)]",
               )}
             >
-              {u.building}
-            </button>
+              {index + 1}
+            </Button>
           );
         })}
 
+        {selectedId && visible.some(u => u.id === selectedId) && !openPoi && <div className="absolute inset-x-3 bottom-3 rounded-lg border border-border bg-card p-3">{visible.filter(u => u.id === selectedId).map(u => <Link key={u.id} to="/unit/$unitId" params={{unitId: u.id}} className="block text-sm font-semibold text-primary">{u.building} · View Details →<span className="mt-1 block text-xs font-normal text-muted-foreground">{u.neighborhood} · Approximate demo location</span></Link>)}</div>}
         {openPoi ? (
           <div className="absolute inset-x-3 bottom-3 rounded-xl border border-border bg-card p-3 text-sm shadow-[var(--shadow-float)]">
             <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">

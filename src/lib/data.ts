@@ -1,6 +1,7 @@
 import juniperPhoto from "@/assets/juniper.jpg";
 import solanaPhoto from "@/assets/solana.jpg";
 import olivePhoto from "@/assets/olive.jpg";
+import { demoListings } from "./demo-listings";
 import type { CommunityPost, Preferences, Unit } from "./types";
 
 export const DEMO_DESTINATION = "7th & Figueroa (demo workplace)";
@@ -263,6 +264,7 @@ export const units: Unit[] = [
       { id: "ow3", label: "Kitchen, east", wall: "east", view: "Service alley" },
     ],
   },
+  ...demoListings,
 ];
 
 export function getUnit(id: string): Unit | undefined {
