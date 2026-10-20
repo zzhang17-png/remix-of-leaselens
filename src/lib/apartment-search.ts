@@ -107,6 +107,8 @@ export function searchApartments(
         if (criteria.confirmedPetsOnly) violations.push("Pet eligibility not confirmed");
       } else if (criteria.pet === "dogs" && /cats only|no dogs/.test(policy))
         violations.push("Dogs not permitted");
+      else if (criteria.pet === "cats" && /dogs only|no cats/.test(policy))
+        violations.push("Cats not permitted");
       else if (/no pets|not allowed/.test(policy)) violations.push("Pets not permitted");
       else reasons.push(`Pet policy: ${unit.petPolicy}`);
     }

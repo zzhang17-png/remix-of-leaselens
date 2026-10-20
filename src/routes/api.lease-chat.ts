@@ -14,7 +14,25 @@ export const Route = createFileRoute("/api/lease-chat")({
           return new Response("Forbidden", { status: 403 });
         if (Number(request.headers.get("content-length") ?? 0) > 300000)
           return new Response("Conversation too large", { status: 413 });
-        const parsed = chatRequestSchema.safeParse(await request.json().catch(() => null));
+        const reader = request.body?.getReader();
+        if (!reader) return Response.json({ error: "Invalid search request" }, { status: 400 });
+        const decoder = new TextDecoder();
+        let requestText = "";
+        let bytes = 0;
+        while (true) {
+          const chunk = await reader.read();
+          if (chunk.done) break;
+          bytes += chunk.value.byteLength;
+          if (bytes > 300000) {
+            await reader.cancel();
+            return new Response("Conversation too large", { status: 413 });
+          }
+          requestText += decoder.decode(chunk.value, { stream: true });
+        }
+        requestText += decoder.decode();
+        let input: unknown;
+        try { input = JSON.parse(requestText); } catch { input = null; }
+        const parsed = chatRequestSchema.safeParse(input);
         if (!parsed.success)
           return Response.json({ error: "Invalid search request" }, { status: 400 });
         const data = parsed.data;
@@ -119,7 +137,11 @@ export const Route = createFileRoute("/api/lease-chat")({
                 .map((u) => ({
                   ...u,
                   photo: undefined,
-                  costBreakdown: computeCost(u.cost, data.assumptions[u.id] ?? defaultAssumptions),
+                  costBreakdown: computeCost(u.cost, {
+                    ...(data.assumptions[u.id] ?? defaultAssumptions),
+                    parkingOn: extraction.criteria.parking || Boolean(data.assumptions[u.id]?.parkingOn),
+                    petOn: extraction.criteria.pet !== "any" || Boolean(data.assumptions[u.id]?.petOn),
+                  }),
                   lightSimulation: lightOf(u, data.scenarios[u.id]),
                 }));
               const events = await streamResponse(
