@@ -15,7 +15,7 @@ export function UnitCard({
   unit: Unit;
   selected?: boolean;
   onSelect?: () => void;
-  match?: Match;
+  match?: Match | undefined;
 }) {
   const { state, toggleSave, isSaved, toggleCompare } = useStore();
   const cost = match?.cost ?? computeCost(unit.cost, state.costAssumptions[unit.id] ?? defaultAssumptions);

@@ -5,7 +5,7 @@ import { chatEventSchema } from "./chat-contract";
 import { useStore } from "./store";
 
 const KEY = "lease-lens-ai-search-v1";
-export function useApartmentChat(visibleIds: string[], comparisonMode = false) {
+export function useApartmentChat(visibleIds: string[] | (() => string[]), comparisonMode = false) {
   const { state, setCompare, toggleSave, isSaved } = useStore();
   const [messages, setMessages] = useState<UIMessage[]>([]);
   const [criteria, setCriteria] = useState<SearchCriteria>(emptyCriteria);
@@ -55,7 +55,7 @@ export function useApartmentChat(visibleIds: string[], comparisonMode = false) {
     try {
       const response = await fetch("/api/lease-chat", { method: "POST", headers: { "Content-Type": "application/json" }, signal: controller.signal,
         body: JSON.stringify({ messages: history.map((m) => ({ role: m.role, content: m.parts.filter((p) => p.type === "text").map((p) => p.text).join("\n") })), criteria,
-          comparisonIds: state.compare, visibleIds: comparisonMode ? state.compare : visibleIds, assumptions: state.costAssumptions, scenarios: comparisonMode ? state.compareScenarios : state.sunScenarios }) });
+          comparisonIds: state.compare, visibleIds: comparisonMode ? state.compare : typeof visibleIds === "function" ? visibleIds() : visibleIds, assumptions: state.costAssumptions, scenarios: comparisonMode ? state.compareScenarios : state.sunScenarios }) });
       if (!response.ok || !response.body) throw new Error("The assistant is unavailable. Your message is preserved.");
       const reader = response.body.getReader();
       const decoder = new TextDecoder(); let buffer = ""; let text = ""; let done = false;

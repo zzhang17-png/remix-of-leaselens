@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Map, List, ArrowRight } from "lucide-react";
 import { units } from "@/lib/data";
 import { useStore } from "@/lib/store";
@@ -27,12 +27,12 @@ function Discover() {
   const [selected, setSelected] = useState<string | null>(null);
   const [view, setView] = useState<"list" | "map">("list");
   const [panel, setPanel] = useState<"chat" | "results">("chat");
-  const [visibleIds, setVisibleIds] = useState<string[]>(units.map((u) => u.id));
-  const chat = useApartmentChat(visibleIds);
+  const visibleIds = useRef<string[]>(units.map((u) => u.id));
+  const chat = useApartmentChat(() => visibleIds.current);
   const outcome = useMemo(() => searchApartments(units, chat.criteria, state.costAssumptions, state.sunScenarios), [chat.criteria, state.costAssumptions, state.sunScenarios]);
   const ids = outcome.matches.map((m) => m.unit.id);
   // The visible result order is supplied to the agent for "first two" commands.
-  if (ids.join(",") !== visibleIds.join(",")) setVisibleIds(ids);
+  visibleIds.current = ids;
   const active = chat.messages.length > 0;
   const busy = chat.status === "submitted" || chat.status === "streaming";
   const resultUnits = outcome.matches.map((m) => m.unit);
