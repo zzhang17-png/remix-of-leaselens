@@ -1,4 +1,8 @@
 # Lease Lens AI discovery
+- [ ] Restore original Discover layout and manual browsing controls.
+- [ ] Separate AI Search and add shared navigation.
+- [ ] Render up to three interactive recommendation cards within assistant messages.
+- [ ] Verify both browsing and chat workflows, saved state, comparisons, details, and mobile layout.
 - [x] Add AI-first search and synchronized chat/results workspace while preserving existing tools.
 - [x] Implement secure streaming preference extraction with full conversation history.
 - [x] Add deterministic hard filters, explainable ranking, uncertainty, and cost/sunlight integration.
