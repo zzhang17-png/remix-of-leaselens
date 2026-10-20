@@ -1,0 +1,3 @@
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { ProblemSection } from '@/components/ProblemSection';
+export const Route=createFileRoute('/problem')({head:()=>({meta:[{title:'The apartment hunting problem — Lease Lens'},{name:'description',content:'See the repeated work in fragmented apartment searching and the Lease Lens alternative.'},{property:'og:title',content:'The apartment hunting problem — Lease Lens'},{property:'og:description',content:'One apartment search. Multiple platforms. Repeated work.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]}),component:()=> <div><Link to="/" className="mb-5 block text-sm text-primary">← Back to Discover</Link><ProblemSection/></div>});
