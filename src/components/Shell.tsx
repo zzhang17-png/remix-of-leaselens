@@ -83,7 +83,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <span className="rounded-full border border-border bg-card px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
               Demo data
             </span>
-            {renter.user ? <Link to="/profile" className="hidden text-sm text-primary sm:block">Account</Link> : <Link to="/auth" className="hidden text-sm text-primary sm:block">Log In</Link>}
+            {renter.user ? <Link to="/profile" className="hidden text-sm text-primary sm:block">Account</Link> : <Link to="/auth" search={{mode:"login"}} className="hidden text-sm text-primary sm:block">Log In</Link>}
             <Button size="sm" className="hidden sm:inline-flex" variant="outline" onClick={() => setFeedbackOpen(true)}>
               Feedback
             </Button>
