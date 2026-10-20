@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 
 const tabs = [
   { to: "/", label: "Discover", icon: "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" },
+  { to: "/ai-search", label: "AI Search", icon: "M4 4h16v12H9l-5 4V4zM8 8h8M8 12h5" },
   { to: "/compare", label: "Compare", icon: "M4 6h7M4 12h7M4 18h7M17 4v16M14 8l3-3 3 3" },
   {
     to: "/community",
@@ -61,7 +62,7 @@ export function Shell({ children }: { children: ReactNode }) {
                 </span>
               </span>
             </Link>
-            <nav className="ml-4 hidden items-center gap-1 md:flex">
+            <nav className="ml-4 hidden items-center gap-1 lg:flex">
               {tabs.map((t) => (
                 <Link
                   key={t.to}
@@ -92,7 +93,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">{children}</main>
 
-      <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-border bg-card md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-border bg-card lg:hidden">
         {tabs.map((t) => (
           <Link
             key={t.to}

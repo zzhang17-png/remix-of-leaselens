@@ -155,6 +155,8 @@ export function useApartmentChat(visibleIds: string[] | (() => string[]), compar
                     input: event.criteria,
                     output: {
                       matches: event.matchedIds.length,
+                      matchedIds: event.matchedIds,
+                      criteria: event.criteria,
                       excluded: event.excluded,
                       action: event.action,
                     },
