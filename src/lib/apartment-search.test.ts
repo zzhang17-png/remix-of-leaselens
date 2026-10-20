@@ -98,7 +98,12 @@ describe("deterministic apartment requirements", () => {
     );
   });
   it("excludes cats when a property definitively allows only dogs", () => {
-    expect(searchApartments([make("DogsOnly", { petPolicy: "Dogs only" })], criteriaSchema.parse({ pet: "cats" })).matches).toHaveLength(0);
+    expect(
+      searchApartments(
+        [make("DogsOnly", { petPolicy: "Dogs only" })],
+        criteriaSchema.parse({ pet: "cats" }),
+      ).matches,
+    ).toHaveLength(0);
   });
   it("excludes unverified eligibility when confirmed cats are a hard requirement", () => {
     expect(

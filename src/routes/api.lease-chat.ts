@@ -31,7 +31,11 @@ export const Route = createFileRoute("/api/lease-chat")({
         }
         requestText += decoder.decode();
         let input: unknown;
-        try { input = JSON.parse(requestText); } catch { input = null; }
+        try {
+          input = JSON.parse(requestText);
+        } catch {
+          input = null;
+        }
         const parsed = chatRequestSchema.safeParse(input);
         if (!parsed.success)
           return Response.json({ error: "Invalid search request" }, { status: 400 });
@@ -139,8 +143,10 @@ export const Route = createFileRoute("/api/lease-chat")({
                   photo: undefined,
                   costBreakdown: computeCost(u.cost, {
                     ...(data.assumptions[u.id] ?? defaultAssumptions),
-                    parkingOn: extraction.criteria.parking || Boolean(data.assumptions[u.id]?.parkingOn),
-                    petOn: extraction.criteria.pet !== "any" || Boolean(data.assumptions[u.id]?.petOn),
+                    parkingOn:
+                      extraction.criteria.parking || Boolean(data.assumptions[u.id]?.parkingOn),
+                    petOn:
+                      extraction.criteria.pet !== "any" || Boolean(data.assumptions[u.id]?.petOn),
                   }),
                   lightSimulation: lightOf(u, data.scenarios[u.id]),
                 }));
