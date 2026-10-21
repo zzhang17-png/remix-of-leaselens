@@ -1,4 +1,8 @@
 # Lease Lens AI discovery
+- [ ] Widen all presentation layouts and retain mobile navigation.
+- [ ] Add editable property email composer and mock Inbox/Sent workflow.
+- [ ] Connect reply analysis, demo verification and personalized Calendar checklist.
+- [ ] Verify desktop and mobile email-to-tour flow and existing tests.
 - [x] Synchronize every tour entry point with one persistent calendar event and shared status.
 - [x] Add monthly Calendar, event details, editing, cancellation and completion observations.
 - [x] Upgrade mock Mail with generated drafts, simulated send/reply, analysis and follow-up actions.
