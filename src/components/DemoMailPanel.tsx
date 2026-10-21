@@ -10,7 +10,7 @@ type Folder='inbox'|'sent'|'drafts'|'conversations';
 export function DemoMailPanel(){
  const {state,setState,openAction,notice}=useDemoTools();const [folder,setFolder]=useState<Folder>('inbox');const [selected,setSelected]=useState<string|null>('juniper-mock-inbox');const [analyzed,setAnalyzed]=useState<string|null>(null);const [compose,setCompose]=useState(false);const [unitId,setUnitId]=useState(units[0]?.id??'');const [request,setRequest]=useState('Could you clarify availability, all recurring fees, pet policy and parking?');const [send,setSend]=useState<Draft|null>(null);
  const thread=state.threads.find(t=>t.id===selected);const draft=state.drafts.find(d=>d.id===selected);const analysis=thread&&analyzed===thread.id?analyzeReply(thread):null;
- const analysisPanel=useRef<HTMLElement>(null);useEffect(()=>{if(analyzed)analysisPanel.current?.scrollIntoView({behavior:'smooth',block:'start'});},[analyzed]);
+ const analysisPanel=useRef<HTMLElement>(null);useEffect(()=>{if(analyzed)analysisPanel.current?.scrollIntoView({behavior:'instant',block:'start'});},[analyzed]);
  const threads=state.threads.filter(t=>folder==='conversations'||t.messages.some(m=>m.direction===(folder==='sent'?'outgoing':'incoming')));
  const changeFolder=(f:Folder)=>{setFolder(f);setSelected(null);};
  return <div className="space-y-5"><header><Link to="/profile" className="text-sm text-muted-foreground">← Profile</Link><div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2"><h1 className="text-2xl font-semibold">Lease Lens Mail</h1><Button variant="outline" onClick={()=>setCompose(true)}><Plus className="size-4"/>New inquiry</Button></div><p className="mt-2 text-sm text-muted-foreground">Simulated communication — No real email will be sent.</p></header>
