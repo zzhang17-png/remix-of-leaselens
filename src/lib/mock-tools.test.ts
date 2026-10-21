@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { emptyMock, addVisit, verificationStatus, noiseChecklist, isNoiseVerification, mockSchema, updateVisit, importLegacyTours, asTour, simulateSend, simulateReply, analyzeReply, type Visit } from './mock-tools';
+import { emptyMock, addVisit, verificationStatus, noiseChecklist, isNoiseVerification, mockSchema, updateVisit, importLegacyTours, asTour, simulateSend, simulateReply, analyzeReply, propertyInquiry, ensureMockInbox, applyReplyEvidence, personalizedChecklist, type Visit } from './mock-tools';
+import { units } from './data';
 describe('confirmed mock actions',()=>{
  it('starts Not Verified',()=>expect(verificationStatus(emptyMock,'solana-804')).toBe('Not Verified'));
  it('saved questions remain unanswered and Questions Saved',()=>{const s={...emptyMock,items:[{id:'q',unitId:'solana-804',text:'Quiet after 8 PM?',status:'Unanswered' as const,notes:''}]};expect(verificationStatus(s,'solana-804')).toBe('Questions Saved');expect(s.items[0]?.status).toBe('Unanswered');});
@@ -8,6 +9,15 @@ describe('confirmed mock actions',()=>{
  it('editing visit does not duplicate checklist',()=>{const v={id:'v',unitId:'solana-804',date:'2026-10-22',time:'20:00',notes:''};expect(addVisit(addVisit(emptyMock,v),v).items).toHaveLength(7);});
  it('draft storage contains no email sent or recipient fields',()=>{const s=mockSchema.parse({...emptyMock,drafts:[{id:'d',unitId:'solana-804',subject:'Noise question',body:'Hello',created:'2026-10-20'}]});expect(s.drafts[0]).not.toHaveProperty('sent');expect(verificationStatus(s,'solana-804')).toBe('Not Verified');});
  it('recognizes the exact text and voice noise scenarios',()=>{expect(isNoiseVerification('Is Solana Court 804 definitely quiet at night?')).toBe(true);expect(isNoiseVerification('Is Solana Court 804 quiet at night?')).toBe(true);expect(isNoiseVerification('Find a sunny apartment')).toBe(false);});
+});
+
+describe('classroom email evidence',()=>{
+ it('prefills the Juniper mock address and leaves property data unchanged',()=>{const u=units.find(u=>u.id==='juniper-512');if(!u)throw new Error('Missing Juniper');const d=propertyInquiry(u);expect(d.to).toBe('leasing@juniperhouse.example');expect(d.subject).toBe('Question About Juniper House 512');expect(u.cost.requiredFees).toBe(55);});
+ it('preloads a single mock reply across repeated restoration',()=>{const s=ensureMockInbox(ensureMockInbox(emptyMock));expect(s.threads.filter(t=>t.id==='juniper-mock-inbox')).toHaveLength(1);expect(s.threads[0]?.messages[0]?.direction).toBe('incoming');});
+ it('extracts only stated mock fees and leaves nighttime noise unanswered',()=>{const t=ensureMockInbox(emptyMock).threads[0];if(!t)throw new Error('Missing reply');const a=analyzeReply(t);expect(a?.confirmed).toContain('Parking fee: $180/month for assigned garage parking (mock reply).');expect(a?.newInformation[0]).toContain('$35/month');expect(a?.unresolved).toContain('Actual nighttime noise level');expect(a?.conflicts[0]).toContain('omitted');});
+ it('does not infer Juniper claims from the unit ID alone',()=>{const a=analyzeReply({id:'t',unitId:'juniper-512',subject:'Reply',messages:[{id:'m',direction:'incoming',body:'Thank you, please ask us for details.',created:'2026-10-21'}]});expect(a?.confirmed).toEqual([]);expect(a?.newInformation).toEqual([]);expect(a?.conflicts).toEqual([]);});
+ it('explicit demo evidence never personally reviews a property or changes rent',()=>{const s=ensureMockInbox(emptyMock);const t=s.threads[0];if(!t)throw new Error('Missing reply');const next=applyReplyEvidence(s,t);expect(next.evidence[0]?.unitId).toBe('juniper-512');expect(next.reviewed).toEqual([]);expect(units.find(u=>u.id==='juniper-512')?.cost.rent).toBe(2450);});
+ it('Juniper tours include all five personalized unresolved follow-ups',()=>{const s=addVisit(emptyMock,{id:'j',unitId:'juniper-512',date:'2026-10-25',time:'18:00',notes:''});expect(s.visits[0]?.checklist.map(c=>c.question)).toEqual(['Check nighttime noise','Verify recurring fees','Inspect package security','Measure the bedroom','Observe natural light']);expect(s.items.map(i=>i.text)).toEqual(personalizedChecklist);});
 });
 
 describe('shared calendar and simulated mail',()=>{

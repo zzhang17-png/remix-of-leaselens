@@ -137,29 +137,45 @@
   .ai-workspace [data-chat-scroll] article img { aspect-ratio: 16 / 9; }
 }
 
-/* Portrait shell applies at every browser width, including desktop. */
+/* Shared responsive presentation shell. */
 :root { --outside: oklch(0.92 0.003 150); }
-body { background: var(--outside); }
-.phone-surface, .app-shell { width: min(100%, 390px); margin-inline: auto; background: var(--background); }
-.app-shell { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
-.app-shell > header { width: 100%; }
-.bottom-nav, body .fixed.inset-0, body .fixed.inset-x-0 { width: min(100%, 390px); margin-inline: auto; }
-body .fixed.inset-0 { left: 0; right: 0; }
-.app-shell main { min-width: 0; }
-.app-shell main .grid, .phone-surface .grid { min-width: 0; }
-.app-shell main [class*="sm:grid-cols"], .app-shell main [class*="md:grid-cols"], .app-shell main [class*="lg:grid-cols"], .app-shell main [class*="xl:grid-cols"], .ai-workspace [class*="sm:grid-cols"] { grid-template-columns: minmax(0, 1fr); }
-.app-shell main [class*="sm:flex-row"] { flex-direction: column; }
-body .fixed > [role="dialog"] { max-width: 390px; border-radius: 8px 8px 0 0; }
-body .fixed:has(> [role="dialog"]) { align-items: end; padding: 0; }
+body { background: var(--background); }
+.app-shell { width: 100%; margin-inline: auto; }
+.app-shell main { min-width: 0; max-width: 1440px; margin-inline: auto; }
+.app-shell main .surface { border-radius: 8px; }
 .app-shell button, .phone-surface button, body [role="dialog"] button { min-height: 44px; }
 .app-shell input, .app-shell textarea, .app-shell select, .phone-surface input, .phone-surface textarea { font-size: 16px; }
-.app-shell main .surface { border-radius: 8px; }
-.app-shell main header img { aspect-ratio: 4 / 3; }
-.app-shell main [class*="max-w-"] { max-width: 100%; }
-.app-shell main .w-44 { width: 8rem; }
-.app-shell main h1 { font-size: 24px; line-height: 1.25; overflow-wrap: anywhere; }
-.ai-workspace { padding-inline: 0; }
-.ai-workspace > header, .ai-workspace > div { padding-inline: 16px; }
+.app-shell main h1 { line-height: 1.25; overflow-wrap: anywhere; }
 .voice-workspace { height: 100dvh; padding-bottom: env(safe-area-inset-bottom); }
 .map-preview { animation: journey-enter .2s ease-out; }
 .app-shell main > div { animation: journey-enter .2s ease-out; }
+.mail-layout > *, .mail-reader, .unit-presentation > * { min-width: 0; }
+.mail-reader { overflow-wrap: anywhere; }
+@media (min-width: 1024px) {
+ .app-shell { padding-bottom: 2rem; }
+ .app-shell main { padding: 28px 40px; }
+ .unit-presentation { display: grid; grid-template-columns: minmax(0,1.25fr) minmax(360px,1fr); align-items: stretch; }
+ .unit-presentation > img { height: 100%; min-height: 350px; max-height: 440px; aspect-ratio: auto; }
+ .unit-presentation > div { display: flex; flex-direction: column; justify-content: center; padding: 24px; }
+ .unit-actions { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 16px; align-items: start; }
+ .mail-layout { display: grid; grid-template-columns: 170px 260px minmax(0,1fr); min-height: 540px; }
+ .mail-folders { border-right: 1px solid var(--border); padding-right: 16px; }
+ .mail-list { border-right: 1px solid var(--border); padding-inline: 16px; }
+ .mail-reader { padding-left: 24px; }
+ .calendar-layout { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(320px,1fr); gap: 32px; }
+ .calendar-layout [aria-label="Monthly calendar"] { grid-row: span 2; }
+ .calendar-layout [aria-label="Monthly calendar"] .relative { height: 64px; }
+ .ai-workspace > div > .grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+}
+@media (max-width: 1023px) {
+ .mail-folders { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+ .mail-list { border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+ .mail-reader { padding-top: 20px; }
+}
+@media (max-width: 639px) {
+ .app-shell { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+ .app-shell main h1 { font-size: 24px; }
+ .app-shell main .w-44 { width: 8rem; }
+ body .fixed:has(> [role="dialog"]) { align-items: end; padding: 0; }
+ body .fixed > [role="dialog"] { border-radius: 8px 8px 0 0; }
+}

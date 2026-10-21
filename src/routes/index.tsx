@@ -296,7 +296,7 @@ function Discover() {
               </Button>
             </div>
           ) : (
-            <div className="grid gap-4">
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {results.map((u) => (
                 <UnitCard
                   key={u.id}
