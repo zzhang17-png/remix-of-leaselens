@@ -1,3 +1,5 @@
+import { Mail } from "lucide-react";
+import { ReplyEvidence } from "@/components/ReplyEvidence";
 import { PropertyVisits } from "@/components/DemoCalendarPanel";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useState } from "react";
@@ -81,7 +83,7 @@ function UnitPage() {
         {fromAI ? "← Back to AI Chat" : fromMap ? "← Back to Map" : "← Back to Discover"}
       </Link>
 
-      <header className="surface overflow-hidden">
+      <header className="unit-presentation surface overflow-hidden">
         <img
           src={unit.photo}
           alt={`${unit.building} unit ${unit.unit}`}
@@ -110,7 +112,7 @@ function UnitPage() {
               ) : null}
             </div>
           </div>
-          <div className="space-y-3">
+          <div className="unit-actions space-y-3">
             <div className="rounded-xl bg-secondary p-3 text-right">
               <p className="text-xl font-semibold tnum">{money(unit.cost.rent)}</p>
               <p className="text-xs text-muted-foreground">base rent</p>
@@ -135,6 +137,7 @@ function UnitPage() {
               <Button size="sm" onClick={() => setTourOpen(true)}>
                 Plan a Tour
               </Button>
+              <Button size="sm" variant="outline" onClick={() => demo.openAction("email",unit.id)}><Mail className="size-4"/>Draft Email</Button>
               <Button size="sm" variant="ghost" onClick={() => setNotInterested(true)}>
                 Not Interested
               </Button>
@@ -148,6 +151,7 @@ function UnitPage() {
         <p className="w-full text-xs text-muted-foreground">Your progress, not independently verified property facts.</p>
       </section>
 
+      <ReplyEvidence unitId={unit.id}/>
       <PropertyVisits unitId={unit.id}/>
       <nav className="flex gap-1 overflow-x-auto rounded-xl border border-border bg-card p-1">
         {SECTIONS.map((s) => (

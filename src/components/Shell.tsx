@@ -37,7 +37,7 @@ export function Shell({ children }: { children: ReactNode }) {
   return (
     <div className="app-shell phone-surface min-h-screen pb-20">
       <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur">
-        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 lg:mx-auto lg:max-w-[1440px] lg:px-10">
           <div className="flex min-w-0 items-center gap-3">
             <Link to="/" className="flex min-w-0 items-center gap-2">
               <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground">
@@ -61,7 +61,7 @@ export function Shell({ children }: { children: ReactNode }) {
                 </span>
               </span>
             </Link>
-            <nav className="hidden">
+            <nav className="hidden xl:flex xl:items-center xl:gap-1">
               {tabs.map((t) => (
                 <Link
                   key={t.to}
@@ -77,6 +77,9 @@ export function Shell({ children }: { children: ReactNode }) {
                   ) : null}
                 </Link>
               ))}
+              <Link to="/demo-mail" className="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground data-[status=active]:bg-secondary data-[status=active]:text-secondary-foreground">Mail</Link>
+              <Link to="/demo-calendar" className="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground data-[status=active]:bg-secondary data-[status=active]:text-secondary-foreground">Calendar</Link>
+              <details className="relative"><summary className="cursor-pointer px-3 py-2 text-sm font-medium text-muted-foreground">More</summary><div className="absolute right-0 top-full z-40 grid w-48 gap-1 rounded-lg border border-border bg-card p-2 shadow-[var(--shadow-float)]"><Link to="/my-space" className="px-3 py-2 text-sm">My Space</Link><Link to="/community" className="px-3 py-2 text-sm">Community</Link><Link to="/verification" className="px-3 py-2 text-sm">Verification</Link><Link to="/problem" className="px-3 py-2 text-sm">The Problem</Link></div></details>
             </nav>
           </div>
           <div className="flex items-center gap-2">
@@ -93,7 +96,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
       <main className="px-4 py-5">{children}</main>
 
-      <nav className="bottom-nav fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-border bg-card">
+      <nav className="bottom-nav xl:hidden fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-border bg-card">
         {tabs.map((t) => (
           <Link
             key={t.to}
@@ -204,7 +207,7 @@ export function Dialog({
         aria-label={title}
         className={cn(
           "max-h-[90vh] w-full overflow-y-auto rounded-t-2xl border border-border bg-card p-5 shadow-[var(--shadow-float)] sm:rounded-2xl",
-          wide ? "max-w-3xl" : "max-w-lg",
+          wide ? "max-w-4xl" : "max-w-2xl",
         )}
       >
         <div className="mb-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
