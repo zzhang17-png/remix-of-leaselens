@@ -6,7 +6,7 @@ import { propertyInquiry, simulateSend, type Draft } from '@/lib/mock-tools';
 import { useDemoTools } from './DemoToolsProvider';
 import { Dialog } from './Shell';
 import { Button, Field, Input, Textarea, Pill } from './ui';
-export function DemoEmailComposer({unitId,record,close,onConfirm}:{unitId:string;record?:Draft;close:()=>void;onConfirm?:(text:string)=>void}) {
+export function DemoEmailComposer({unitId,record,close,onConfirm}:{unitId:string;record?:Draft|undefined;close:()=>void;onConfirm?:(text:string)=>void}) {
  const {setState}=useDemoTools();const unit=units.find(u=>u.id===unitId);const initial=unit?propertyInquiry(unit):{to:'',subject:'',body:''};
  const [to,setTo]=useState(record?.to??initial.to);const [subject,setSubject]=useState(record?.subject??initial.subject);const [body,setBody]=useState(record?.body??initial.body);const [sent,setSent]=useState(false);const [preview,setPreview]=useState(false);
  const save=(send:boolean)=>{if(!unit)return;const d:Draft={...record,id:record?.id??crypto.randomUUID(),unitId,to,subject,body,created:record?.created??new Date().toISOString()};setState(s=>{const next={...s,drafts:[...s.drafts.filter(x=>x.id!==d.id),d]};return send?simulateSend(next,d.id):next;});onConfirm?.(send?'Demo email sent — no real email delivered.':'Email draft saved to Lease Lens Mail.');if(send)setSent(true);else close();};
