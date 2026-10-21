@@ -1,4 +1,5 @@
 # Lease Lens AI discovery
+- [x] Make Mail open with an unselected Inbox reply and verify click → analysis → tour checklist without redesign.
 - [x] Widen all presentation layouts and retain mobile navigation.
 - [x] Add editable property email composer and mock Inbox/Sent workflow.
 - [x] Connect reply analysis, demo verification and personalized Calendar checklist.

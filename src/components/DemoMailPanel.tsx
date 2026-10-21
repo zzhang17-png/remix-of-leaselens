@@ -8,7 +8,7 @@ import { Button, Field, Textarea, Select, Pill } from './ui';
 import { Dialog } from './Shell';
 type Folder='inbox'|'sent'|'drafts'|'conversations';
 export function DemoMailPanel(){
- const {state,setState,openAction,notice}=useDemoTools();const [folder,setFolder]=useState<Folder>('inbox');const [selected,setSelected]=useState<string|null>('juniper-mock-inbox');const [analyzed,setAnalyzed]=useState<string|null>(null);const [compose,setCompose]=useState(false);const [unitId,setUnitId]=useState(units[0]?.id??'');const [request,setRequest]=useState('Could you clarify availability, all recurring fees, pet policy and parking?');const [send,setSend]=useState<Draft|null>(null);
+ const {state,setState,openAction,notice}=useDemoTools();const [folder,setFolder]=useState<Folder>('inbox');const [selected,setSelected]=useState<string|null>(null);const [analyzed,setAnalyzed]=useState<string|null>(null);const [compose,setCompose]=useState(false);const [unitId,setUnitId]=useState(units[0]?.id??'');const [request,setRequest]=useState('Could you clarify availability, all recurring fees, pet policy and parking?');const [send,setSend]=useState<Draft|null>(null);
  const thread=state.threads.find(t=>t.id===selected);const draft=state.drafts.find(d=>d.id===selected);const analysis=thread&&analyzed===thread.id?analyzeReply(thread):null;
  const analysisPanel=useRef<HTMLElement>(null);useEffect(()=>{if(analyzed)analysisPanel.current?.scrollIntoView({behavior:'instant',block:'start'});},[analyzed]);
  const threads=state.threads.filter(t=>folder==='conversations'||t.messages.some(m=>m.direction===(folder==='sent'?'outgoing':'incoming')));
