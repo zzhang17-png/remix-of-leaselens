@@ -54,24 +54,24 @@ export function conversationalTurn(text: string, current: SearchCriteria, previo
   let acknowledgement = '';
   if (/usc/i.test(t) && /profile/i.test(t)) p.classroom = true;
   if (dtlaDemo) p.classroom = true;
-  const answer = /^(all-inclusive|rent only|not sure yet)[.!]?$/i.test(text.trim());
+  const answer = /all.inclusive|all.in\b|total monthly|including (?:utilities|fees)|rent only|base.rent|not sure/i.test(t);
   if (p.pending === 'budget' && answer) {
-    c.budgetBasis = t.startsWith('rent') ? 'rent' : 'total';
+    c.budgetBasis = /rent only|base.rent/.test(t) ? 'rent' : 'total';
     p.budgetConfirmed = true; p.pending = 'none';
     acknowledgement = t.startsWith('rent') ? `Got it! I'll use ${money(c.budget ?? 0)} as your base-rent ceiling; fees and utilities are extra.` : `Got it! I'll keep known estimated monthly costs under ${money(c.budget ?? 0)}, including utilities and recurring fees.${t.startsWith('not sure') ? ' I’ll use the safer all-inclusive ceiling for now.' : ''}`;
     if (p.classroom && t.startsWith('all')) acknowledgement = "Got it! I'll focus on your total monthly cost, not just the listed rent.";
   }
-  if (p.pending === 'priority' && /^(natural sunlight|short commute|more space)$/i.test(text.trim())) {
+  if (p.pending === 'priority' && /sunlight|natural light|short(?:er)? commute|more space|larger apartment/i.test(t)) {
     p.priorityAnswered = true; p.pending = 'none';
-    p.topPriority = t === 'natural sunlight' ? 'light' : t === 'more space' ? 'space' : 'commute';
+    p.topPriority = /sunlight|natural light/.test(t) ? 'light' : /more space|larger apartment/.test(t) ? 'space' : 'commute';
     p.lightFirst = p.topPriority === 'light';
     if (p.topPriority === 'space') c.priorities = [...new Set([...c.priorities, 'space' as const])];
     if (p.topPriority === 'commute') c.lifestyle = [...new Set([...c.lifestyle, 'Short commute requested · destination routing unavailable'])];
     acknowledgement = p.topPriority === 'light' ? "Love that! I'll prioritize brighter apartments." : p.topPriority === 'space' ? "Perfect! I'll prioritize more living space." : "I’ll keep a short commute as your priority; destination-specific travel estimates are unavailable.";
   }
-  if (p.pending === 'flexible' && /^(building amenities|apartment size|commute time)$/i.test(text.trim())) {
+  if (p.pending === 'flexible' && /building amenities|apartment size|commute time|(?:compromise|flexible|optional|don.t need|do not need).*(?:amenities|size|gym|pool|commute)|(?:amenities|size|gym|pool|commute).*(?:flexible|optional)/i.test(t)) {
     p.flexibleAnswered = true; p.pending = 'none';
-    p.flexible = t === 'building amenities' ? 'amenities' : t === 'apartment size' ? 'size' : 'commute';
+    p.flexible = /amenities|gym|pool/.test(t) ? 'amenities' : /size/.test(t) ? 'size' : 'commute';
     acknowledgement = p.flexible === 'amenities' ? "Perfect! I'll prioritize what matters most to you rather than extras like a gym or pool." : p.flexible === 'size' ? 'Understood! Apartment size is flexible; your other must-haves stay in place.' : 'Understood! Commute time is flexible; your budget stays unchanged.';
   }
   const amount = t.match(/\$\s*([\d,]+)|(?:budget(?:\s+of)?|under|up to)\s+(?:around\s+)?([\d,]{3,})/);
@@ -83,7 +83,7 @@ export function conversationalTurn(text: string, current: SearchCriteria, previo
   for (const location of ['Echo Park', 'Westlake', 'Arts District', 'South Park', 'Little Tokyo', 'Historic Core']) if (t.includes(location.toLowerCase())) c.location = location;
   if (!/usc|campus|^dtla$|^downtown (?:la|los angeles)$/i.test(c.location)) p.classroom = false;
   if (/studio/.test(t)) c.beds = 0;
-  const beds = t.match(/([12])[- ](?:bedroom|bed|br)/); if (beds) c.beds = Number(beds[1]);
+  const beds = t.match(/\b(\d|one|two|three)[- ]?(?:bedrooms?|beds?|br)\b/); if (beds) c.beds = ({ one: 1, two: 2, three: 3 } as Record<string, number>)[beds[1] ?? ''] ?? Number(beds[1]);
   if (/any (bedroom|size)|open to studios/.test(t)) c.beds = null;
   if (/sunlight|natural light|sunny|bright/.test(t)) { c.sunlight = /afternoon/.test(t) ? 'afternoon' : /morning/.test(t) ? 'morning' : 'bright'; c.priorities = [...new Set([...c.priorities, 'light' as const])]; }
   if (/sunlight.*(more|over|than|first)|more.*sunlight|prioritize sunlight/.test(t)) { p.lightFirst = true; c.sort = 'relevance'; acknowledgement = 'Sunlight now leads your ranking. Your budget and other requirements stay unchanged; destination-specific commute estimates remain unavailable.'; }
@@ -92,7 +92,7 @@ export function conversationalTurn(text: string, current: SearchCriteria, previo
   if (/quiet/.test(t)) { c.priorities = [...new Set([...c.priorities, 'quiet' as const])]; if (/must|need|really|looking for|somewhere quiet/.test(t)) p.quietRequired = true; }
   const duration = t.match(/(?:under|within|less than)\s+(\d+)\s*(?:minutes|min)/);
   if (duration && /commute|campus|usc/i.test(t + c.location)) c.lifestyle = [...new Set([...c.lifestyle.filter(x => !/Requested commute/.test(x)), `Requested commute under ${duration[1]} minutes · unverified`])];
-  if (/pet.friendly|cats|dogs/.test(t)) c.pet = /cats/.test(t) ? 'cats' : /dogs/.test(t) ? 'dogs' : 'pet-friendly';
+  if (/pet.friendly|\bcats?\b|\bdogs?\b/.test(t)) c.pet = /\bcats?\b/.test(t) ? 'cats' : /\bdogs?\b/.test(t) ? 'dogs' : 'pet-friendly';
   if (/parking/.test(t)) c.parking = !/no parking|don.t need parking/.test(t);
   for (const [keyword, name] of [['gym', 'Gym'], ['pool', 'Pool'], ['balcony', 'Balcony'], ['in-unit laundry', 'In-unit laundry']] as const) {
     if (!t.includes(keyword)) continue;
