@@ -14,9 +14,15 @@ describe('local conversational search', () => {
     expect(turn.criteria.parking).toBe(true);
     expect(turn.criteria.sunlight).toBe('bright');
     expect(turn.clarify).toBe(false);
-    const results = personalizedSearch(units, turn.criteria, turn.preferences).matches;
+    const outcome = personalizedSearch(units, turn.criteria, turn.preferences);
+    expect(outcome.matches).toHaveLength(0);
+    expect(outcome.excluded.some(m => m.reasons.some(reason => /exceeds \$2,500 budget/.test(reason)))).toBe(true);
+    const refined = conversationalTurn('Increase my budget to $3,500', turn.criteria, turn.preferences, profile);
+    const results = personalizedSearch(units, refined.criteria, refined.preferences).matches;
     expect(results.length).toBeGreaterThan(0);
-    expect(results.every(m => m.unit.beds === 1 && m.cost.monthlyTotal <= 2500)).toBe(true);
+    expect(refined.criteria.parking).toBe(true);
+    expect(refined.criteria.pet).toBe('pet-friendly');
+    expect(results.every(m => m.unit.beds === 1 && m.cost.monthlyTotal <= 3500)).toBe(true);
   });
   it('asks only for missing budget basis and accepts a typed clarification', () => {
     const first = conversationalTurn('A 1BR under $2,500 with parking for my dog', emptyCriteria, emptyConversation, profile);
