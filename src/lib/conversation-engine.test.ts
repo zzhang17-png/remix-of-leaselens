@@ -110,4 +110,12 @@ describe('local conversational search', () => {
     const relaxed = conversationalTurn('Commute time', commute.criteria, commute.preferences, profile);
     expect(relaxed.preferences.flexible).toBe('commute');
   });
+  it('never promotes Olive Yard for unrelated searches or cheaper sorting', () => {
+    const p = { ...emptyConversation, classroom: true, budgetConfirmed: true, priorityAnswered: true, flexibleAnswered: true, topPriority: 'light' as const, flexible: 'amenities' as const };
+    const cheaper = conversationalRecommendations(units, { ...profile, location: 'Near USC', sort: 'cost' }, p);
+    expect(cheaper.some(m => m.unit.id === 'olive-306')).toBe(false);
+    const unrelated = conversationalTurn('Find apartments in DTLA', profile, p, profile);
+    expect(unrelated.preferences.classroom).toBe(false);
+    expect(conversationalRecommendations(units, unrelated.criteria, unrelated.preferences).some(m => m.alternativeReasons.length > 0)).toBe(false);
+  });
 });
