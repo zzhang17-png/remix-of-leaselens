@@ -54,6 +54,11 @@ describe('local conversational search', () => {
     expect(outcome.matches.every(m => m.unknowns.some(x => x.includes('USC')))).toBe(true);
     expect(outcome.matches.flatMap(m => m.reasons).some(x => /minute.*commute/.test(x))).toBe(false);
   });
+  it('retains an under-20-minute USC request as unverified rather than a routing filter', () => {
+    const turn = conversationalTurn('I need a commute to USC under 20 minutes', profile, emptyConversation, profile);
+    expect(turn.criteria.lifestyle).toContain('Requested commute under 20 minutes · unverified');
+    expect(turn.criteria.commuteMax).toBe(null);
+  });
   it('resolves second and first-two actions by latest displayed order', () => {
     const ids = ['metroline-303', 'spring-studios-209', 'echo-courtyard-108'];
     expect(resolveTargets('Save the second apartment', ids, units)).toEqual(['spring-studios-209']);
