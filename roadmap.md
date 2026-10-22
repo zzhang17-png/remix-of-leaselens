@@ -1,4 +1,7 @@
 # Lease Lens AI discovery
+- [ ] Replace end-only collapse with latest-reply focus after every turn and manual full-history expansion.
+- [ ] Keep active cards visible and present recommendations full-width with document scrolling.
+- [ ] Verify nine choices, typed follow-up, expansion, DTLA handoff and both desktop sizes.
 - [x] Render chronological conversation and message-bound active/answered choice cards.
 - [x] Replace bottom scrolling with newest-reply alignment and delay completion collapse.
 - [x] Verify all choices, history review, desktop/mobile layout and Olive Yard detail return.

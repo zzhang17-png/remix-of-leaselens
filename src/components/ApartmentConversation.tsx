@@ -34,9 +34,9 @@ function questionOf(message: UIMessage): Question | undefined {
   return undefined;
 }
 
-export function ApartmentConversation({ messages, busy, ready, pending, followToken, send }: {
+export function ApartmentConversation({ messages, busy, ready, pending, followToken, send, focus = false }: {
   messages: UIMessage[]; busy: boolean; ready: boolean; pending: ConversationPreferences['pending'];
-  followToken: number; send: (text: string) => void;
+  followToken: number; send: (text: string) => void; focus?: boolean;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const newest = useRef<HTMLElement>(null);
@@ -45,6 +45,7 @@ export function ApartmentConversation({ messages, busy, ready, pending, followTo
   const previousToken = useRef(followToken);
   const assistant = [...messages].reverse().find(message => message.role === 'assistant');
   useLayoutEffect(() => {
+    if (focus) return;
     if (previousToken.current !== followToken) {
       previousToken.current = followToken;
       reviewing.current = false;
@@ -63,13 +64,14 @@ export function ApartmentConversation({ messages, busy, ready, pending, followTo
     const observer = new ResizeObserver(align);
     observer.observe(history); observer.observe(reply);
     return () => { cancelAnimationFrame(frame); observer.disconnect(); };
-  }, [assistant?.id, busy, followToken, pending]);
+  }, [assistant?.id, busy, followToken, pending, focus]);
 
-  return <div ref={container} aria-label="Conversation history" className="chat-history min-h-0 flex-1 overflow-y-auto px-5 lg:px-7"
+  return <div ref={container} aria-label={focus ? 'Latest AI response' : 'Conversation history'} className={focus ? 'chat-focus px-5 lg:px-7' : 'chat-history min-h-0 flex-1 overflow-y-auto px-5 lg:px-7'}
     onWheel={() => { reviewing.current = true; }} onTouchMove={() => { reviewing.current = true; }}
     onPointerDown={e => { if (e.target === container.current) reviewing.current = true; }}
     onKeyDown={e => { if (['PageUp', 'PageDown', 'Home', 'End', 'ArrowUp', 'ArrowDown'].includes(e.key)) reviewing.current = true; }}>
     <div className="space-y-6 py-3">{messages.map((message, index) => {
+      if (focus && message.id !== assistant?.id) return null;
       const text = textOf(message);
       if (message.role === 'user') return <article key={message.id} aria-label="Your message" className="ml-auto w-fit max-w-[88%] rounded-lg bg-secondary px-4 py-3 text-sm leading-relaxed text-secondary-foreground"><p className="whitespace-pre-line">{text}</p></article>;
       const question = questionOf(message);
@@ -85,6 +87,6 @@ export function ApartmentConversation({ messages, busy, ready, pending, followTo
     })}</div>
     {busy && <p role="status" className="py-3 pl-10 text-sm text-muted-foreground">Thinking through your preferences…</p>}
     {!busy && pending === 'none' && <div className="my-4 flex flex-wrap gap-2">{['Show me cheaper apartments.', 'I care more about sunlight.', 'Compare the first two apartments.'].map(text => <Button key={text} variant="outline" size="sm" onClick={() => send(text)} className="h-auto whitespace-normal py-2 text-left">{text}</Button>)}</div>}
-    <div ref={tail} aria-hidden="true"/>
+    {!focus && <div ref={tail} aria-hidden="true"/>}
   </div>;
 }
