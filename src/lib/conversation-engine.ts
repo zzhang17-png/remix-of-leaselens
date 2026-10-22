@@ -94,7 +94,7 @@ export function conversationalTurn(text: string, current: SearchCriteria, previo
   for (const [keyword, name] of [['gym', 'Gym'], ['pool', 'Pool'], ['balcony', 'Balcony'], ['in-unit laundry', 'In-unit laundry']] as const) {
     if (!t.includes(keyword)) continue;
     const clause = t.split(/\bbut\b|[.!]/).find(part => part.includes(keyword)) ?? t;
-    const low = new RegExp(`(?:don.t (?:really )?(?:need|care)|no need|low priorit)[^.!]*${keyword}|${keyword}[^.!]*(?:optional|low priorit)`).test(clause);
+    const low = new RegExp(`(?:don.t (?:really )?(?:need|care)|do not (?:really )?(?:need|care)|no need|low priorit)[^.!]*${keyword}|${keyword}[^.!]*(?:optional|low priorit)`).test(clause);
     if (low) { p.low = [...new Set([...p.low, name])]; c.amenities = c.amenities.filter(x => x.toLowerCase() !== name.toLowerCase()); }
     else if (new RegExp(`(?:must|need|required|really want)[^.!]*${keyword}`).test(clause)) { c.amenities = [...new Set([...c.amenities, name])]; p.low = p.low.filter(x => x !== name); }
   }
@@ -107,7 +107,7 @@ export function conversationalTurn(text: string, current: SearchCriteria, previo
     p.pending = 'budget';
     return { criteria: c, preferences: p, text: p.classroom ? `Does your ${money(c.budget)} monthly budget include utilities and other fees?` : `I have your ${money(c.budget)} budget${c.location ? ` and ${c.location} preference` : ''}. Just to confirm — does your ${money(c.budget)} budget include utilities and recurring fees, or rent only?`, clarify: true, acknowledgement };
   }
-  if (p.classroom && !/save|compare|tour/.test(t)) {
+  if (p.classroom && !/save|compare|tour|cheaper|lowest.*cost|best value/.test(t)) {
     if (!p.priorityAnswered) { p.pending = 'priority'; return { criteria: c, preferences: p, text: `${acknowledgement}\n\nWhat's most important to you in your next apartment?`.trim(), clarify: true, acknowledgement }; }
     if (!p.flexibleAnswered) { p.pending = 'flexible'; return { criteria: c, preferences: p, text: `${acknowledgement}\n\nWhat are you willing to compromise on?`.trim(), clarify: true, acknowledgement }; }
   }
