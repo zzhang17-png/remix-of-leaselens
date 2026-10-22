@@ -24,7 +24,7 @@ import type { StickToBottomContext } from "use-stick-to-bottom";
 
 const examplePrompts = [
   "Find apartments that match my profile",
-  "Help me find a place near USC",
+  "Find apartments near USC based on my profile.",
   "Which apartments have the best sunlight?",
 ];
 
@@ -163,17 +163,17 @@ export function ApartmentAssistant({
               </div>
             )}
             {workspace && !active && <p className="text-sm text-muted-foreground">{chat.profileWelcome}</p>}
-            {active && !compact && <section aria-label="Your Apartment Priorities" className="border-y border-border py-3">
+            {active && !compact && chat.preferences.pending === "none" && <section aria-label="Your Apartment Priorities" className="border-y border-border py-3">
               <div className="flex items-center justify-between gap-2"><h2 className="text-sm font-semibold">Your Apartment Priorities ✨</h2><Button variant="ghost" size="sm" onClick={() => setEditing(!editing)}>Edit Preferences</Button></div>
               <div className="mt-3 grid grid-cols-3 gap-2">
                 <div><p className="mb-2 text-xs font-medium">Must-haves</p><div className="flex flex-wrap gap-1">{preferenceLabels({ ...c, sunlight: "any", priorities: [], lifestyle: [] }).map((label, i) => <Pill key={i} tone="sage">{label}</Pill>)}{chat.preferences.quietRequired && <Pill tone="sage">Quiet · unverified</Pill>}</div></div>
-                <div><p className="mb-2 text-xs font-medium">Nice-to-haves</p><div className="flex flex-wrap gap-1">{c.sunlight !== "any" && <Pill tone="sun">{chat.preferences.lightFirst ? "1st priority · " : ""}{c.sunlight} sunlight</Pill>}{c.priorities.filter(x => x !== "light").map(x => <Pill key={x}>{x}</Pill>)}{c.lifestyle.map(x => <Pill key={x} tone="muted">{x}</Pill>)}</div></div>
-                <div><p className="mb-2 text-xs font-medium">Low priority</p><div className="flex flex-wrap gap-1">{chat.preferences.low.length ? chat.preferences.low.map(x => <Pill key={x} tone="muted">{x}</Pill>) : <span className="text-xs text-muted-foreground">None specified</span>}</div></div>
+                <div><p className="mb-2 text-xs font-medium">Top priorities</p><div className="flex flex-wrap gap-1">{c.sunlight !== "any" && <Pill tone="sun">{chat.preferences.lightFirst ? "1st priority · " : ""}{c.sunlight} sunlight</Pill>}{c.priorities.filter(x => x !== "light").map(x => <Pill key={x}>{x}</Pill>)}{c.lifestyle.map(x => <Pill key={x} tone="muted">{x}</Pill>)}</div></div>
+                <div><p className="mb-2 text-xs font-medium">Flexible</p><div className="flex flex-wrap gap-1">{chat.preferences.flexible === "amenities" && <Pill tone="muted">Building amenities</Pill>}{chat.preferences.flexible === "size" && <Pill tone="muted">Apartment size</Pill>}{chat.preferences.flexible === "commute" && <Pill tone="muted">Commute time</Pill>}{chat.preferences.low.length ? chat.preferences.low.map(x => <Pill key={x} tone="muted">{x}</Pill>) : chat.preferences.flexible === "none" && <span className="text-xs text-muted-foreground">None specified</span>}</div></div>
               </div>
             </section>}
             {(integrated && !expanded
               ? chat.messages.filter((m) => m.role === "assistant").slice(-1)
-              : chat.messages
+              : workspace && chat.preferences.classroom ? chat.messages.slice(-2) : chat.messages
             ).map((message) => (
               <Message key={message.id} from={message.role} className="max-w-full">
                 <MessageContent className="w-full group-[.is-user]:bg-primary group-[.is-user]:text-primary-foreground">
@@ -254,7 +254,7 @@ export function ApartmentAssistant({
       <div
         className={workspace ? "flex shrink-0 gap-2 overflow-x-auto pb-1 [&>button]:max-w-64 [&>button]:shrink-0" : "flex flex-wrap gap-2"}
       >
-        {(chat.preferences.pending === "budget" ? ["All-inclusive", "Rent only", "Not sure yet"] : active
+        {(chat.preferences.pending === "budget" ? ["All-inclusive", "Rent only", "Not sure yet"] : chat.preferences.pending === "priority" ? ["Natural sunlight", "Short commute", "More space"] : chat.preferences.pending === "flexible" ? ["Building amenities", "Apartment size", "Commute time"] : active
           ? compact
             ? [
                 "Which is the best value?",
@@ -274,7 +274,7 @@ export function ApartmentAssistant({
             variant="ghost"
             disabled={busy || !chat.ready}
             onClick={() => void submit(prompt)}
-            className="h-auto min-h-8 max-w-full justify-start whitespace-normal py-2 text-left text-muted-foreground"
+            className={chat.preferences.pending !== "none" ? "h-auto min-h-11 max-w-full shrink-0 rounded-full border border-border bg-secondary px-3 py-2 text-sm text-secondary-foreground" : "h-auto min-h-8 max-w-full justify-start whitespace-normal py-2 text-left text-muted-foreground"}
           >
             <ArrowRight className="size-3 shrink-0" />
             {prompt}
@@ -314,6 +314,8 @@ export function ApartmentAssistant({
         {editing && (
           <fieldset disabled={busy} className="mt-4 grid min-w-0 gap-3 sm:grid-cols-2">
             <Button variant="primary" onClick={() => { setEditing(false); void submit("Refresh recommendations using my updated preferences"); }}>Update recommendations</Button>
+            <Field label="Top priority"><Select value={chat.preferences.topPriority} onChange={e => { const topPriority = e.target.value === "space" ? "space" : e.target.value === "commute" ? "commute" : e.target.value === "light" ? "light" : "none"; chat.setPreferences({ ...chat.preferences, topPriority, lightFirst: topPriority === "light", priorityAnswered: true }); chat.setCriteria({ ...c, sunlight: topPriority === "light" ? "bright" : "any", priorities: topPriority === "space" ? [...c.priorities.filter(x => x !== "light" && x !== "space"), "space"] : c.priorities.filter(x => x !== "light" && x !== "space") }); }}><option value="none">No preference</option><option value="light">Natural sunlight</option><option value="commute">Short commute · unverified</option><option value="space">More space</option></Select></Field>
+            <Field label="Flexible preference"><Select value={chat.preferences.flexible} onChange={e => { const flexible = e.target.value === "amenities" ? "amenities" : e.target.value === "size" ? "size" : e.target.value === "commute" ? "commute" : "none"; chat.setPreferences({ ...chat.preferences, flexible, flexibleAnswered: true, low: flexible === "amenities" ? ["Gym", "Pool"] : [] }); }}><option value="none">None specified</option><option value="amenities">Building amenities</option><option value="size">Apartment size</option><option value="commute">Commute time</option></Select></Field>
             <Field label="Location">
               <Input
                 value={c.location}

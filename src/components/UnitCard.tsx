@@ -13,12 +13,14 @@ export function UnitCard({
   onSelect,
   match,
   fromAI = false,
+  alternativeReasons = [],
 }: {
   unit: Unit;
   selected?: boolean;
   onSelect?: () => void;
   match?: Match | undefined;
   fromAI?: boolean;
+  alternativeReasons?: string[];
 }) {
   const { state, toggleSave, isSaved, toggleCompare, planTour } = useStore();
   const cost =
@@ -48,7 +50,7 @@ export function UnitCard({
       <div className="space-y-3 p-4">
         {match && (
           <div className="flex items-center justify-between gap-2">
-            <Pill tone="sage">{match.score}% Estimated Match</Pill>
+            <Pill tone={alternativeReasons.length ? "concern" : "sage"}>{match.score}% Estimated {alternativeReasons.length ? "Alternative Fit" : "Match"}</Pill>
             <span className="text-xs text-muted-foreground">Computed fit · Demo Data</span>
           </div>
         )}
@@ -93,11 +95,12 @@ export function UnitCard({
         </div>
 
         <p className="text-sm text-muted-foreground">{unit.features.join(" · ")}</p>
+        {alternativeReasons.length > 0 && <div className="border-y border-border py-2 text-xs text-concern"><p className="font-semibold">Relevant alternative · Not a full match</p><p className="mt-1">{alternativeReasons.join(" · ")}</p></div>}
         {fromAI && <p className="text-xs text-muted-foreground">USC commute: Estimate unavailable</p>}
 
         {match && (
           <div className="space-y-2 border-t border-border pt-3 text-sm">
-            <p className="font-medium">Why This Matches You</p>
+            <p className="font-medium">{alternativeReasons.length ? "Why Consider This Alternative" : "Why This Matches You"}</p>
             <p className="text-muted-foreground">{match.reasons.join(" · ")}</p>
             {match.tradeoffs.length > 0 && (
               <p>
