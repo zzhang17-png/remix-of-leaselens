@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 import { useRenter } from "./RenterProvider";
 import { useStore } from "@/lib/store";
@@ -33,6 +33,8 @@ export function Shell({ children }: { children: ReactNode }) {
   const { state, toasts, dismissToast } = useStore();
   const renter = useRenter();
   const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const { pathname } = useLocation();
+  if (pathname === '/ai-search') return <>{children}</>;
 
   return (
     <div className="app-shell phone-surface min-h-screen pb-20">

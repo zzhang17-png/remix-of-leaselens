@@ -1,15 +1,16 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
+import { DesktopApartmentSearch } from '@/components/DesktopApartmentSearch';
 
 export const Route = createFileRoute("/ai-search")({
   head: () => ({
     meta: [
-      { title: "Continue in Discover — Lease Lens" },
+      { title: "Personalized AI apartment search — Lease Lens" },
       {
         name: "description",
         content:
-          "AI apartment search is now part of Discover, alongside manual filters and the same interactive demo listings.",
+          "Find your apartment through profile-aware conversations, interactive preferences and honest demo recommendations.",
       },
-      { property: "og:title", content: "Continue in Discover — Lease Lens" },
+      { property: "og:title", content: "Personalized AI apartment search — Lease Lens" },
       {
         property: "og:description",
         content:
@@ -19,7 +20,5 @@ export const Route = createFileRoute("/ai-search")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  beforeLoad: () => {
-    throw redirect({ to: "/", hash: "discover", replace: true });
-  },
+  component: DesktopApartmentSearch,
 });

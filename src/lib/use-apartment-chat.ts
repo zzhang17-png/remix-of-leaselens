@@ -22,6 +22,24 @@ export function useApartmentChat(visibleIds: string[] | (() => string[]), compar
   const textarea = useRef<HTMLTextAreaElement | null>(null);
   const messagesRef = useRef(messages); messagesRef.current = messages;
   const idsRef = useRef<string[]>([]);
+  const remoteWrite = useRef(false);
+  useEffect(() => {
+    const receive = (event: StorageEvent) => {
+      if (event.key !== KEY || !event.newValue || abort.current) return;
+      try {
+        const saved = JSON.parse(event.newValue);
+        const c = criteriaSchema.safeParse(saved.criteria);
+        const p = conversationSchema.safeParse(saved.preferences);
+        if (!c.success || !p.success || !Array.isArray(saved.messages)) return;
+        remoteWrite.current = true;
+        setCriteria(c.data); setPreferences(p.data);
+        setMessages(saved.messages.filter((m: UIMessage) => m && typeof m.id === 'string' && ['user', 'assistant'].includes(m.role) && Array.isArray(m.parts)));
+        if (Array.isArray(saved.recommendationIds)) idsRef.current = saved.recommendationIds.filter((id: unknown) => typeof id === 'string');
+      } catch { /* ignore invalid remote conversation */ }
+    };
+    window.addEventListener('storage', receive);
+    return () => window.removeEventListener('storage', receive);
+  }, []);
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
@@ -37,6 +55,7 @@ export function useApartmentChat(visibleIds: string[] | (() => string[]), compar
   }, []);
   useEffect(() => {
     if (!ready || status === 'submitted') return;
+    if (remoteWrite.current) { remoteWrite.current = false; return; }
     try { localStorage.setItem(KEY, JSON.stringify({ messages, criteria, preferences, recommendationIds: idsRef.current })); }
     catch { setStorageError('Browser history could not be saved. This search remains in this session.'); }
   }, [messages, criteria, preferences, ready, status]);

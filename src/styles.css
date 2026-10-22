@@ -140,6 +140,12 @@
 /* Shared responsive presentation shell. */
 :root { --outside: oklch(0.92 0.003 150); }
 body { background: var(--background); }
+.desktop-ai { width: 100%; }
+@media (max-width: 1023px) {
+ .desktop-ai { height: auto; min-height: 100dvh; overflow: visible; }
+ .desktop-ai > div > section { min-height: 580px; }
+ .desktop-ai aside { overflow: visible; }
+}
 .app-shell { width: 100%; margin-inline: auto; }
 .app-shell main { min-width: 0; max-width: 1440px; margin-inline: auto; }
 .app-shell main .surface { border-radius: 8px; }

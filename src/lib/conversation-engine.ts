@@ -79,6 +79,7 @@ export function conversationalTurn(text: string, current: SearchCriteria, previo
   if (/usc|campus/.test(t)) { c.location = 'Near USC'; c.lifestyle = [...new Set([...c.lifestyle.filter(x => !/USC/.test(x)), 'USC commute: estimate unavailable'])]; }
   else if (/dtla|downtown los angeles/.test(t)) c.location = 'DTLA';
   for (const location of ['Echo Park', 'Westlake', 'Arts District', 'South Park', 'Little Tokyo', 'Historic Core']) if (t.includes(location.toLowerCase())) c.location = location;
+  if (!/usc|campus/i.test(c.location)) p.classroom = false;
   if (/studio/.test(t)) c.beds = 0;
   const beds = t.match(/([12])[- ](?:bedroom|bed|br)/); if (beds) c.beds = Number(beds[1]);
   if (/any (bedroom|size)|open to studios/.test(t)) c.beds = null;
@@ -119,7 +120,7 @@ export function conversationalTurn(text: string, current: SearchCriteria, previo
 export function conversationalRecommendations(source: Unit[], c: SearchCriteria, p: ConversationPreferences, assumptions: Record<string, CostAssumptions> = {}, scenarios: Record<string, SunScenario> = {}) {
   const outcome = personalizedSearch(source, c, p, assumptions, scenarios);
   const eligible = outcome.matches.map(m => ({ ...m, alternativeReasons: [] as string[] }));
-  if (!p.classroom || !p.flexibleAnswered || !p.priorityAnswered) return eligible.slice(0, 3);
+  if (!p.classroom || !/usc|campus/i.test(c.location) || !p.flexibleAnswered || !p.priorityAnswered || p.topPriority !== 'light' || p.flexible !== 'amenities' || c.sort !== 'relevance') return eligible.slice(0, 3);
   const olive = source.find(u => u.id === 'olive-306');
   if (!olive) return eligible.slice(0, 3);
   const existing = eligible.find(m => m.unit.id === olive.id);

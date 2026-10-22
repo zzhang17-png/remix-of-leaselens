@@ -27,13 +27,14 @@ const SECTIONS = [
 type SectionKey = (typeof SECTIONS)[number]["key"];
 
 export const Route = createFileRoute("/unit/$unitId")({
-  validateSearch: (search: Record<string, unknown>): { section?: SectionKey; fromAI?: boolean; fromMap?: boolean } => {
+  validateSearch: (search: Record<string, unknown>): { section?: SectionKey; fromAI?: boolean; fromMap?: boolean; fromAISearch?: boolean } => {
     const s = search["section"];
     const valid = SECTIONS.some((x) => x.key === s);
     return {
       ...(valid ? { section: s as SectionKey } : {}),
       ...(search["fromAI"] === true ? { fromAI: true } : {}),
       ...(search["fromMap"] === true ? { fromMap: true } : {}),
+      ...(search["fromAISearch"] === true ? { fromAISearch: true } : {}),
     };
   },
   loader: ({ params }) => {
@@ -65,7 +66,7 @@ export const Route = createFileRoute("/unit/$unitId")({
 
 function UnitPage() {
   const { unit } = Route.useLoaderData();
-  const { section, fromAI, fromMap } = Route.useSearch();
+  const { section, fromAI, fromMap, fromAISearch } = Route.useSearch();
   const demo = useDemoTools();
   const navigate = Route.useNavigate();
   const active: SectionKey = section ?? "overview";
@@ -79,8 +80,8 @@ function UnitPage() {
 
   return (
     <div className="space-y-5">
-      <Link to="/" className="text-sm text-muted-foreground hover:underline">
-        {fromAI ? "← Back to AI Chat" : fromMap ? "← Back to Map" : "← Back to Discover"}
+      <Link to={fromAISearch ? '/ai-search' : '/'} className="text-sm text-muted-foreground hover:underline">
+        {fromAISearch ? '← Back to AI Search' : fromAI ? "← Back to AI Chat" : fromMap ? "← Back to Map" : "← Back to Discover"}
       </Link>
 
       <header className="unit-presentation surface overflow-hidden">
