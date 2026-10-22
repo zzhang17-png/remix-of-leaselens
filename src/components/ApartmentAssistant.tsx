@@ -63,9 +63,12 @@ export function ApartmentAssistant({
   }, [workspace, workspaceVisible]);
   useEffect(() => {
     if (!workspaceVisible || !chat.messages.length) return;
-    const frame = requestAnimationFrame(() => { void scrollContext.current?.scrollToBottom(); });
-    return () => cancelAnimationFrame(frame);
-  }, [chat.messages.length, workspaceVisible, chat.status]);
+    const timer = setTimeout(() => {
+      if (chat.preferences.classroom) { scrollContext.current?.stopScroll(); const scroller = scrollContext.current?.scrollRef.current; if (scroller) scroller.scrollTop = 0; }
+      else void scrollContext.current?.scrollToBottom();
+    }, 220);
+    return () => clearTimeout(timer);
+  }, [chat.messages.length, workspaceVisible, chat.status, chat.preferences.classroom]);
   const [expanded, setExpanded] = useState(false);
   const [draft, setDraft] = useState("");
   const [editing, setEditing] = useState(false);
