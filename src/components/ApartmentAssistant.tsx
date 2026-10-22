@@ -64,7 +64,12 @@ export function ApartmentAssistant({
   useEffect(() => {
     if (!workspaceVisible || !chat.messages.length) return;
     const timer = setTimeout(() => {
-      if (chat.preferences.classroom) { scrollContext.current?.stopScroll(); const scroller = scrollContext.current?.scrollRef.current; if (scroller) scroller.scrollTop = 0; }
+      if (chat.preferences.classroom) {
+        scrollContext.current?.stopScroll();
+        const scroller = scrollContext.current?.scrollRef.current;
+        const recommendation = scroller?.querySelector('[aria-label="Recommended apartments"] article');
+        if (scroller) scroller.scrollTop = recommendation ? scroller.scrollTop + recommendation.getBoundingClientRect().top - scroller.getBoundingClientRect().top : 0;
+      }
       else void scrollContext.current?.scrollToBottom();
     }, 220);
     return () => clearTimeout(timer);
