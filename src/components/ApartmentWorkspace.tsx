@@ -11,6 +11,7 @@ import { ApartmentAssistant } from "./ApartmentAssistant";
 import { Button } from "./ui";
 
 interface WorkspaceContext {
+  chat: ReturnType<typeof useApartmentChat>;
   open: (prompt?: string) => void;
   active: boolean;
   openVoice: () => void;
@@ -79,6 +80,7 @@ export function ApartmentWorkspaceProvider({ children }: { children: ReactNode }
   return (
     <Context.Provider
       value={{
+        chat,
         open,
         active,
         openVoice: () => setVoice(true),

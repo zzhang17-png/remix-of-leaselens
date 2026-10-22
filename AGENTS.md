@@ -27,4 +27,5 @@
 
 - Recompute message-bound personalized scores through the shared conversation engine using snapshotted criteria and assumptions; exclude hard violations and omit unavailable destination routing factors rather than fabricating them.
 - The shared conversation module owns sequential clarification and explicit handoff alternatives; alternative cards retain failed-constraint reasons and cannot silently enter eligible matching results.
+- Dedicated AI Search consumes the root workspace chat without a second hook instance; its full-viewport shell and explicit detail-return marker preserve ongoing chat across navigation, and Profile opens that internal route in a new tab.
 - Store unscheduled tour intent as canonical Calendar visits with empty date/time until the renter chooses them, so saved, detail and Calendar views share stable IDs without invented appointments.
