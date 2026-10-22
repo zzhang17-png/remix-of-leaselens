@@ -32,3 +32,4 @@
 - Both AI entry points render the shared search presentation with a single main content scroller below its header; latest assistant ID resets focus and scroll after rendering, history never auto-scrolls, and the inline composer opens only on request or an empty search to prevent overlays and competing scroll effects.
 - Browser storage events synchronize the shared conversation, intentional Save/Compare and validated mock-tool state between tabs without echo persistence; local storage remains last-writer-wins for simultaneous edits.
 - Store unscheduled tour intent as canonical Calendar visits with empty date/time until the renter chooses them, so saved, detail and Calendar views share stable IDs without invented appointments.
+- Compare renders only the root store's normalized manual selection IDs in the existing matrix; never consume conversation recommendations, so AI refinements cannot change the user's shortlist.
