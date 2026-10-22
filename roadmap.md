@@ -1,4 +1,6 @@
 # Lease Lens AI discovery
+- [ ] Answer apartment-specific questions across topics directly from listing facts, with contextual follow-ups and no search-state changes.
+- [ ] Test grounded answers, unknown information and preserved search, then verify chat questions end-to-end.
 - [x] Enable typed Discover search and an always-available inline follow-up composer, preserving optional prompt chips.
 - [x] Test free-text extraction and verify typing, submission, clarification and refinements through the app.
 - [x] Restore the existing manual Compare matrix, individual removal and clear-all, without AI recommendations.
