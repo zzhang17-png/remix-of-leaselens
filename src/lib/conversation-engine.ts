@@ -1,11 +1,16 @@
 import { z } from 'zod';
-import { emptyCriteria, searchApartments, type SearchCriteria } from './apartment-search';
+import { searchApartments, type SearchCriteria } from './apartment-search';
 import { money } from './cost';
 import type { CostAssumptions, SunScenario, Unit } from './types';
 
 export const conversationSchema = z.object({
   budgetConfirmed: z.boolean().default(false),
-  pending: z.enum(['budget', 'none']).default('none'),
+  pending: z.enum(['budget', 'priority', 'flexible', 'none']).default('none'),
+  classroom: z.boolean().default(false),
+  priorityAnswered: z.boolean().default(false),
+  flexibleAnswered: z.boolean().default(false),
+  flexible: z.enum(['none', 'amenities', 'size', 'commute']).default('none'),
+  topPriority: z.enum(['none', 'light', 'commute', 'space']).default('none'),
   low: z.array(z.string()).default([]),
   quietRequired: z.boolean().default(false),
   lightFirst: z.boolean().default(false),
@@ -43,14 +48,29 @@ export function personalizedSearch(source: Unit[], c: SearchCriteria, p: Convers
 
 export function conversationalTurn(text: string, current: SearchCriteria, previous: ConversationPreferences, profile: SearchCriteria) {
   const t = text.toLowerCase();
-  let c: SearchCriteria = { ...(/match.*profile|current profile/i.test(t) ? profile : current) };
+  let c: SearchCriteria = { ...(/match.*profile|current profile|based on my profile/i.test(t) ? profile : current) };
   const p = { ...previous, low: [...previous.low] };
   let acknowledgement = '';
+  if (/usc/i.test(t) && /profile/i.test(t)) p.classroom = true;
   const answer = /^(all-inclusive|rent only|not sure yet)[.!]?$/i.test(text.trim());
   if (p.pending === 'budget' && answer) {
     c.budgetBasis = t.startsWith('rent') ? 'rent' : 'total';
     p.budgetConfirmed = true; p.pending = 'none';
     acknowledgement = t.startsWith('rent') ? `Got it! I'll use ${money(c.budget ?? 0)} as your base-rent ceiling; fees and utilities are extra.` : `Got it! I'll keep known estimated monthly costs under ${money(c.budget ?? 0)}, including utilities and recurring fees.${t.startsWith('not sure') ? ' I’ll use the safer all-inclusive ceiling for now.' : ''}`;
+    if (p.classroom && t.startsWith('all')) acknowledgement = "Got it! I'll focus on your total monthly cost, not just the listed rent.";
+  }
+  if (p.pending === 'priority' && /^(natural sunlight|short commute|more space)$/i.test(text.trim())) {
+    p.priorityAnswered = true; p.pending = 'none';
+    p.topPriority = t === 'natural sunlight' ? 'light' : t === 'more space' ? 'space' : 'commute';
+    p.lightFirst = p.topPriority === 'light';
+    if (p.topPriority === 'space') c.priorities = [...new Set([...c.priorities, 'space' as const])];
+    if (p.topPriority === 'commute') c.lifestyle = [...new Set([...c.lifestyle, 'Convenient USC commute · estimate unavailable'])];
+    acknowledgement = p.topPriority === 'light' ? "Perfect! I'll prioritize apartments with good natural sunlight." : p.topPriority === 'space' ? "Perfect! I'll prioritize more living space." : "I’ll keep a short commute as your priority, but USC travel estimates aren’t available in this demo.";
+  }
+  if (p.pending === 'flexible' && /^(building amenities|apartment size|commute time)$/i.test(text.trim())) {
+    p.flexibleAnswered = true; p.pending = 'none';
+    p.flexible = t === 'building amenities' ? 'amenities' : t === 'apartment size' ? 'size' : 'commute';
+    acknowledgement = p.flexible === 'amenities' ? "Understood! I'll prioritize your budget and natural sunlight over extras like gyms or pools." : p.flexible === 'size' ? 'Understood! Apartment size is flexible; your other must-haves stay in place.' : 'Understood! Commute time is flexible; your budget stays unchanged.';
   }
   const amount = t.match(/\$\s*([\d,]+)|(?:budget(?:\s+of)?|under|up to)\s+(?:around\s+)?([\d,]{3,})/);
   const budgetText = amount?.[1] ?? amount?.[2];
@@ -64,6 +84,8 @@ export function conversationalTurn(text: string, current: SearchCriteria, previo
   if (/any (bedroom|size)|open to studios/.test(t)) c.beds = null;
   if (/sunlight|natural light|sunny|bright/.test(t)) { c.sunlight = /afternoon/.test(t) ? 'afternoon' : /morning/.test(t) ? 'morning' : 'bright'; c.priorities = [...new Set([...c.priorities, 'light' as const])]; }
   if (/sunlight.*(more|over|than|first)|more.*sunlight|prioritize sunlight/.test(t)) { p.lightFirst = true; c.sort = 'relevance'; acknowledgement = 'Sunlight now leads your ranking. Your budget and other requirements stay unchanged; USC commute estimates remain unavailable.'; }
+  if (/prioritize|most important|care more|natural sunlight/.test(t) && /sunlight|natural light/.test(t)) { p.priorityAnswered = true; p.topPriority = 'light'; p.lightFirst = true; }
+  if (/more space|space.*(?:most important|priority)/.test(t)) { p.priorityAnswered = true; p.topPriority = 'space'; c.priorities = [...new Set([...c.priorities, 'space' as const])]; }
   if (/quiet/.test(t)) { c.priorities = [...new Set([...c.priorities, 'quiet' as const])]; if (/must|need|really|looking for|somewhere quiet/.test(t)) p.quietRequired = true; }
   const duration = t.match(/(?:under|within|less than)\s+(\d+)\s*(?:minutes|min)/);
   if (duration && /commute|campus|usc/i.test(t + c.location)) c.lifestyle = [...new Set([...c.lifestyle.filter(x => !/Requested commute/.test(x)), `Requested commute under ${duration[1]} minutes · unverified`])];
@@ -76,12 +98,36 @@ export function conversationalTurn(text: string, current: SearchCriteria, previo
     if (low) { p.low = [...new Set([...p.low, name])]; c.amenities = c.amenities.filter(x => x.toLowerCase() !== name.toLowerCase()); }
     else if (new RegExp(`(?:must|need|required|really want)[^.!]*${keyword}`).test(clause)) { c.amenities = [...new Set([...c.amenities, name])]; p.low = p.low.filter(x => x !== name); }
   }
+  if (p.classroom && p.low.includes('Gym') && p.low.includes('Pool')) { p.flexibleAnswered = true; p.flexible = 'amenities'; }
+  if (p.flexible === 'amenities') { p.low = [...new Set([...p.low, 'Gym', 'Pool'])]; c.amenities = c.amenities.filter(x => !/^(gym|pool)$/i.test(x)); }
+  if (p.flexible === 'size') { c.minSize = 0; c.priorities = c.priorities.filter(x => x !== 'space'); }
+  if (p.flexible === 'commute') c.lifestyle = [...new Set([...c.lifestyle.filter(x => !/Requested commute/.test(x)), 'Commute time flexible · estimate unavailable'])];
   if (/cheaper|lowest.*cost|best value/.test(t)) { c.sort = 'cost'; acknowledgement = 'I’ve ordered eligible homes by known monthly cost without changing your ceiling or must-haves.'; }
   if (c.budget !== null && !p.budgetConfirmed && !/save|compare|tour/.test(t)) {
     p.pending = 'budget';
-    return { criteria: c, preferences: p, text: `I have your ${money(c.budget)} budget${c.location ? ` and ${c.location} preference` : ''}. Just to confirm — does your ${money(c.budget)} budget include utilities and recurring fees, or rent only?`, clarify: true, acknowledgement };
+    return { criteria: c, preferences: p, text: p.classroom ? `Does your ${money(c.budget)} monthly budget include utilities and other fees?` : `I have your ${money(c.budget)} budget${c.location ? ` and ${c.location} preference` : ''}. Just to confirm — does your ${money(c.budget)} budget include utilities and recurring fees, or rent only?`, clarify: true, acknowledgement };
   }
+  if (p.classroom && !/save|compare|tour/.test(t)) {
+    if (!p.priorityAnswered) { p.pending = 'priority'; return { criteria: c, preferences: p, text: `${acknowledgement}\n\nWhat's most important to you in your next apartment?`.trim(), clarify: true, acknowledgement }; }
+    if (!p.flexibleAnswered) { p.pending = 'flexible'; return { criteria: c, preferences: p, text: `${acknowledgement}\n\nWhat are you willing to compromise on?`.trim(), clarify: true, acknowledgement }; }
+  }
+  p.pending = 'none';
   return { criteria: c, preferences: p, text: '', clarify: false, acknowledgement };
+}
+
+// Olive Yard is a transparent handoff alternative, never allowed into eligible results by relaxing criteria silently.
+export function conversationalRecommendations(source: Unit[], c: SearchCriteria, p: ConversationPreferences, assumptions: Record<string, CostAssumptions> = {}, scenarios: Record<string, SunScenario> = {}) {
+  const outcome = personalizedSearch(source, c, p, assumptions, scenarios);
+  const eligible = outcome.matches.map(m => ({ ...m, alternativeReasons: [] as string[] }));
+  if (!p.classroom || !p.flexibleAnswered || !p.priorityAnswered) return eligible.slice(0, 3);
+  const olive = source.find(u => u.id === 'olive-306');
+  if (!olive) return eligible.slice(0, 3);
+  const existing = eligible.find(m => m.unit.id === olive.id);
+  if (existing) return [existing, ...eligible.filter(m => m.unit.id !== olive.id)].slice(0, 3);
+  const assessment = personalizedSearch(source, { ...c, location: '', budget: null, beds: null, baths: null, minSize: 0, moveIn: '', pet: 'any', parking: false, amenities: [] }, { ...p, quietRequired: false }, assumptions, scenarios).matches.find(m => m.unit.id === olive.id);
+  if (!assessment) return eligible.slice(0, 3);
+  const alternativeReasons = outcome.excluded.find(e => e.id === olive.id)?.reasons ?? ['Does not satisfy all requested requirements'];
+  return [{ ...assessment, score: Math.min(assessment.score, 59), reasons: [`${olive.sqft} sq ft, ${olive.features.join(', ')}; worth comparing if these features matter more than a full preference fit`], alternativeReasons }, ...eligible.filter(m => m.unit.id !== olive.id).slice(0, 2)];
 }
 
 export function resolveTargets(text: string, ordered: string[], source: Unit[]) {
