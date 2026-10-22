@@ -25,7 +25,7 @@ export function answerApartmentQuestion(text: string, source: Unit[], contextIds
   const named = source.filter(u => t.includes(u.building.toLowerCase()) || t.includes(u.id.toLowerCase()));
   const question = /\?|\b(?:is|are|does|do|can|could|would|what|how|where|when|who|tell me|what about|and the)\b/.test(t);
   const search = /\b(?:find|show|search|recommend|looking for|i (?:want|need)|prioritize|prefer|care more|increase|raise|lower|change|cheaper|refresh|save|add|plan|book)\b/.test(t);
-  if (search && !/\b(?:does|is|are|how|what|where|when|who)\b.*\b(?:olive|juniper|solana)\b/.test(t)) return null;
+  if (search && !/^(?:is|are|does|do|can|could|what|how|where|when|who|tell me)\b/.test(t.trim())) return null;
   const topics = (Object.keys(topicPatterns) as AnswerTopic[]).filter(key => topicPatterns[key].test(t));
   if (!question && !named.length) return null;
   if (!question && !topics.length) return null;
@@ -65,7 +65,7 @@ export function answerApartmentQuestion(text: string, source: Unit[], contextIds
     }
     if (topics.includes('availability')) lines.push(`The demo listing says “${unit.availability}” and lists a ${unit.cost.leaseMonths}-month lease. This is not a live vacancy check${/\d{4}/.test(unit.availability) ? '' : ', and the availability year is unspecified'}. Confirm move-in timing and lease options with the manager.${/tour|visit/.test(t) ? ' You can add a personal tour plan, but it does not book an appointment.' : ''}`);
     if (topics.includes('reviews')) lines.push(unit.reviews.length ? unit.reviews.map(r => `${r.topic} — ${r.standing}, ${r.date} (${r.source}): “${r.text}”`).join(' ') : 'No resident reviews are provided.');
-    if (!lines.length) lines.push('That detail is not provided in the demo listing, so I cannot confirm it. Please check with the manager rather than treating an estimate as a fact.');
+    if (!lines.length) lines.push(/tell me about|overview|summari[sz]e/.test(t) ? `${unit.beds === 0 ? 'Studio' : `${unit.beds}-bedroom`} apartment with ${unit.baths} bathroom(s), ${unit.sqft} sq ft, in ${unit.neighborhood}. Base rent: ${money(cost.rent)}/month. ${unit.sunlightSummary}. Features: ${unit.features.join(', ')}. Current availability and suitability need confirmation.` : 'That detail is not provided in the demo listing, so I cannot confirm it. Please check with the manager rather than treating an estimate as a fact.');
     return `${unit.building} · Unit ${unit.unit}\n\n${lines.filter(Boolean).join('\n\n')}`;
   });
   return { text: `${responses.join('\n\n')}\n\nDemo Data — fictional listing information, not independently verified.`, unitIds: targets.slice(0, 3).map(u => u.id), topics };
