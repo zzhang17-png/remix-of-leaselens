@@ -31,6 +31,7 @@ function questionOf(message: UIMessage): Question | undefined {
   if (/budget include|budget.*include utilities/.test(text)) return 'budget';
   if (/What's most important to you/.test(text)) return 'priority';
   if (/willing to compromise on/.test(text)) return 'flexible';
+  return undefined;
 }
 
 export function ApartmentConversation({ messages, busy, ready, pending, followToken, send }: {
