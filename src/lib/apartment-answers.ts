@@ -30,7 +30,8 @@ export function answerApartmentQuestion(text: string, source: Unit[], contextIds
   if (!question && !named.length) return null;
   if (!question && !topics.length) return null;
   // Do not assign a question about an unknown named property to the first search result.
-  const unknownNamed = !named.length && /\b(?:at|in|about|of|for)\s+(?:the\s+)?[A-Z][\w'-]*(?:\s+[A-Z][\w'-]*)*/.test(text) && !/\b(?:it|that|this|first|second|third|usc|downtown|la|parking|rent|sunlight)\b/i.test(text.replace(/^(?:What|How|Is|Does|Can)\s+/, ''));
+  const explicitName = text.match(/\b(?:at|in|about|of|for)\s+(?:the\s+)?([A-Z][\w'-]*(?:\s+[A-Z][\w'-]*)*)/)?.[1];
+  const unknownNamed = !named.length && Boolean(explicitName) && !/^(?:USC|Downtown LA|LA|Parking|Rent|Sunlight)$/.test(explicitName ?? '');
   const ordered = contextIds.flatMap(id => { const unit = source.find(u => u.id === id); return unit ? [unit] : []; });
   const ordinal = /second|2nd/.test(t) ? 1 : /third|3rd/.test(t) ? 2 : 0;
   const targets = named.length ? named : unknownNamed ? [] : /both|first two|these apartments/.test(t) ? ordered.slice(0, 2) : ordered.slice(ordinal, ordinal + 1);
