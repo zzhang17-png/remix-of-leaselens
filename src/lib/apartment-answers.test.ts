@@ -95,7 +95,7 @@ describe('grounded apartment questions', () => {
     expect(answer('Compare the sunlight at Olive Yard and Juniper House')?.unitIds.sort()).toEqual(['juniper-512', 'olive-306']);
   });
   it('lets search refinements and preset answers continue through the existing parser', () => {
-    for (const text of ['Find a bright apartment with parking', 'I need quiet living', 'Show me cheaper apartments.', 'Natural sunlight', 'Building amenities', 'All-inclusive', 'Save Olive Yard', 'Compare the first two apartments.']) expect(answer(text)).toBeNull();
+    for (const text of ['Find a bright apartment with parking', 'I need quiet living', 'Show me cheaper apartments.', 'Natural sunlight', 'Building amenities', 'All-inclusive', 'Save Olive Yard', 'Compare the first two apartments.', 'What if I increase my budget to $2,500?', 'Can you show me cheaper apartments?']) expect(answer(text)).toBeNull();
     const text = 'I need a one bedroom in Downtown LA under $2,500 including utilities with parking';
     expect(answer(text)).toBeNull();
     expect(conversationalTurn(text, emptyCriteria, emptyConversation, emptyCriteria).criteria.budget).toBe(2500);

@@ -23,6 +23,7 @@ export type ApartmentAnswer = { text: string; unitIds: string[]; topics: AnswerT
 export function answerApartmentQuestion(text: string, source: Unit[], contextIds: string[] = [], assumptions: Record<string, CostAssumptions> = {}): ApartmentAnswer | null {
   const t = text.toLowerCase().replaceAll('’', "'");
   const named = source.filter(u => t.includes(u.building.toLowerCase()) || t.includes(u.id.toLowerCase()));
+  if (/\b(?:increase|raise|lower|change|refresh|cheaper|prioritize|prefer|care more|save|add|book)\b|\b(?:find|show|search|recommend)\b.*(?:apartments?|homes?|matches|options)|\bcompare\b.*(?:first two|first and second)/.test(t)) return null;
   const question = /\?|\b(?:is|are|does|do|can|could|would|what|how|where|when|who|tell me|what about|and the)\b/.test(t);
   const search = /\b(?:find|show|search|recommend|looking for|i (?:want|need)|prioritize|prefer|care more|increase|raise|lower|change|cheaper|refresh|save|add|plan|book)\b/.test(t);
   if (search && !/^(?:is|are|does|do|can|could|what|how|where|when|who|tell me|i want to (?:ask|know))\b/.test(t.trim())) return null;
