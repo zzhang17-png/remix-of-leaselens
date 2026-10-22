@@ -1,4 +1,5 @@
 # Lease Lens AI discovery
+- [ ] Confirm the reuploaded desktop redesign brief and complete remaining reliability checks.
 - [ ] Add dedicated new-tab desktop AI Search with interactive answer cards and dynamic side dashboard.
 - [ ] Preserve shared chat, detail returns and cross-tab Save/Compare/Calendar actions.
 - [ ] Verify full classroom handoff at laptop, wide desktop and mobile sizes.

@@ -99,12 +99,12 @@ describe('local conversational search', () => {
   });
   it('alternative priority and flexibility chips change preferences', () => {
     const p = { ...emptyConversation, classroom: true, budgetConfirmed: true, pending: 'priority' as const };
-    const space = conversationalTurn('More space', profile, p, profile);
+    const space = conversationalTurn('More space', { ...profile, location: 'Near USC' }, p, profile);
     expect(space.criteria.priorities).toContain('space');
     const flexible = conversationalTurn('Apartment size', { ...space.criteria, minSize: 800 }, space.preferences, profile);
     expect(flexible.criteria.minSize).toBe(0);
     expect(flexible.preferences.flexible).toBe('size');
-    const commute = conversationalTurn('Short commute', profile, p, profile);
+    const commute = conversationalTurn('Short commute', { ...profile, location: 'Near USC' }, p, profile);
     expect(commute.preferences.topPriority).toBe('commute');
     expect(commute.criteria.commuteMax).toBe(null);
     const relaxed = conversationalTurn('Commute time', commute.criteria, commute.preferences, profile);
