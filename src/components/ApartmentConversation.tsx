@@ -44,7 +44,8 @@ export function ApartmentConversation({ messages, busy, ready, pending, send, fo
       if (focus && message.id !== assistant?.id) return null;
       const text = textOf(message);
       if (message.role === 'user') return <article key={message.id} aria-label="Your message" className="ml-auto w-fit max-w-[88%] rounded-lg bg-secondary px-4 py-3 text-sm leading-relaxed text-secondary-foreground"><p className="whitespace-pre-line">{text}</p></article>;
-      const question = questionOf(message);
+      const informational = message.parts.some(part => part.type === 'data-apartment-answer');
+      const question = informational ? undefined : questionOf(message);
       const answer = messages.slice(messages.findIndex(m => m.id === message.id) + 1).find(m => m.role === 'user');
       const answered = answer ? textOf(answer).trim() : '';
       const active = message.id === assistant?.id && !busy && question === pending;
@@ -56,6 +57,6 @@ export function ApartmentConversation({ messages, busy, ready, pending, send, fo
       </article>;
     })}</div>
     {busy && <p role="status" className="py-3 pl-10 text-sm text-muted-foreground">Thinking through your preferences…</p>}
-    {!busy && pending === 'none' && <div className="my-4 flex flex-wrap gap-2">{['Show me cheaper apartments.', 'I care more about sunlight.', 'Compare the first two apartments.'].map(text => <Button key={text} variant="outline" size="sm" onClick={() => send(text)} className="h-auto whitespace-normal py-2 text-left">{text}</Button>)}</div>}
+    {!busy && pending === 'none' && !assistant?.parts.some(part => part.type === 'data-apartment-answer') && <div className="my-4 flex flex-wrap gap-2">{['Show me cheaper apartments.', 'I care more about sunlight.', 'Compare the first two apartments.'].map(text => <Button key={text} variant="outline" size="sm" onClick={() => send(text)} className="h-auto whitespace-normal py-2 text-left">{text}</Button>)}</div>}
   </div>;
 }
