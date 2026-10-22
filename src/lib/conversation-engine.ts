@@ -58,7 +58,7 @@ export function conversationalTurn(text: string, current: SearchCriteria, previo
   if (p.pending === 'budget' && answer) {
     c.budgetBasis = /rent only|base.rent/.test(t) ? 'rent' : 'total';
     p.budgetConfirmed = true; p.pending = 'none';
-    acknowledgement = t.startsWith('rent') ? `Got it! I'll use ${money(c.budget ?? 0)} as your base-rent ceiling; fees and utilities are extra.` : `Got it! I'll keep known estimated monthly costs under ${money(c.budget ?? 0)}, including utilities and recurring fees.${t.startsWith('not sure') ? ' I’ll use the safer all-inclusive ceiling for now.' : ''}`;
+    acknowledgement = c.budgetBasis === 'rent' ? `Got it! I'll use ${money(c.budget ?? 0)} as your base-rent ceiling; fees and utilities are extra.` : `Got it! I'll keep known estimated monthly costs under ${money(c.budget ?? 0)}, including utilities and recurring fees.${t.startsWith('not sure') ? ' I’ll use the safer all-inclusive ceiling for now.' : ''}`;
     if (p.classroom && t.startsWith('all')) acknowledgement = "Got it! I'll focus on your total monthly cost, not just the listed rent.";
   }
   if (p.pending === 'priority' && /sunlight|natural light|short(?:er)? commute|more space|larger apartment/i.test(t)) {
