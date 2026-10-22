@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { conversationalTurn, emptyConversation, personalizedSearch, resolveTargets } from './conversation-engine';
+import { conversationalTurn, conversationalRecommendations, emptyConversation, personalizedSearch, resolveTargets } from './conversation-engine';
 import { emptyCriteria } from './apartment-search';
 import { units } from './data';
 const profile = { ...emptyCriteria, budget: 2300, sunlight: 'bright' as const };
@@ -68,5 +68,46 @@ describe('local conversational search', () => {
     const turn = conversationalTurn('What if I increase my budget to $2,500?', profile, { ...emptyConversation, budgetConfirmed: true }, profile);
     expect(turn.criteria.budget).toBe(2500);
     expect(turn.criteria.sunlight).toBe('bright');
+  });
+  it('asks three classroom questions sequentially and retains the $2300 total ceiling', () => {
+    const first = conversationalTurn('Find apartments near USC based on my profile.', emptyCriteria, emptyConversation, profile);
+    expect(first.criteria.budget).toBe(2300);
+    expect(first.preferences.pending).toBe('budget');
+    const budget = conversationalTurn('All-inclusive', first.criteria, first.preferences, profile);
+    expect(budget.preferences.pending).toBe('priority');
+    expect(budget.criteria.budgetBasis).toBe('total');
+    const light = conversationalTurn('Natural sunlight', budget.criteria, budget.preferences, profile);
+    expect(light.preferences.pending).toBe('flexible');
+    expect(light.preferences.lightFirst).toBe(true);
+    const flexible = conversationalTurn('Building amenities', light.criteria, light.preferences, profile);
+    expect(flexible.preferences.pending).toBe('none');
+    expect(flexible.criteria.budget).toBe(2300);
+    expect(flexible.preferences.low).toEqual(['Gym', 'Pool']);
+    const cards = conversationalRecommendations(units, flexible.criteria, flexible.preferences);
+    expect(cards).toHaveLength(3);
+    expect(cards[0]?.unit.id).toBe('olive-306');
+    expect(cards[0]?.cost.monthlyTotal).toBe(2415);
+    expect(cards[0]?.alternativeReasons.length).toBeGreaterThan(0);
+    expect(cards.slice(1).every(m => m.cost.monthlyTotal <= 2300 && m.alternativeReasons.length === 0)).toBe(true);
+    expect(conversationalTurn('Show me cheaper apartments', flexible.criteria, flexible.preferences, profile).clarify).toBe(false);
+  });
+  it('skips explicit initial answers in the classroom path', () => {
+    const turn = conversationalTurn('Find apartments near USC based on my profile, all-inclusive. Prioritize sunlight. I do not need a gym or pool.', emptyCriteria, emptyConversation, profile);
+    expect(turn.preferences.pending).toBe('none');
+    expect(turn.preferences.priorityAnswered).toBe(true);
+    expect(turn.preferences.flexibleAnswered).toBe(true);
+  });
+  it('alternative priority and flexibility chips change preferences', () => {
+    const p = { ...emptyConversation, classroom: true, budgetConfirmed: true, pending: 'priority' as const };
+    const space = conversationalTurn('More space', profile, p, profile);
+    expect(space.criteria.priorities).toContain('space');
+    const flexible = conversationalTurn('Apartment size', { ...space.criteria, minSize: 800 }, space.preferences, profile);
+    expect(flexible.criteria.minSize).toBe(0);
+    expect(flexible.preferences.flexible).toBe('size');
+    const commute = conversationalTurn('Short commute', profile, p, profile);
+    expect(commute.preferences.topPriority).toBe('commute');
+    expect(commute.criteria.commuteMax).toBe(null);
+    const relaxed = conversationalTurn('Commute time', commute.criteria, commute.preferences, profile);
+    expect(relaxed.preferences.flexible).toBe('commute');
   });
 });

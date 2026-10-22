@@ -4,7 +4,7 @@ import { criteriaSchema, emptyCriteria, type SearchCriteria } from './apartment-
 import { useStore } from './store';
 import { useRenter } from '@/components/RenterProvider';
 import { isNoiseVerification } from './mock-tools';
-import { conversationSchema, emptyConversation, conversationalTurn, personalizedSearch, resolveTargets, type ConversationPreferences } from './conversation-engine';
+import { conversationSchema, emptyConversation, conversationalTurn, personalizedSearch, conversationalRecommendations, resolveTargets, type ConversationPreferences } from './conversation-engine';
 import { money } from './cost';
 
 const KEY = 'lease-lens-ai-search-v1';
@@ -78,11 +78,13 @@ export function useApartmentChat(visibleIds: string[] | (() => string[]), compar
         if (compare && targets.length) setCompare(targets.slice(0, 3));
         if (tour) targets.forEach(target => { if (!state.tours.some(t => t.unitId === target && !t.completed)) planTour(target, '', ''); });
         const action = save || compare || tour;
-        const chosen = compare ? targets.flatMap(target => { const m = outcome.matches.find(m => m.unit.id === target); return m ? [m] : []; }) : outcome.matches.slice(0, 3);
+        const recommendations = conversationalRecommendations(units, turn.criteria, turn.preferences, state.costAssumptions, comparisonMode ? state.compareScenarios : state.sunScenarios);
+        const chosen = compare ? targets.flatMap(target => { const m = recommendations.find(m => m.unit.id === target); return m ? [m] : []; }) : recommendations;
         if (!action) idsRef.current = chosen.map(m => m.unit.id);
         const changes = [save && targets.length ? 'Saved your selected home to Saved listings.' : '', tour && targets.length ? 'Added an unscheduled personal tour plan to Tour Plan and Calendar. Choose a date and time there; no appointment is booked.' : '', compare && targets.length ? 'Your selections are in Compare.' : ''].filter(Boolean).join(' ');
         const explanation = chosen.length ? `Here ${chosen.length === 1 ? 'is your eligible match' : `are ${chosen.length} eligible demo homes`}. ${chosen.map(m => `${m.unit.building}: ${money(m.cost.monthlyTotal)} known monthly total, ${m.score}% estimated fit`).join('; ')}. ${turn.criteria.sunlight !== 'any' ? 'Sunlight ranking uses the existing simulation, not measured performance. ' : ''}${/USC/i.test(turn.criteria.location) ? 'USC commute estimates are unavailable, so I cannot identify a fastest campus commute or confirm these homes are near USC. ' : ''}${chosen[0]?.tradeoffs[0] ? `A trade-off for the first home: ${chosen[0].tradeoffs[0]}.` : 'Availability and quietness need verification.'}` : `No demo homes satisfy the known constraints. ${[...new Set(outcome.excluded.flatMap(e => e.reasons))].slice(0, 3).join('; ')}. You can revise a must-have, raise the budget, or consider a studio; I have not relaxed your requirements.`;
-        const text = [turn.acknowledgement, changes, action && !targets.length ? 'There is no recommendation selected yet. Find a match first.' : '', !action || compare ? explanation : 'This action is saved in this browser only.'].filter(Boolean).join('\n\n');
+        const classroomExplanation = `Here are ${chosen.length} demo options to compare. Olive Yard is ${chosen.some(m => m.unit.id === 'olive-306' && m.alternativeReasons.length) ? 'an alternative, not a full match: its known monthly costs exceed or conflict with your requirements, and the opposite building blocks its south-facing light' : 'included using its existing listing facts'}. USC proximity and travel times remain unverified.`;
+        const text = [turn.acknowledgement, changes, action && !targets.length ? 'There is no recommendation selected yet. Find a match first.' : '', !action || compare ? turn.preferences.classroom && chosen.some(m => m.unit.id === 'olive-306') ? classroomExplanation : explanation : 'This action is saved in this browser only.'].filter(Boolean).join('\n\n');
         parts = [{ type: 'text', text }];
         if (!action || compare) parts.push({ type: 'dynamic-tool', toolName: 'search_apartments', toolCallId: id, state: 'output-available', input: turn.criteria, output: { matchedIds: chosen.map(m => m.unit.id), criteria: turn.criteria, personalization: turn.preferences, assumptions: state.costAssumptions, scenarios: comparisonMode ? state.compareScenarios : state.sunScenarios, excluded: outcome.excluded, action: compare ? 'compare' : 'search' } });
       }

@@ -26,4 +26,5 @@
 - Keep simulated reply evidence separate from listing facts and cost assumptions; deterministic analysis uses only message content and explicit local verification confirmation.
 
 - Recompute message-bound personalized scores through the shared conversation engine using snapshotted criteria and assumptions; exclude hard violations and omit unavailable destination routing factors rather than fabricating them.
+- The shared conversation module owns sequential clarification and explicit handoff alternatives; alternative cards retain failed-constraint reasons and cannot silently enter eligible matching results.
 - Store unscheduled tour intent as canonical Calendar visits with empty date/time until the renter chooses them, so saved, detail and Calendar views share stable IDs without invented appointments.
