@@ -1,7 +1,7 @@
 # Lease Lens AI discovery
-- [ ] Switch classroom search to profile-aware DTLA and test honest alternatives.
-- [ ] Auto-collapse chat, expand full-size results with page scrolling, and preserve expand/edit actions.
-- [ ] Verify DTLA handoff, all answer cards and desktop/mobile layouts.
+- [x] Switch classroom search to profile-aware DTLA and test honest alternatives.
+- [x] Auto-collapse chat, expand full-size results with page scrolling, and preserve expand/edit actions.
+- [x] Verify DTLA handoff, all answer cards and desktop/mobile layouts.
 - [x] Confirm the reuploaded desktop redesign brief and complete remaining reliability checks.
 - [x] Add dedicated new-tab desktop AI Search with interactive answer cards and dynamic side dashboard.
 - [x] Preserve shared chat, detail returns and cross-tab Save/Compare/Calendar actions.
