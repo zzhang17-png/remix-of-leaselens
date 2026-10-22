@@ -1,4 +1,7 @@
 # Lease Lens AI discovery
+- [ ] Render chronological conversation and message-bound active/answered choice cards.
+- [ ] Replace bottom scrolling with newest-reply alignment and delay completion collapse.
+- [ ] Verify all choices, history review, desktop/mobile layout and Olive Yard detail return.
 - [x] Switch classroom search to profile-aware DTLA and test honest alternatives.
 - [x] Auto-collapse chat, expand full-size results with page scrolling, and preserve expand/edit actions.
 - [x] Verify DTLA handoff, all answer cards and desktop/mobile layouts.
