@@ -11,6 +11,7 @@
 
 - Keep apartment matching in a pure shared module; AI extracts criteria but deterministic rules own eligibility, costs, scores, and uncertainty.
 - Use the pure browser-local conversation engine for Ask Lease Lens; preserve the unused server Gateway endpoint without calling it from demo chat, so presentations need no paid integration.
+- Route informational apartment questions through the pure listing-answer module before preference extraction; persist message-bound apartment context separately from recommendation order so questions cannot change eligibility or manual selections.
 - Keep chat state separate from existing saved-listing state, restored after hydration; share the conversation across discovery and comparison.
 - Keep manual Discover state and full-screen AI workspace state independent in a root provider so detail navigation preserves both; AI searches must never mutate manual filters or stored cost assumptions. Render message-bound recommendations through shared listing cards and use an explicit detail return marker.
 

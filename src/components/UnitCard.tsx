@@ -13,6 +13,7 @@ export function UnitCard({
   onSelect,
   match,
   fromAI = false,
+  fromAISearch = false,
   alternativeReasons = [],
 }: {
   unit: Unit;
@@ -20,6 +21,7 @@ export function UnitCard({
   onSelect?: () => void;
   match?: Match | undefined;
   fromAI?: boolean;
+  fromAISearch?: boolean;
   alternativeReasons?: string[];
 }) {
   const { state, toggleSave, isSaved, toggleCompare, planTour } = useStore();
@@ -35,7 +37,7 @@ export function UnitCard({
       <Link
         to="/unit/$unitId"
         params={{ unitId: unit.id }}
-        search={fromAI ? { fromAI: true } : {}}
+        search={fromAI ? { fromAI: true, fromAISearch } : {}}
         className="block"
       >
         <div className="relative"><img
@@ -59,7 +61,7 @@ export function UnitCard({
             <Link
               to="/unit/$unitId"
               params={{ unitId: unit.id }}
-              search={fromAI ? { fromAI: true } : {}}
+              search={fromAI ? { fromAI: true, fromAISearch } : {}}
               className="block text-base font-semibold hover:underline"
             >
               {unit.building}
@@ -96,7 +98,7 @@ export function UnitCard({
 
         <p className="text-sm text-muted-foreground">{unit.features.join(" · ")}</p>
         {alternativeReasons.length > 0 && <div className="border-y border-border py-2 text-xs text-concern"><p className="font-semibold">Relevant alternative · Not a full match</p><p className="mt-1">{alternativeReasons.join(" · ")}</p></div>}
-        {fromAI && <p className="text-xs text-muted-foreground">USC commute: Estimate unavailable</p>}
+        {fromAI && <p className="text-xs text-muted-foreground">Destination-specific commute: Estimate unavailable</p>}
 
         {match && (
           <div className="space-y-2 border-t border-border pt-3 text-sm">
@@ -137,7 +139,7 @@ export function UnitCard({
           <Link
             to="/unit/$unitId"
             params={{ unitId: unit.id }}
-            search={fromAI ? { fromAI: true } : {}}
+            search={fromAI ? { fromAI: true, fromAISearch } : {}}
             className="inline-flex min-h-11 items-center justify-center rounded-lg px-3 text-[13px] font-medium text-primary hover:bg-secondary/60"
           >
             {fromAI ? "View Details" : "View unit"}

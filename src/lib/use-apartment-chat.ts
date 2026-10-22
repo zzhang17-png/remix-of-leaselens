@@ -6,6 +6,7 @@ import { useRenter } from '@/components/RenterProvider';
 import { isNoiseVerification } from './mock-tools';
 import { conversationSchema, emptyConversation, conversationalTurn, personalizedSearch, conversationalRecommendations, resolveTargets, type ConversationPreferences } from './conversation-engine';
 import { money } from './cost';
+import { answerApartmentQuestion } from './apartment-answers';
 
 const KEY = 'lease-lens-ai-search-v1';
 export function useApartmentChat(visibleIds: string[] | (() => string[]), comparisonMode = false) {
@@ -79,8 +80,17 @@ export function useApartmentChat(visibleIds: string[] | (() => string[]), compar
       if (controller.signal.aborted) return;
       const { units } = await import('./data');
       const id = crypto.randomUUID();
+      const previousAnswer = [...history].reverse().find(m => m.role === 'assistant')?.parts.find(part => part.type === 'data-apartment-answer');
+      const contextIds = previousAnswer?.type === 'data-apartment-answer' && typeof previousAnswer.data === 'object' && previousAnswer.data !== null && 'unitIds' in previousAnswer.data && Array.isArray(previousAnswer.data.unitIds)
+        ? previousAnswer.data.unitIds.filter((value: unknown): value is string => typeof value === 'string')
+        : idsRef.current;
+      const answer = answerApartmentQuestion(content, units, contextIds, state.costAssumptions);
+      if (answer && !isNoiseVerification(content)) {
+        const reply: UIMessage = { id, role: 'assistant', parts: [{ type: 'text', text: answer.text }, { type: 'data-apartment-answer', data: answer }] };
+        messagesRef.current = [...history, reply]; setMessages(messagesRef.current); return;
+      }
       if (isNoiseVerification(content)) {
-        const reply: UIMessage = { id, role: 'assistant', parts: [{ type: 'text', text: "I can't confirm whether Solana Court 804 is quiet at night. The fictional listing reports street noise on the west face on Friday–Saturday nights. I can help you verify it before deciding." }, { type: 'dynamic-tool', toolName: 'verify_property', toolCallId: id, state: 'output-available', input: { request: content }, output: { unitId: 'solana-804' } }] };
+        const reply: UIMessage = { id, role: 'assistant', parts: [{ type: 'text', text: answer?.text ?? "I can't confirm whether Solana Court 804 is quiet at night. The fictional listing reports street noise on the west face on Friday–Saturday nights. I can help you verify it before deciding." }, ...(answer ? [{ type: 'data-apartment-answer' as const, data: answer }] : []), { type: 'dynamic-tool', toolName: 'verify_property', toolCallId: id, state: 'output-available', input: { request: content }, output: { unitId: 'solana-804' } }] };
         messagesRef.current = [...history, reply]; setMessages(messagesRef.current); return;
       }
       const turn = conversationalTurn(content, criteria, preferences, renter.preferences);
