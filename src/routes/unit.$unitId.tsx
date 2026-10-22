@@ -159,7 +159,7 @@ function UnitPage() {
           <button
             key={s.key}
             onClick={() =>
-              navigate({ search: { section: s.key, ...(fromAI ? { fromAI: true } : {}), ...(fromMap ? { fromMap: true } : {}) } })
+              navigate({ search: { section: s.key, ...(fromAI ? { fromAI: true } : {}), ...(fromAISearch ? { fromAISearch: true } : {}), ...(fromMap ? { fromMap: true } : {}) } })
             }
             aria-current={active === s.key}
             className={cn(
