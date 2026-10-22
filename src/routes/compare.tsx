@@ -7,7 +7,7 @@ import { useStore } from "@/lib/store";
 import { Button, Empty, Pill, Toggle } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import type { Unit } from "@/lib/types";
-import { AIComparison } from "@/components/AIComparison";
+import { Trash2, X } from "lucide-react";
 
 export const Route = createFileRoute("/compare")({
   head: () => ({
@@ -37,7 +37,7 @@ interface RowDef {
 }
 
 function ComparePage() {
-  const { state, setCompare } = useStore();
+  const { state, setCompare, toggleCompare } = useStore();
   const [highlight, setHighlight] = useState(true);
   const [priorityFirst, setPriorityFirst] = useState(true);
   const [changing, setChanging] = useState(false);
@@ -63,9 +63,22 @@ function ComparePage() {
     return [
       { label: "Base rent", priority: "cost", render: (u) => ({ text: money(u.cost.rent) }) },
       {
-        label: "Monthly total before concessions",
+        label: "Rent concessions",
         priority: "cost",
-        render: (u) => ({ text: money(costOf(u).monthlyTotal) }),
+        render: (u) => ({ text: u.cost.credits.length ? u.cost.credits.map(c => `${money(c.amount)} credit · month ${c.month}`).join("; ") : "None listed" }),
+      },
+      {
+        label: "Estimated effective rent",
+        priority: "cost",
+        render: (u) => { const c = costOf(u); return { text: money(c.rent - c.totalCredits / c.leaseMonths, true) }; },
+      },
+      { label: "Estimated utilities", priority: "cost", render: (u) => ({ text: money(costOf(u).utilities) }) },
+      { label: "Parking cost", priority: "cost", render: (u) => ({ text: u.cost.parking === "unknown" ? "Not available" : `${money(u.cost.parking)} / month${(state.costAssumptions[u.id] ?? defaultAssumptions).parkingOn ? " · included in total" : " · not included in total"}` }) },
+      { label: "Other recurring fees", priority: "cost", render: (u) => ({ text: `${money(costOf(u).requiredFees)} required fees · ${money(costOf(u).insurance)} insurance · pet rent: ${u.cost.petRent === "unknown" ? "Not available" : money(u.cost.petRent)}` }) },
+      {
+        label: "Estimated true monthly cost",
+        priority: "cost",
+        render: (u) => { const c = costOf(u); return { text: `${money(c.monthlyTotal)}${c.incomplete ? " · incomplete estimate" : ""}` }; },
       },
       {
         label: "Lease-average monthly",
@@ -88,7 +101,7 @@ function ComparePage() {
       {
         label: "Commute",
         priority: "commute",
-        render: (u) => ({ text: `about ${u.commuteMin} min (estimated)` }),
+        render: (u) => ({ text: Number.isFinite(u.commuteMin) ? `about ${u.commuteMin} min (demo estimate; destination routing not available)` : "Not available" }),
       },
       {
         label: "Size & layout",
@@ -98,9 +111,18 @@ function ComparePage() {
         }),
       },
       {
+        label: "Bedrooms & bathrooms",
+        priority: "space",
+        render: (u) => ({ text: `${u.beds} bd / ${u.baths} ba` }),
+      },
+      { label: "Square footage", priority: "space", render: (u) => ({ text: Number.isFinite(u.sqft) ? `${u.sqft} sq ft` : "Not available" }) },
+      { label: "Floor", priority: "space", render: (u) => ({ text: Number.isFinite(u.floor) ? String(u.floor) : "Not available" }) },
+      { label: "Window orientation", priority: "light", render: (u) => ({ text: u.orientation ? u.orientation[0]?.toUpperCase() + u.orientation.slice(1) : "Not available" }) },
+      { label: "Window view / obstructions", priority: "light", render: (u) => ({ text: u.windows.length ? u.windows.map(w => `${w.label}: ${w.view || "Not available"}`).join(" · ") : "Not available" }) },
+      {
         label: "Estimated sunlight",
         priority: "light",
-        render: (u) => ({ text: sunOf(u), tone: "sage" }),
+        render: (u) => ({ text: `${sunOf(u)} · simulation`, tone: "sage" }),
       },
       {
         label: "Your light observations",
@@ -119,7 +141,7 @@ function ComparePage() {
         label: "Noise concerns",
         priority: "quiet",
         render: (u) => ({
-          text: u.noiseNote ?? "Nothing reported",
+          text: u.noiseNote ?? "Not available",
           tone: u.noiseNote ? "concern" : "muted",
         }),
       },
@@ -127,7 +149,7 @@ function ComparePage() {
         label: "Pets",
         priority: "pets",
         render: (u) => ({
-          text: u.petPolicy === "unknown" ? "Needs confirmation" : u.petPolicy,
+          text: u.petPolicy === "unknown" ? "Not available" : u.petPolicy,
           tone: u.petPolicy === "unknown" ? "concern" : undefined,
         }),
       },
@@ -135,7 +157,7 @@ function ComparePage() {
       {
         label: "Amenities",
         priority: "amenities",
-        render: (u) => ({ text: u.amenities.join(", ") }),
+        render: (u) => ({ text: u.amenities.join(", ") || "Not available" }),
       },
       {
         label: "Management",
@@ -199,14 +221,14 @@ function ComparePage() {
   if (selected.length === 0) {
     return (
       <Empty
-        title="Nothing to compare yet"
-        body="Add units from Discover or Saved to compare cost, light and your own notes side by side."
+        title="Compare"
+        body="No apartments selected yet. Add apartments to Compare to see them side by side."
         action={
           <Link
             to="/"
             className="mt-2 inline-flex h-9 items-center rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground"
           >
-            Browse units
+            Browse Apartments
           </Link>
         }
       />
@@ -224,9 +246,10 @@ function ComparePage() {
               : `${selected.length} units, using the same cost and sunlight calculations as the listings.`}
           </p>
         </div>
-        <Button size="sm" variant="outline" onClick={() => setChanging(true)}>
-          Change Units
-        </Button>
+        <div className="flex flex-wrap justify-end gap-2">
+          <Button size="sm" variant="outline" onClick={() => setChanging(true)}>Change Units</Button>
+          <Button size="sm" variant="ghost" onClick={() => setCompare([])}><Trash2 size={14} />Clear all</Button>
+        </div>
       </div>
 
       <div className="flex flex-wrap gap-4">
@@ -237,8 +260,6 @@ function ComparePage() {
           onChange={setPriorityFirst}
         />
       </div>
-
-      <AIComparison />
 
       {selected.length === 1 ? (
         <div className="surface p-4 text-sm">
@@ -260,15 +281,31 @@ function ComparePage() {
         </div>
       ) : null}
 
-      <div className="space-y-4" aria-label="Apartment comparison">
-        {orderedRows.map(row => {
-          const values = selected.map(u => row.render(u));
-          const differs = new Set(values.map(v => v.text)).size > 1;
-          return <section key={row.label} className={cn("border-b border-border py-3",highlight && differs && "bg-secondary/40")}>
-            <h2 className="px-3 text-sm font-semibold">{row.label}{row.priority && priorities.includes(row.priority) && <Pill tone="sage" className="ml-2">priority</Pill>}</h2>
-            <dl className="mt-2 space-y-3 px-3">{selected.map((u,i) => <div key={u.id}><dt className="text-xs text-muted-foreground"><Link to="/unit/$unitId" params={{unitId:u.id}}>{u.building} {u.unit}</Link></dt><dd className={cn("mt-1 text-sm tnum",values[i]?.tone==='concern' && "text-concern")}>{values[i]?.text}</dd></div>)}</dl>
-          </section>;
-        })}
+      <div className="overflow-x-auto rounded-lg border border-border" role="region" aria-label="Apartment comparison" tabIndex={0}>
+        <table className="w-full min-w-[640px] table-fixed text-sm">
+          <caption className="sr-only">Manually selected apartments — side-by-side comparison</caption>
+          <thead className="bg-card">
+            <tr>
+              <th scope="col" className="w-40 px-3 py-4 text-left align-top font-medium text-muted-foreground">Feature<Pill tone="muted" className="mt-2">Demo Data</Pill></th>
+              {selected.map(u => <th scope="col" key={u.id} className="border-l border-border px-3 py-4 text-left align-top">
+                <img src={u.photo} alt={u.building} className="mb-3 aspect-[3/2] w-full rounded-lg object-cover" />
+                <Link to="/unit/$unitId" params={{ unitId: u.id }} className="font-semibold hover:underline">{u.building} {u.unit}</Link>
+                <p className="mt-1 text-xs font-normal text-muted-foreground">{u.neighborhood || "Not available"}</p>
+                <Button size="sm" variant="ghost" className="mt-2" aria-label={`Remove ${u.building} from Compare`} onClick={() => toggleCompare(u.id)}><X size={14} />Remove</Button>
+              </th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {orderedRows.map(row => {
+              const values = selected.map(u => row.render(u));
+              const differs = new Set(values.map(v => v.text)).size > 1;
+              return <tr key={row.label} className={cn("border-t border-border align-top", highlight && differs && "bg-secondary/40")}>
+                <th scope="row" className="px-3 py-3 text-left font-medium">{row.label}{row.priority && priorities.includes(row.priority) && <Pill tone="sage" className="mt-1">priority</Pill>}</th>
+                {selected.map((u, i) => <td key={u.id} className={cn("border-l border-border px-3 py-3 tnum break-words", values[i]?.tone === "concern" && "text-concern", values[i]?.tone === "muted" && "text-muted-foreground")}>{values[i]?.text || "Not available"}</td>)}
+              </tr>;
+            })}
+          </tbody>
+        </table>
       </div>
 
       <p className="text-xs text-muted-foreground">
@@ -293,13 +330,8 @@ function ComparePage() {
                   key={u.id}
                   size="sm"
                   variant={on ? "secondary" : "outline"}
-                  onClick={() =>
-                    setCompare(
-                      on
-                        ? state.compare.filter((x) => x !== u.id)
-                        : [...state.compare, u.id].slice(-3),
-                    )
-                  }
+                  disabled={!on && selected.length >= 3}
+                  onClick={() => toggleCompare(u.id)}
                 >
                   {u.building} {u.unit}
                 </Button>
@@ -307,7 +339,7 @@ function ComparePage() {
             })}
           </div>
           <p className="mt-2 text-xs text-muted-foreground">
-            Picking a fourth replaces the oldest selection.
+            Three apartments maximum. Remove one before adding another.
           </p>
           <Button className="mt-3" size="sm" onClick={() => setChanging(false)}>
             Done
