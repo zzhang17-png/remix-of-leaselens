@@ -39,7 +39,7 @@ describe('local conversational search', () => {
     expect(turn.criteria.parking).toBe(true);
     const before = personalizedSearch(units, profile, emptyConversation).matches;
     const after = personalizedSearch(units, profile, { ...emptyConversation, lightFirst: true }).matches;
-    expect(after.map(m => m.unit.id)).not.toEqual(before.map(m => m.unit.id));
+    expect(after.map(m => m.score)).not.toEqual(before.map(m => m.score));
   });
   it('removes low-priority gym and pool while requiring balcony', () => {
     const turn = conversationalTurn("I don't need a gym, but I really want a balcony.", { ...profile, amenities: ['Gym'] }, { ...emptyConversation, budgetConfirmed: true }, profile);

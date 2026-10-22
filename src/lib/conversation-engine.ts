@@ -68,9 +68,10 @@ export function conversationalTurn(text: string, current: SearchCriteria, previo
   if (/parking/.test(t)) c.parking = !/no parking|don.t need parking/.test(t);
   for (const [keyword, name] of [['gym', 'Gym'], ['pool', 'Pool'], ['balcony', 'Balcony'], ['in-unit laundry', 'In-unit laundry']] as const) {
     if (!t.includes(keyword)) continue;
-    const low = new RegExp(`(?:don.t (?:really )?(?:need|care)|no need|low priorit)[^.!]*${keyword}|${keyword}[^.!]*(?:optional|low priorit)`).test(t);
+    const clause = t.split(/\bbut\b|[.!]/).find(part => part.includes(keyword)) ?? t;
+    const low = new RegExp(`(?:don.t (?:really )?(?:need|care)|no need|low priorit)[^.!]*${keyword}|${keyword}[^.!]*(?:optional|low priorit)`).test(clause);
     if (low) { p.low = [...new Set([...p.low, name])]; c.amenities = c.amenities.filter(x => x.toLowerCase() !== name.toLowerCase()); }
-    else if (new RegExp(`(?:must|need|required|really want)[^.!]*${keyword}`).test(t)) { c.amenities = [...new Set([...c.amenities, name])]; p.low = p.low.filter(x => x !== name); }
+    else if (new RegExp(`(?:must|need|required|really want)[^.!]*${keyword}`).test(clause)) { c.amenities = [...new Set([...c.amenities, name])]; p.low = p.low.filter(x => x !== name); }
   }
   if (/cheaper|lowest.*cost|best value/.test(t)) { c.sort = 'cost'; acknowledgement = 'I’ve ordered eligible homes by known monthly cost without changing your ceiling or must-haves.'; }
   if (c.budget !== null && !p.budgetConfirmed && !/save|compare|tour/.test(t)) {
