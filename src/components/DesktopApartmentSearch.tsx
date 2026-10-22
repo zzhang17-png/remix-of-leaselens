@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { ArrowLeft, ArrowUp, MessageSquare, History, ChevronDown, House, RotateCcw, SlidersHorizontal, Heart, Columns2, CalendarPlus, Sparkles } from 'lucide-react';
 import { useWorkspace } from './ApartmentWorkspace';
