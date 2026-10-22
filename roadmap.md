@@ -1,6 +1,6 @@
 # Lease Lens AI discovery
-- [ ] Remove AI shortcuts and unify both search entry points under latest-response focus with one unobstructed scroll area.
-- [ ] Verify classroom choices, history, follow-up, Olive Yard handoff, and desktop/mobile sizes.
+- [x] Remove AI shortcuts and unify both search entry points under latest-response focus with one unobstructed scroll area.
+- [x] Verify classroom choices, history, follow-up, Olive Yard handoff, and desktop/mobile sizes.
 - [x] Replace end-only collapse with latest-reply focus after every turn and manual full-history expansion.
 - [x] Keep active cards visible and present recommendations full-width with document scrolling.
 - [x] Verify nine choices, typed follow-up, expansion, DTLA handoff and both desktop sizes.
