@@ -54,7 +54,7 @@ export function conversationalTurn(text: string, current: SearchCriteria, previo
   let acknowledgement = '';
   if (/usc/i.test(t) && /profile/i.test(t)) p.classroom = true;
   if (dtlaDemo) p.classroom = true;
-  const answer = /all.inclusive|all.in\b|total monthly|including (?:utilities|fees)|rent only|base.rent|not sure/i.test(t);
+  const answer = /all.inclusive|all.in\b|total monthly|(?:including|includes) (?:utilities|fees)|rent only|base.rent|not sure/i.test(t);
   if (p.pending === 'budget' && answer) {
     c.budgetBasis = /rent only|base.rent/.test(t) ? 'rent' : 'total';
     p.budgetConfirmed = true; p.pending = 'none';
@@ -77,7 +77,7 @@ export function conversationalTurn(text: string, current: SearchCriteria, previo
   const amount = t.match(/\$\s*([\d,]+)|(?:budget(?:\s+of)?|under|up to)\s+(?:around\s+)?([\d,]{3,})/);
   const budgetText = amount?.[1] ?? amount?.[2];
   if (budgetText) c.budget = Number(budgetText.replaceAll(',', ''));
-  if (/total monthly|all.inclusive|including (utilities|fees)|all.in|rent only|base.rent/.test(t)) { c.budgetBasis = /rent only|base.rent/.test(t) ? 'rent' : 'total'; p.budgetConfirmed = true; p.pending = 'none'; }
+  if (/total monthly|all.inclusive|(?:including|includes) (utilities|fees)|all.in|rent only|base.rent/.test(t)) { c.budgetBasis = /rent only|base.rent/.test(t) ? 'rent' : 'total'; p.budgetConfirmed = true; p.pending = 'none'; }
   if (/usc|campus/.test(t)) { c.location = 'Near USC'; c.lifestyle = [...new Set([...c.lifestyle.filter(x => !/USC/.test(x)), 'USC commute: estimate unavailable'])]; }
   else if (/dtla|downtown (?:los angeles|la)/.test(t)) c.location = 'Downtown LA';
   for (const location of ['Echo Park', 'Westlake', 'Arts District', 'South Park', 'Little Tokyo', 'Historic Core']) if (t.includes(location.toLowerCase())) c.location = location;
