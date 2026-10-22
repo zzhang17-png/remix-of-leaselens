@@ -40,7 +40,7 @@ export function ApartmentWorkspaceProvider({ children }: { children: ReactNode }
   ).matches.map((m) => m.unit.id);
   const discoverScroll = useRef(0);
   const pending = useRef("");
-  const visible = active && pathname === "/";
+  const visible = active && (pathname === "/" || pathname === "/profile");
   const close = () => {
     setActive(false);
     requestAnimationFrame(() => window.scrollTo(0, discoverScroll.current));
@@ -98,7 +98,7 @@ export function ApartmentWorkspaceProvider({ children }: { children: ReactNode }
           <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-6">
             <Button variant="ghost" size="sm" onClick={close}>
               <ArrowLeft className="size-4" />
-              Back to Discover
+              {pathname === "/profile" ? "Back to Profile" : "Back to Discover"}
             </Button>
           </header>
           <div className="mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col px-4 py-3 sm:px-6">

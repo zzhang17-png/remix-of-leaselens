@@ -5,6 +5,7 @@ import type { Unit } from "@/lib/types";
 import { Button, Pill } from "./ui";
 import { cn } from "@/lib/utils";
 import type { Match } from "@/lib/apartment-search";
+import { CalendarPlus } from "lucide-react";
 
 export function UnitCard({
   unit,
@@ -19,7 +20,7 @@ export function UnitCard({
   match?: Match | undefined;
   fromAI?: boolean;
 }) {
-  const { state, toggleSave, isSaved, toggleCompare } = useStore();
+  const { state, toggleSave, isSaved, toggleCompare, planTour } = useStore();
   const cost =
     match?.cost ?? computeCost(unit.cost, state.costAssumptions[unit.id] ?? defaultAssumptions);
   const inCompare = state.compare.includes(unit.id);
@@ -47,7 +48,7 @@ export function UnitCard({
       <div className="space-y-3 p-4">
         {match && (
           <div className="flex items-center justify-between gap-2">
-            <Pill tone="sage">{match.score}% Match</Pill>
+            <Pill tone="sage">{match.score}% Estimated Match</Pill>
             <span className="text-xs text-muted-foreground">Computed fit · Demo Data</span>
           </div>
         )}
@@ -92,14 +93,15 @@ export function UnitCard({
         </div>
 
         <p className="text-sm text-muted-foreground">{unit.features.join(" · ")}</p>
+        {fromAI && <p className="text-xs text-muted-foreground">USC commute: Estimate unavailable</p>}
 
         {match && (
           <div className="space-y-2 border-t border-border pt-3 text-sm">
-            <p className="font-medium">Why it fits</p>
+            <p className="font-medium">Why This Matches You</p>
             <p className="text-muted-foreground">{match.reasons.join(" · ")}</p>
             {match.tradeoffs.length > 0 && (
               <p>
-                <span className="font-medium">Trade-offs: </span>
+                <span className="font-medium">Things to Consider: </span>
                 <span className="text-muted-foreground">{match.tradeoffs.join(" · ")}</span>
               </p>
             )}
@@ -138,6 +140,7 @@ export function UnitCard({
             {fromAI ? "View Details" : "View unit"}
           </Link>
         </div>
+        {fromAI && <Button variant="outline" size="sm" className="w-full" disabled={state.tours.some(t => t.unitId === unit.id && !t.completed)} onClick={() => planTour(unit.id, "", "")}><CalendarPlus className="size-4"/>{state.tours.some(t => t.unitId === unit.id && !t.completed) ? "In Tour Plan" : "Add to Tour Plan"}</Button>}
       </div>
     </article>
   );

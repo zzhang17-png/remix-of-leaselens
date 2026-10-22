@@ -10,7 +10,7 @@
 <!-- LOVABLE:END -->
 
 - Keep apartment matching in a pure shared module; AI extracts criteria but deterministic rules own eligibility, costs, scores, and uncertainty.
-- Use the Gateway SDK only inside server execution boundaries; validate complete conversation input and stream typed updates to AI Elements.
+- Use the pure browser-local conversation engine for Ask Lease Lens; preserve the unused server Gateway endpoint without calling it from demo chat, so presentations need no paid integration.
 - Keep chat state separate from existing saved-listing state, restored after hydration; share the conversation across discovery and comparison.
 - Keep manual Discover state and full-screen AI workspace state independent in a root provider so detail navigation preserves both; AI searches must never mutate manual filters or stored cost assumptions. Render message-bound recommendations through shared listing cards and use an explicit detail return marker.
 
@@ -24,3 +24,6 @@
 - Mail writing, sending, replies and analysis stay deterministic and local; message threads and related event activity share the mock root store so no external services or listing claims are introduced.
 
 - Keep simulated reply evidence separate from listing facts and cost assumptions; deterministic analysis uses only message content and explicit local verification confirmation.
+
+- Recompute message-bound personalized scores through the shared conversation engine using snapshotted criteria and assumptions; exclude hard violations and omit unavailable destination routing factors rather than fabricating them.
+- Store unscheduled tour intent as canonical Calendar visits with empty date/time until the renter chooses them, so saved, detail and Calendar views share stable IDs without invented appointments.

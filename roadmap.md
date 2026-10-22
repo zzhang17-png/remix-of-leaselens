@@ -1,4 +1,7 @@
 # Lease Lens AI discovery
+- [ ] Add profile-aware local conversational search with remembered clarification and weighted explanations.
+- [ ] Add dynamic priorities, quick replies and connected unscheduled tour plans.
+- [ ] Verify classroom conversation, persistence and mobile actions with focused tests.
 - [x] Make Mail open with an unselected Inbox reply and verify click → analysis → tour checklist without redesign.
 - [x] Widen all presentation layouts and retain mobile navigation.
 - [x] Add editable property email composer and mock Inbox/Sent workflow.
