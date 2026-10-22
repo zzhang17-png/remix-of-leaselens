@@ -17,7 +17,6 @@ export function DesktopApartmentSearch() {
   const [followToken, setFollowToken] = useState(0);
   const [viewMode, setViewMode] = useState<'focus' | 'expandedChat'>('focus');
   const [expandedTurnId, setExpandedTurnId] = useState<string | undefined>();
-  const responseStart = useRef<HTMLElement>(null);
   const [editing, setEditing] = useState(false);
   const activeTurn = [...chat.messages].reverse().find(message => message.role === 'assistant');
   const activeTurnId = activeTurn?.id;
@@ -56,7 +55,7 @@ export function DesktopApartmentSearch() {
       <div className="flex items-center gap-3"><Pill tone="sage">Local demo</Pill><Link to="/profile" className="inline-flex min-h-10 items-center gap-2 text-sm font-medium"><ArrowLeft className="size-4"/>Back to Profile</Link></div>
     </header>
     <div className="desktop-ai-layout grid min-h-0 flex-1">
-      <section ref={responseStart} aria-label={focus ? 'Focused conversation' : 'AI conversation'} className="flex min-h-0 min-w-0 flex-col border-b border-border lg:border-b-0 lg:border-r">
+      <section aria-label={focus ? 'Focused conversation' : 'AI conversation'} className="flex min-h-0 min-w-0 flex-col border-b border-border lg:border-b-0 lg:border-r">
         <div className="sticky top-[69px] z-10 flex shrink-0 items-center justify-between gap-3 bg-background px-5 py-3 lg:px-7"><div className="flex items-center gap-2"><Sparkles className="size-5 text-primary"/><h2 className="font-semibold">Ask Lease Lens</h2></div><Button variant="ghost" size="sm" title="Start a new search" disabled={busy} onClick={() => { setViewMode('focus'); setEditing(false); chat.reset(); }}><RotateCcw className="size-4"/>New search</Button></div>
         {focus && <div className="flex items-center justify-between gap-2 px-5 pb-2 lg:px-7"><Button variant="ghost" size="sm" onClick={openChat} aria-expanded={false}><History className="size-4"/>Previous Conversation <span className="text-muted-foreground">({chat.messages.filter(message => message.id !== activeTurnId).length})</span><ChevronDown className="size-4"/></Button><Button variant="ghost" size="sm" onClick={openChat}>Expand Chat</Button></div>}
         {expanded && <div className="px-5 pb-2 lg:px-7"><Button variant="ghost" size="sm" onClick={() => setViewMode('focus')}><ChevronDown className="size-4"/>Latest response</Button></div>}
