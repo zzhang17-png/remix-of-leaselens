@@ -264,7 +264,7 @@ function ToursTab() {
                   {unit.building} {unit.unit}
                 </p>
                 <p className="text-muted-foreground">
-                  {t.date} at {t.time} · {demo.state.visits.find(v=>v.id===t.id)?.status??(t.completed ? "Completed" : "Upcoming")}
+                  {t.date || "Date not chosen"} · {t.time || "Time not chosen"} · {demo.state.visits.find(v=>v.id===t.id)?.status??(t.completed ? "Completed" : "Upcoming")}
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -275,6 +275,7 @@ function ToursTab() {
                 >
                   Mark {t.completed ? "upcoming" : "completed"}
                 </Button>
+                {!t.date && <Link to="/demo-calendar" className="inline-flex min-h-11 items-center text-primary">Choose date & time</Link>}
                 <Button size="sm" variant="ghost" onClick={() => setSharing(t.id)}>
                   Share
                 </Button>

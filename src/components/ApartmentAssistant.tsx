@@ -61,6 +61,12 @@ export function ApartmentAssistant({
     });
     return () => cancelAnimationFrame(frame);
   }, [workspace, workspaceVisible]);
+  useEffect(() => {
+    if (workspaceVisible && chat.messages.length) {
+      const frame = requestAnimationFrame(() => { void scrollContext.current?.scrollToBottom(); });
+      return () => cancelAnimationFrame(frame);
+    }
+  }, [chat.messages.length, workspaceVisible, chat.status]);
   const [expanded, setExpanded] = useState(false);
   const [draft, setDraft] = useState("");
   const [editing, setEditing] = useState(false);
@@ -157,10 +163,10 @@ export function ApartmentAssistant({
                 </p>
               </div>
             )}
-            {workspace && <p className="text-sm text-muted-foreground">{chat.profileWelcome}</p>}
+            {workspace && !active && <p className="text-sm text-muted-foreground">{chat.profileWelcome}</p>}
             {active && !compact && <section aria-label="Your Apartment Priorities" className="border-y border-border py-3">
               <div className="flex items-center justify-between gap-2"><h2 className="text-sm font-semibold">Your Apartment Priorities ✨</h2><Button variant="ghost" size="sm" onClick={() => setEditing(!editing)}>Edit Preferences</Button></div>
-              <div className="mt-3 grid gap-3 sm:grid-cols-3">
+              <div className="mt-3 grid grid-cols-3 gap-2">
                 <div><p className="mb-2 text-xs font-medium">Must-haves</p><div className="flex flex-wrap gap-1">{preferenceLabels({ ...c, sunlight: "any", priorities: [], lifestyle: [] }).map((label, i) => <Pill key={i} tone="sage">{label}</Pill>)}{chat.preferences.quietRequired && <Pill tone="sage">Quiet · unverified</Pill>}</div></div>
                 <div><p className="mb-2 text-xs font-medium">Nice-to-haves</p><div className="flex flex-wrap gap-1">{c.sunlight !== "any" && <Pill tone="sun">{chat.preferences.lightFirst ? "1st priority · " : ""}{c.sunlight} sunlight</Pill>}{c.priorities.filter(x => x !== "light").map(x => <Pill key={x}>{x}</Pill>)}{c.lifestyle.map(x => <Pill key={x} tone="muted">{x}</Pill>)}</div></div>
                 <div><p className="mb-2 text-xs font-medium">Low priority</p><div className="flex flex-wrap gap-1">{chat.preferences.low.length ? chat.preferences.low.map(x => <Pill key={x} tone="muted">{x}</Pill>) : <span className="text-xs text-muted-foreground">None specified</span>}</div></div>
@@ -296,7 +302,7 @@ export function ApartmentAssistant({
             {editing ? "Close preferences" : "Edit Preferences"}
           </Button>
         </div>
-        <div className="mt-2 flex flex-wrap gap-1.5">
+        <div className={workspace && !editing ? "hidden" : "mt-2 flex flex-wrap gap-1.5"}>
           {preferenceLabels(c).map((label, i) => (
             <Pill key={`${label}-${i}`} tone="sage">
               {label}
