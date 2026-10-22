@@ -67,12 +67,12 @@ export function conversationalTurn(text: string, current: SearchCriteria, previo
     p.lightFirst = p.topPriority === 'light';
     if (p.topPriority === 'space') c.priorities = [...new Set([...c.priorities, 'space' as const])];
     if (p.topPriority === 'commute') c.lifestyle = [...new Set([...c.lifestyle, 'Short commute requested · destination routing unavailable'])];
-    acknowledgement = p.topPriority === 'light' ? "Perfect! I'll prioritize natural sunlight when looking for your best matches." : p.topPriority === 'space' ? "Perfect! I'll prioritize more living space." : "I’ll keep a short commute as your priority; destination-specific travel estimates are unavailable.";
+    acknowledgement = p.topPriority === 'light' ? "Love that! I'll prioritize brighter apartments." : p.topPriority === 'space' ? "Perfect! I'll prioritize more living space." : "I’ll keep a short commute as your priority; destination-specific travel estimates are unavailable.";
   }
   if (p.pending === 'flexible' && /^(building amenities|apartment size|commute time)$/i.test(text.trim())) {
     p.flexibleAnswered = true; p.pending = 'none';
     p.flexible = t === 'building amenities' ? 'amenities' : t === 'apartment size' ? 'size' : 'commute';
-    acknowledgement = p.flexible === 'amenities' ? "Understood! I'll focus on what matters most to you, rather than extra building amenities." : p.flexible === 'size' ? 'Understood! Apartment size is flexible; your other must-haves stay in place.' : 'Understood! Commute time is flexible; your budget stays unchanged.';
+    acknowledgement = p.flexible === 'amenities' ? "Perfect! I'll prioritize what matters most to you rather than extras like a gym or pool." : p.flexible === 'size' ? 'Understood! Apartment size is flexible; your other must-haves stay in place.' : 'Understood! Commute time is flexible; your budget stays unchanged.';
   }
   const amount = t.match(/\$\s*([\d,]+)|(?:budget(?:\s+of)?|under|up to)\s+(?:around\s+)?([\d,]{3,})/);
   const budgetText = amount?.[1] ?? amount?.[2];
@@ -108,7 +108,7 @@ export function conversationalTurn(text: string, current: SearchCriteria, previo
   if (/cheaper|lowest.*cost|best value/.test(t)) { c.sort = 'cost'; acknowledgement = 'I’ve ordered eligible homes by known monthly cost without changing your ceiling or must-haves.'; }
   if (c.budget !== null && !p.budgetConfirmed && !/save|compare|tour/.test(t)) {
     p.pending = 'budget';
-    return { criteria: c, preferences: p, text: p.classroom ? `Does your ${money(c.budget)} monthly budget include utilities and other fees?` : `I have your ${money(c.budget)} budget${c.location ? ` and ${c.location} preference` : ''}. Just to confirm — does your ${money(c.budget)} budget include utilities and recurring fees, or rent only?`, clarify: true, acknowledgement };
+    return { criteria: c, preferences: p, text: p.classroom ? `Of course! Let me ask a few quick questions to personalize your search.\n\nDoes your ${money(c.budget)} monthly budget include utilities and other fees?` : `I have your ${money(c.budget)} budget${c.location ? ` and ${c.location} preference` : ''}. Just to confirm — does your ${money(c.budget)} budget include utilities and recurring fees, or rent only?`, clarify: true, acknowledgement };
   }
   if (p.classroom && !/save|compare|tour|cheaper|lowest.*cost|best value/.test(t)) {
     if (!p.priorityAnswered) { p.pending = 'priority'; return { criteria: c, preferences: p, text: `${acknowledgement}\n\nWhat's most important to you in your next apartment?`.trim(), clarify: true, acknowledgement }; }

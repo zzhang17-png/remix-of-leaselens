@@ -141,6 +141,9 @@
 :root { --outside: oklch(0.92 0.003 150); }
 body { background: var(--background); }
 .desktop-ai { width: 100%; }
+.chat-history { overflow-anchor: none; overscroll-behavior-y: contain; }
+.chat-assistant { scroll-margin-top: 12px; }
+.chat-answer-card { transition: border-color .15s ease, background-color .15s ease; }
 .desktop-ai-layout { grid-template-columns: minmax(0,1.3fr) minmax(0,1fr); transition: grid-template-columns .3s ease; }
 .desktop-ai.conversation-mode { height: 100dvh; }
 .desktop-ai.conversation-mode aside { overflow-y: auto; }
@@ -161,9 +164,15 @@ body { background: var(--background); }
  .desktop-ai > div > section { min-height: 580px; }
  .desktop-ai.chat-collapsed > div > section { min-height: 0; }
  .desktop-ai.results-mode [aria-label="AI conversation"] { position: static; height: auto; min-height: 580px; }
+ .desktop-ai [aria-label="AI conversation"] { height: calc(100dvh - 70px); min-height: 580px; }
+ .desktop-ai.results-mode [aria-label="AI conversation"] { height: calc(100dvh - 70px); }
  .desktop-ai.results-mode .ai-result-content { grid-template-columns: minmax(0,1fr); }
  .desktop-ai.results-mode .ai-result-content > img { height: 220px; min-height: 0; border-radius: 8px 8px 0 0; }
  .desktop-ai aside { overflow: visible; }
+}
+@media (max-width: 639px) {
+ .chat-answer-options { grid-template-columns: minmax(0,1fr); }
+ .chat-answer-card { min-height: 0; }
 }
 .app-shell { width: 100%; margin-inline: auto; }
 .app-shell main { min-width: 0; max-width: 1440px; margin-inline: auto; }

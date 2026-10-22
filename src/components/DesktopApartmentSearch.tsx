@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { ArrowLeft, ArrowUp, Check, Wallet, House, CircleHelp, Sun, MapPin, Sofa, Dumbbell, Ruler, Car, RotateCcw, SlidersHorizontal, Heart, Columns2, CalendarPlus, Sparkles } from 'lucide-react';
+import { ArrowLeft, ArrowUp, Check, House, RotateCcw, SlidersHorizontal, Heart, Columns2, CalendarPlus, Sparkles } from 'lucide-react';
 import { useWorkspace } from './ApartmentWorkspace';
 import { useStore } from '@/lib/store';
 import { units } from '@/lib/data';
@@ -8,33 +8,16 @@ import { chatRecommendations } from '@/lib/chat-recommendations';
 import { preferenceLabels } from '@/lib/apartment-search';
 import { money } from '@/lib/cost';
 import { Button, Field, Input, Select, Pill } from './ui';
-
-const options = {
-  budget: [
-    { label: 'All-inclusive', icon: Wallet, description: 'Rent, utilities, and recurring fees are included.' },
-    { label: 'Rent only', icon: House, description: 'My budget is for base rent only.' },
-    { label: 'Not sure yet', icon: CircleHelp, description: 'Help me estimate my actual monthly cost.' },
-  ],
-  priority: [
-    { label: 'Natural sunlight', icon: Sun, description: 'A bright apartment with plenty of daylight.' },
-    { label: 'Short commute', icon: MapPin, description: 'Spend less time traveling.' },
-    { label: 'More space', icon: Sofa, description: 'A larger, comfortable living space.' },
-  ],
-  flexible: [
-    { label: 'Building amenities', icon: Dumbbell, description: 'I don’t need extras like a gym or pool.' },
-    { label: 'Apartment size', icon: Ruler, description: 'I’m okay with a smaller apartment.' },
-    { label: 'Commute time', icon: Car, description: 'I don’t mind traveling a little farther.' },
-  ],
-};
+import { ApartmentConversation } from './ApartmentConversation';
 
 export function DesktopApartmentSearch() {
   const { chat } = useWorkspace();
   const { state, toggleSave, isSaved, toggleCompare, planTour } = useStore();
   const [draft, setDraft] = useState('');
-  const [selected, setSelected] = useState('');
+  const [followToken, setFollowToken] = useState(0);
+  const [showCompletion, setShowCompletion] = useState(false);
   const [editing, setEditing] = useState(false);
   const [expanded, setExpanded] = useState(false);
-  const history = useRef<HTMLDivElement>(null);
   const busy = chat.status === 'submitted' || chat.status === 'streaming';
   const p = chat.preferences;
   const c = chat.criteria;
@@ -42,12 +25,20 @@ export function DesktopApartmentSearch() {
   const completed = [p.budgetConfirmed ? `Budget: ${c.budgetBasis === 'total' ? 'All-inclusive' : 'Rent only'}` : '', p.priorityAnswered ? `Top priority: ${p.topPriority === 'light' ? 'Natural sunlight' : p.topPriority === 'space' ? 'More space' : 'Short commute'}` : '', p.flexibleAnswered ? `Flexible: ${p.flexible === 'amenities' ? 'Building amenities' : p.flexible === 'size' ? 'Apartment size' : 'Commute time'}` : ''].filter(Boolean);
   const latestResult = [...chat.messages].reverse().flatMap(m => m.parts).find(part => part.type === 'dynamic-tool' && part.toolName === 'search_apartments' && part.state === 'output-available');
   const matches = latestResult?.type === 'dynamic-tool' && pending === 'none' ? chatRecommendations(latestResult.output, units, state.costAssumptions, state.sunScenarios) : [];
-  const complete = pending === 'none' && Boolean(latestResult) && !busy;
+  const finished = pending === 'none' && Boolean(latestResult) && !busy;
+  const complete = finished && !showCompletion;
   const collapsed = complete && !expanded && !editing;
-  const assistant = [...chat.messages].reverse().find(m => m.role === 'assistant');
-  const assistantText = assistant?.parts.filter(part => part.type === 'text').map(part => part.text).join('\n') ?? '';
-  useEffect(() => { if (history.current) history.current.scrollTop = history.current.scrollHeight; }, [chat.messages.length]);
-  const send = async (text: string) => { if (!text.trim() || busy) return; setDraft(''); setSelected(text); await chat.send(text); setSelected(''); };
+  useEffect(() => {
+    if (!showCompletion || !finished) return;
+    const timer = window.setTimeout(() => setShowCompletion(false), 2400);
+    return () => window.clearTimeout(timer);
+  }, [showCompletion, finished]);
+  const send = async (text: string) => {
+    if (!text.trim() || busy) return;
+    setDraft(''); setFollowToken(token => token + 1);
+    setShowCompletion(pending === 'flexible');
+    await chat.send(text);
+  };
   const refresh = () => { setEditing(false); void send('Refresh recommendations using my updated preferences'); };
   return <div className={`desktop-ai flex flex-col bg-background ${complete ? 'results-mode' : 'conversation-mode'} ${collapsed ? 'chat-collapsed' : ''}`}>
     <header className="sticky top-0 z-20 flex shrink-0 items-center justify-between gap-4 border-b border-border bg-card px-5 py-3 lg:px-7">
@@ -55,18 +46,9 @@ export function DesktopApartmentSearch() {
       <div className="flex items-center gap-3"><Pill tone="sage">Local demo</Pill><Link to="/profile" className="inline-flex min-h-10 items-center gap-2 text-sm font-medium"><ArrowLeft className="size-4"/>Back to Profile</Link></div>
     </header>
     <div className="desktop-ai-layout grid min-h-0 flex-1">
-      {collapsed ? <section aria-label="Collapsed AI conversation" className="border-b border-border px-5 py-6 lg:border-b-0 lg:border-r"><Sparkles className="mb-3 size-6 text-primary"/><h2 className="font-semibold">Search Complete ✓</h2><p className="mt-2 text-sm text-muted-foreground">Preferences Updated</p><div className="my-4 space-y-2">{completed.map(label => <p key={label} className="text-xs leading-relaxed"><Check className="mr-1 inline size-3 text-primary"/>{label}</p>)}</div><Button variant="outline" className="w-full" onClick={() => setExpanded(true)}>Expand Chat</Button><Button variant="ghost" className="mt-2 w-full" disabled={busy} onClick={() => { setExpanded(false); chat.reset(); }}><RotateCcw className="size-4"/>New search</Button></section> : <section aria-label="AI conversation" className="flex min-h-0 min-w-0 flex-col border-b border-border lg:border-b-0 lg:border-r">
-        <div className="flex shrink-0 items-center justify-between gap-3 px-5 py-4 lg:px-7"><div className="flex items-center gap-2"><Sparkles className="size-5 text-primary"/><h2 className="font-semibold">Ask Lease Lens</h2></div><Button variant="ghost" size="sm" title="Start a new search" disabled={busy} onClick={() => { setExpanded(false); chat.reset(); }}><RotateCcw className="size-4"/>New search</Button></div>
-        <div ref={history} aria-label="Conversation history" className="min-h-0 flex-1 overflow-y-auto px-5 pb-4 lg:px-7">
-          {!chat.messages.length ? <div className="space-y-5 py-5"><h2 className="text-2xl font-semibold">Find a home that actually fits your life.</h2><p className="max-w-xl text-sm leading-relaxed text-muted-foreground">{chat.profileWelcome}</p><div className="grid gap-2">{['Find apartments based on my profile', 'Help me find an apartment in Downtown LA', 'Show my best apartment matches'].map(prompt => <Button key={prompt} variant="outline" className="h-auto justify-between whitespace-normal py-3 text-left" disabled={!chat.ready || busy} onClick={() => void send(prompt)}>{prompt}<ArrowUp className="size-4 rotate-45"/></Button>)}</div></div> : <>
-            {chat.messages.length > 4 && <details className="mb-3 text-xs text-muted-foreground"><summary className="cursor-pointer py-2">Earlier conversation</summary><div className="space-y-2 border-l border-border pl-3">{chat.messages.slice(0, -4).map(m => <p key={m.id} className="whitespace-pre-line"><span className="font-semibold">{m.role === 'user' ? 'You' : 'Lease Lens'}: </span>{m.parts.filter(part => part.type === 'text').map(part => part.text).join(' ')}</p>)}</div></details>}
-            <div className="space-y-2">{chat.messages.filter(m => m.role === 'user').slice(-2).map(m => <p key={m.id} className="ml-auto w-fit max-w-[90%] rounded-lg bg-secondary px-4 py-2 text-sm text-secondary-foreground">{m.parts.filter(part => part.type === 'text').map(part => part.text).join(' ')}</p>)}</div>
-            {completed.length > 0 && <div aria-label="Completed answers" className="my-4 flex flex-wrap gap-2">{completed.map(label => <Pill key={label} tone="sage"><Check className="mr-1 inline size-3"/>{label}</Pill>)}</div>}
-            <div className="journey-step mt-4"><div className="mb-3 flex items-center gap-2 text-sm font-semibold"><span className="grid size-7 place-items-center rounded-full bg-primary text-primary-foreground"><Sparkles className="size-4"/></span>Lease Lens</div><p className="whitespace-pre-line text-sm leading-relaxed">{busy ? 'Thinking through your preferences…' : assistantText}</p></div>
-            {pending !== 'none' && <div aria-label="Answer options" className="journey-step mt-5 grid grid-cols-3 gap-3">{options[pending].map(option => <Button key={option.label} variant={selected === option.label ? 'secondary' : 'outline'} aria-pressed={selected === option.label} disabled={busy || !chat.ready} onClick={() => void send(option.label)} className="group h-auto min-h-36 min-w-0 flex-col items-start justify-start whitespace-normal rounded-lg p-4 text-left transition-transform hover:-translate-y-0.5 hover:border-primary"><option.icon className="mb-2 size-6 text-primary"/><span className="text-sm font-semibold">{option.label}</span><span className="mt-2 text-xs font-normal leading-relaxed text-muted-foreground">{option.description}</span>{selected === option.label && <Check className="mt-2 size-4 text-primary"/>}</Button>)}</div>}
-            {pending === 'none' && !busy && <div className="mt-5 flex flex-wrap gap-2">{['Show me cheaper apartments.', 'I care more about sunlight.', 'Compare the first two apartments.'].map(text => <Button key={text} variant="outline" size="sm" onClick={() => void send(text)} className="h-auto whitespace-normal py-2 text-left">{text}</Button>)}</div>}
-          </>}
-        </div>
+      {collapsed ? <section aria-label="Collapsed AI conversation" className="border-b border-border px-5 py-6 lg:border-b-0 lg:border-r"><Sparkles className="mb-3 size-6 text-primary"/><h2 className="font-semibold">Search Complete ✓</h2><p className="mt-2 text-sm text-muted-foreground">Preferences Updated</p><div className="my-4 space-y-2">{completed.map(label => <p key={label} className="text-xs leading-relaxed"><Check className="mr-1 inline size-3 text-primary"/>{label}</p>)}</div><Button variant="outline" className="w-full" onClick={() => setExpanded(true)}>Expand Chat</Button><Button variant="ghost" className="mt-2 w-full" disabled={busy} onClick={() => { setExpanded(false); setShowCompletion(false); chat.reset(); }}><RotateCcw className="size-4"/>New search</Button></section> : <section aria-label="AI conversation" className="flex min-h-0 min-w-0 flex-col border-b border-border lg:border-b-0 lg:border-r">
+        <div className="flex shrink-0 items-center justify-between gap-3 px-5 py-4 lg:px-7"><div className="flex items-center gap-2"><Sparkles className="size-5 text-primary"/><h2 className="font-semibold">Ask Lease Lens</h2></div><Button variant="ghost" size="sm" title="Start a new search" disabled={busy} onClick={() => { setExpanded(false); setShowCompletion(false); chat.reset(); }}><RotateCcw className="size-4"/>New search</Button></div>
+        {!chat.messages.length ? <div aria-label="Conversation history" className="min-h-0 flex-1 overflow-y-auto px-5 pb-4 lg:px-7"><div className="space-y-5 py-5"><h2 className="text-2xl font-semibold">Find a home that actually fits your life.</h2><p className="max-w-xl text-sm leading-relaxed text-muted-foreground">{chat.profileWelcome}</p><div className="grid gap-2">{['Find apartments based on my profile', 'Help me find an apartment in Downtown LA', 'Show my best apartment matches'].map(prompt => <Button key={prompt} variant="outline" className="h-auto justify-between whitespace-normal py-3 text-left" disabled={!chat.ready || busy} onClick={() => void send(prompt)}>{prompt}<ArrowUp className="size-4 rotate-45"/></Button>)}</div></div></div> : <ApartmentConversation messages={chat.messages} busy={busy} ready={chat.ready} pending={pending} followToken={followToken} send={text => void send(text)}/>}
         <form onSubmit={e => { e.preventDefault(); void send(draft); }} className="shrink-0 border-t border-border bg-card px-5 py-4 lg:px-7"><div className="flex items-end gap-3 rounded-lg border border-input bg-background p-3"><textarea ref={chat.textarea} aria-label="Apartment search message" value={draft} onChange={e => setDraft(e.target.value)} placeholder="Describe your dream apartment, budget, lifestyle, or must-haves..." rows={2} className="min-w-0 flex-1 resize-none bg-transparent text-sm outline-none" onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send(draft); } }}/><Button type="submit" title="Send message" aria-label="Send message" disabled={busy || !chat.ready || !draft.trim()} className="size-10 rounded-lg px-0"><ArrowUp className="size-5"/></Button></div><p className="mt-2 text-xs text-muted-foreground">Fictional listings · Local demo assistant · No live search</p>{(chat.error || chat.storageError) && <p role="alert" className="mt-2 text-xs text-concern">{chat.error || chat.storageError}</p>}</form>
       </section>}
       <aside aria-label="Personalized search dashboard" className="min-h-0 min-w-0 px-5 py-4 lg:px-6">
