@@ -9,7 +9,7 @@ import { money } from './cost';
 
 const KEY = 'lease-lens-ai-search-v1';
 export function useApartmentChat(visibleIds: string[] | (() => string[]), comparisonMode = false) {
-  const { state, setCompare, toggleSave, isSaved, planTour } = useStore();
+  const { state, toggleSave, isSaved, planTour } = useStore();
   const renter = useRenter();
   const [messages, setMessages] = useState<UIMessage[]>([]);
   const [criteria, setCriteria] = useState<SearchCriteria>(emptyCriteria);
@@ -95,13 +95,12 @@ export function useApartmentChat(visibleIds: string[] | (() => string[]), compar
         const compare = /\bcompare\b/i.test(content);
         const tour = /\btour\b|visit plan/i.test(content);
         if (save) targets.forEach(target => { if (!isSaved(target)) toggleSave(target); });
-        if (compare && targets.length) setCompare(targets.slice(0, 3));
         if (tour) targets.forEach(target => { if (!state.tours.some(t => t.unitId === target && !t.completed)) planTour(target, '', ''); });
         const action = save || compare || tour;
         const recommendations = conversationalRecommendations(units, turn.criteria, turn.preferences, state.costAssumptions, comparisonMode ? state.compareScenarios : state.sunScenarios);
         const chosen = compare ? targets.flatMap(target => { const m = recommendations.find(m => m.unit.id === target); return m ? [m] : []; }) : recommendations;
         if (!action) idsRef.current = chosen.map(m => m.unit.id);
-        const changes = [save && targets.length ? 'Saved your selected home to Saved listings.' : '', tour && targets.length ? 'Added an unscheduled personal tour plan to Tour Plan and Calendar. Choose a date and time there; no appointment is booked.' : '', compare && targets.length ? 'Your selections are in Compare.' : ''].filter(Boolean).join(' ');
+        const changes = [save && targets.length ? 'Saved your selected home to Saved listings.' : '', tour && targets.length ? 'Added an unscheduled personal tour plan to Tour Plan and Calendar. Choose a date and time there; no appointment is booked.' : '', compare && targets.length ? 'Use Add to Compare on each apartment card to select homes for the comparison table. Your existing selections are unchanged.' : ''].filter(Boolean).join(' ');
         const explanation = chosen.length ? `Here ${chosen.length === 1 ? 'is your eligible match' : `are ${chosen.length} eligible demo homes`}. ${chosen.map(m => `${m.unit.building}: ${money(m.cost.monthlyTotal)} known monthly total, ${m.score}% estimated fit`).join('; ')}. ${turn.criteria.sunlight !== 'any' ? 'Sunlight ranking uses the existing simulation, not measured performance. ' : ''}${/USC/i.test(turn.criteria.location) ? 'USC commute estimates are unavailable, so I cannot identify a fastest campus commute or confirm these homes are near USC. ' : ''}${chosen[0]?.tradeoffs[0] ? `A trade-off for the first home: ${chosen[0].tradeoffs[0]}.` : 'Availability and quietness need verification.'}` : `No demo homes satisfy the known constraints. ${[...new Set(outcome.excluded.flatMap(e => e.reasons))].slice(0, 3).join('; ')}. You can revise a must-have, raise the budget, or consider a studio; I have not relaxed your requirements.`;
         const olive = chosen.find(m => m.unit.id === 'olive-306');
         const classroomExplanation = `Here are ${chosen.length} demo options to compare. Olive Yard is ${olive?.alternativeReasons.length ? `an alternative, not a full match: ${olive.alternativeReasons.join('; ')}` : 'included using its existing listing facts'}.${olive ? ` ${olive.unit.sunlightSummary}.` : ''} ${/usc|campus/i.test(turn.criteria.location) ? "USC proximity and travel times remain unverified." : "Destination-specific travel times remain unavailable."}`;
@@ -113,7 +112,7 @@ export function useApartmentChat(visibleIds: string[] | (() => string[]), compar
       messagesRef.current = [...history, reply]; setMessages(messagesRef.current);
     } catch { setError('The local assistant could not finish. Your conversation is preserved.'); }
     finally { abort.current = null; setStatus('ready'); textarea.current?.focus({ preventScroll: true }); }
-  }, [criteria, preferences, renter.preferences, state, visibleIds, comparisonMode, setCompare, toggleSave, isSaved, planTour]);
+  }, [criteria, preferences, renter.preferences, state, visibleIds, comparisonMode, toggleSave, isSaved, planTour]);
   const reset = () => { abort.current?.abort(); messagesRef.current = []; idsRef.current = []; setMessages([]); setCriteria(renter.preferences); setPreferences(emptyConversation); setError(''); setStatus('ready'); };
   const profileWelcome = `Hey! ${renter.preferences.budget !== null ? `Your profile budget is ${money(renter.preferences.budget)}/month. ` : ''}${renter.preferences.location ? `You prefer ${renter.preferences.location}. ` : ''}${renter.preferences.sunlight !== 'any' ? `I’ll keep your ${renter.preferences.sunlight} sunlight preference in mind. ` : ''}What would you like to find?`;
   return { messages, criteria, setCriteria, preferences, setPreferences, profileWelcome, status, error, storageError, ready, send, reset, textarea, stop: () => abort.current?.abort(), confirmLocal: (text: string) => { const m: UIMessage = { id: crypto.randomUUID(), role: 'assistant', parts: [{ type: 'text', text: `${text} This is a local demo action; nothing was sent or booked.` }] }; messagesRef.current = [...messagesRef.current, m]; setMessages(messagesRef.current); } };
