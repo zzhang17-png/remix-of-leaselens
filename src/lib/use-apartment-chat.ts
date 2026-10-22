@@ -86,6 +86,7 @@ export function useApartmentChat(visibleIds: string[] | (() => string[]), compar
       const turn = conversationalTurn(content, criteria, preferences, renter.preferences);
       setCriteria(turn.criteria); setPreferences(turn.preferences);
       let parts: UIMessage['parts'] = [{ type: 'text', text: turn.text }];
+      if (turn.clarify) parts.push({ type: 'data-question', data: turn.preferences.pending });
       if (!turn.clarify) {
         const outcome = personalizedSearch(units, turn.criteria, turn.preferences, state.costAssumptions, comparisonMode ? state.compareScenarios : state.sunScenarios);
         const ordered = idsRef.current.length ? idsRef.current : comparisonMode ? state.compare : typeof visibleIds === 'function' ? visibleIds() : visibleIds;
@@ -111,7 +112,7 @@ export function useApartmentChat(visibleIds: string[] | (() => string[]), compar
       const reply: UIMessage = { id, role: 'assistant', parts };
       messagesRef.current = [...history, reply]; setMessages(messagesRef.current);
     } catch { setError('The local assistant could not finish. Your conversation is preserved.'); }
-    finally { abort.current = null; setStatus('ready'); textarea.current?.focus(); }
+    finally { abort.current = null; setStatus('ready'); textarea.current?.focus({ preventScroll: true }); }
   }, [criteria, preferences, renter.preferences, state, visibleIds, comparisonMode, setCompare, toggleSave, isSaved, planTour]);
   const reset = () => { abort.current?.abort(); messagesRef.current = []; idsRef.current = []; setMessages([]); setCriteria(renter.preferences); setPreferences(emptyConversation); setError(''); setStatus('ready'); };
   const profileWelcome = `Hey! ${renter.preferences.budget !== null ? `Your profile budget is ${money(renter.preferences.budget)}/month. ` : ''}${renter.preferences.location ? `You prefer ${renter.preferences.location}. ` : ''}${renter.preferences.sunlight !== 'any' ? `I’ll keep your ${renter.preferences.sunlight} sunlight preference in mind. ` : ''}What would you like to find?`;
