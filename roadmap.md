@@ -1,4 +1,6 @@
 # Lease Lens AI discovery
+- [x] Enable typed Discover search and an always-available inline follow-up composer, preserving optional prompt chips.
+- [x] Test free-text extraction and verify typing, submission, clarification and refinements through the app.
 - [x] Restore the existing manual Compare matrix, individual removal and clear-all, without AI recommendations.
 - [x] Verify explicit selections, three-apartment limit, persistence and AI independence on desktop and mobile.
 - [x] Remove AI shortcuts and unify both search entry points under latest-response focus with one unobstructed scroll area.

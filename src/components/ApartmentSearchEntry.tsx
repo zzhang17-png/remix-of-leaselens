@@ -9,20 +9,19 @@ import {
 } from "./ai-elements/prompt-input";
 
 export function ApartmentSearchEntry() {
-  const { open, openVoice } = useWorkspace();
+  const { open, openVoice, chat } = useWorkspace();
   return (
     <section aria-label="AI apartment search" className="space-y-3 pb-2">
       <h1 className="text-sm font-semibold">AI Apartment Search</h1>
-      <PromptInput onSubmit={({ text }) => open(text)} className="rounded-lg bg-card shadow-card">
+      <PromptInput onSubmit={({ text }) => { if (text.trim()) open(text.trim()); }} className="rounded-lg bg-card shadow-card">
         <PromptInputTextarea
           aria-label="Open AI apartment search"
           placeholder="Tell me what feels like home…"
-          onFocus={() => open()}
           className="min-h-20"
         />
         <PromptInputFooter className="justify-between">
           <div className="flex items-center gap-2"><Pill tone="sage">Demo Data</Pill><Button type="button" variant="ghost" title="Voice Demo" aria-label="Open Voice Demo" onClick={openVoice}><Mic className="size-5"/></Button></div>
-          <PromptInputSubmit className="size-10" title="Open Apartment Hunter">
+          <PromptInputSubmit disabled={!chat.ready} className="size-10" title="Search apartments" aria-label="Search apartments">
             <ArrowUp className="size-4" />
           </PromptInputSubmit>
         </PromptInputFooter>

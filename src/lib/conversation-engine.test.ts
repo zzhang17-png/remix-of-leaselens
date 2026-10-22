@@ -4,6 +4,49 @@ import { emptyCriteria } from './apartment-search';
 import { units } from './data';
 const profile = { ...emptyCriteria, budget: 2300, sunlight: 'bright' as const };
 describe('local conversational search', () => {
+  it('extracts typed needs without a preset survey when the budget basis is explicit', () => {
+    const turn = conversationalTurn('I need a one bedroom in Downtown LA under $2,500 including utilities, pet-friendly, with parking and natural sunlight.', emptyCriteria, emptyConversation, profile);
+    expect(turn.criteria.location).toBe('Downtown LA');
+    expect(turn.criteria.budget).toBe(2500);
+    expect(turn.criteria.budgetBasis).toBe('total');
+    expect(turn.criteria.beds).toBe(1);
+    expect(turn.criteria.pet).toBe('pet-friendly');
+    expect(turn.criteria.parking).toBe(true);
+    expect(turn.criteria.sunlight).toBe('bright');
+    expect(turn.clarify).toBe(false);
+    const outcome = personalizedSearch(units, turn.criteria, turn.preferences);
+    expect(outcome.matches).toHaveLength(0);
+    expect(outcome.excluded.some(m => m.reasons.some(reason => /exceeds \$2,500 budget/.test(reason)))).toBe(true);
+    const refined = conversationalTurn('Increase my budget to $3,500', turn.criteria, turn.preferences, profile);
+    const results = personalizedSearch(units, refined.criteria, refined.preferences).matches;
+    expect(results.length).toBeGreaterThan(0);
+    expect(refined.criteria.parking).toBe(true);
+    expect(refined.criteria.pet).toBe('pet-friendly');
+    expect(results.every(m => m.unit.beds === 1 && m.cost.monthlyTotal <= 3500)).toBe(true);
+  });
+  it('asks only for missing budget basis and accepts a typed clarification', () => {
+    const first = conversationalTurn('A 1BR under $2,500 with parking for my dog', emptyCriteria, emptyConversation, profile);
+    expect(first.preferences.pending).toBe('budget');
+    expect(first.criteria.pet).toBe('dogs');
+    const answer = conversationalTurn('That includes utilities and fees', first.criteria, first.preferences, profile);
+    expect(answer.preferences.budgetConfirmed).toBe(true);
+    expect(answer.preferences.pending).toBe('none');
+    expect(answer.criteria.budgetBasis).toBe('total');
+    expect(answer.criteria.parking).toBe(true);
+    expect(answer.criteria.beds).toBe(1);
+  });
+  it('accepts typed priority and flexibility answers in the optional classroom flow', () => {
+    const initial = conversationalTurn('Find apartments near USC based on my profile', emptyCriteria, emptyConversation, profile);
+    const budget = conversationalTurn('My budget is for base rent only', initial.criteria, initial.preferences, profile);
+    expect(budget.criteria.budgetBasis).toBe('rent');
+    const priority = conversationalTurn('A shorter commute matters most to me', budget.criteria, budget.preferences, profile);
+    expect(priority.preferences.topPriority).toBe('commute');
+    expect(priority.preferences.pending).toBe('flexible');
+    const flexible = conversationalTurn('I can compromise on apartment size', priority.criteria, priority.preferences, profile);
+    expect(flexible.preferences.flexible).toBe('size');
+    expect(flexible.preferences.pending).toBe('none');
+    expect(flexible.criteria.budget).toBe(2300);
+  });
   it('reuses a $2300 profile and asks for budget basis once', () => {
     const first = conversationalTurn("I'm looking for an apartment near USC that fits my current profile.", emptyCriteria, emptyConversation, profile);
     expect(first.criteria.budget).toBe(2300);
