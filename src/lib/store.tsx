@@ -107,6 +107,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const toastId = useRef(0);
+  const remoteWrite = useRef(false);
+  useEffect(() => {
+    const receive = (event: StorageEvent) => {
+      if (event.key !== KEY || !event.newValue) return;
+      try {
+        const parsed = JSON.parse(event.newValue) as State;
+        if (!Array.isArray(parsed.saved) || !Array.isArray(parsed.compare) || !parsed.saved.every(s => typeof s.unitId === 'string') || !parsed.compare.every(id => typeof id === 'string')) return;
+        remoteWrite.current = true;
+        setState(s => ({ ...s, saved: parsed.saved, compare: parsed.compare }));
+      } catch { /* ignore invalid remote state */ }
+    };
+    window.addEventListener('storage', receive);
+    return () => window.removeEventListener('storage', receive);
+  }, []);
 
   useEffect(() => {
     try {
@@ -120,6 +134,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!hydrated) return;
+    if (remoteWrite.current) { remoteWrite.current = false; return; }
     try {
       localStorage.setItem(KEY, JSON.stringify(state));
     } catch {
