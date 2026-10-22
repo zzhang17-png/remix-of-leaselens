@@ -53,7 +53,8 @@ export function conversationalTurn(text: string, current: SearchCriteria, previo
     acknowledgement = t.startsWith('rent') ? `Got it! I'll use ${money(c.budget ?? 0)} as your base-rent ceiling; fees and utilities are extra.` : `Got it! I'll keep known estimated monthly costs under ${money(c.budget ?? 0)}, including utilities and recurring fees.${t.startsWith('not sure') ? ' I’ll use the safer all-inclusive ceiling for now.' : ''}`;
   }
   const amount = t.match(/\$\s*([\d,]+)|(?:budget(?:\s+of)?|under|up to)\s+(?:around\s+)?([\d,]{3,})/);
-  if (amount) c.budget = Number((amount[1] ?? amount[2]).replaceAll(',', ''));
+  const budgetText = amount?.[1] ?? amount?.[2];
+  if (budgetText) c.budget = Number(budgetText.replaceAll(',', ''));
   if (/total monthly|all.inclusive|including (utilities|fees)|all.in|rent only|base.rent/.test(t)) { c.budgetBasis = /rent only|base.rent/.test(t) ? 'rent' : 'total'; p.budgetConfirmed = true; p.pending = 'none'; }
   if (/usc|campus/.test(t)) { c.location = 'Near USC'; c.lifestyle = [...new Set([...c.lifestyle.filter(x => !/USC/.test(x)), 'USC commute: estimate unavailable'])]; }
   else if (/dtla|downtown los angeles/.test(t)) c.location = 'DTLA';
