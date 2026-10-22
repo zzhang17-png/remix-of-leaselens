@@ -23,10 +23,9 @@ import { AgentActions } from "./DemoToolsProvider";
 import type { StickToBottomContext } from "use-stick-to-bottom";
 
 const examplePrompts = [
-  "Find a sunny 1-bedroom in DTLA under $2,500.",
-  "I need a pet-friendly apartment with parking.",
-  "Find apartments with the lowest actual monthly cost.",
-  "Help me compare my top apartment choices.",
+  "Find apartments that match my profile",
+  "Help me find a place near USC",
+  "Which apartments have the best sunlight?",
 ];
 
 export function ApartmentAssistant({
@@ -68,7 +67,10 @@ export function ApartmentAssistant({
   const busy = chat.status === "submitted" || chat.status === "streaming";
   const active = chat.messages.length > 0;
   const c = chat.criteria;
-  const patch = (value: Partial<typeof c>) => chat.setCriteria({ ...c, ...value });
+  const patch = (value: Partial<typeof c>) => {
+    chat.setCriteria({ ...c, ...value });
+    if (value.budgetBasis) chat.setPreferences({ ...chat.preferences, budgetConfirmed: true, pending: "none" });
+  };
   const submit = async (text: string) => {
     if (!text.trim() || busy) return;
     setDraft("");
@@ -100,7 +102,7 @@ export function ApartmentAssistant({
             />
             <div>
               <p className="font-semibold">Lease Lens</p>
-              <p className="text-xs text-muted-foreground">Your apartment hunter</p>
+              <p className="text-xs text-muted-foreground">Local demo assistant</p>
             </div>
           </div>
           <div className="flex items-center gap-1">
@@ -155,6 +157,15 @@ export function ApartmentAssistant({
                 </p>
               </div>
             )}
+            {workspace && <p className="text-sm text-muted-foreground">{chat.profileWelcome}</p>}
+            {active && !compact && <section aria-label="Your Apartment Priorities" className="border-y border-border py-3">
+              <div className="flex items-center justify-between gap-2"><h2 className="text-sm font-semibold">Your Apartment Priorities ✨</h2><Button variant="ghost" size="sm" onClick={() => setEditing(!editing)}>Edit Preferences</Button></div>
+              <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                <div><p className="mb-2 text-xs font-medium">Must-haves</p><div className="flex flex-wrap gap-1">{preferenceLabels({ ...c, sunlight: "any", priorities: [], lifestyle: [] }).map((label, i) => <Pill key={i} tone="sage">{label}</Pill>)}{chat.preferences.quietRequired && <Pill tone="sage">Quiet · unverified</Pill>}</div></div>
+                <div><p className="mb-2 text-xs font-medium">Nice-to-haves</p><div className="flex flex-wrap gap-1">{c.sunlight !== "any" && <Pill tone="sun">{chat.preferences.lightFirst ? "1st priority · " : ""}{c.sunlight} sunlight</Pill>}{c.priorities.filter(x => x !== "light").map(x => <Pill key={x}>{x}</Pill>)}{c.lifestyle.map(x => <Pill key={x} tone="muted">{x}</Pill>)}</div></div>
+                <div><p className="mb-2 text-xs font-medium">Low priority</p><div className="flex flex-wrap gap-1">{chat.preferences.low.length ? chat.preferences.low.map(x => <Pill key={x} tone="muted">{x}</Pill>) : <span className="text-xs text-muted-foreground">None specified</span>}</div></div>
+              </div>
+            </section>}
             {(integrated && !expanded
               ? chat.messages.filter((m) => m.role === "assistant").slice(-1)
               : chat.messages
@@ -238,7 +249,7 @@ export function ApartmentAssistant({
       <div
         className={workspace ? "flex shrink-0 gap-2 overflow-x-auto pb-1 [&>button]:max-w-64 [&>button]:shrink-0" : "flex flex-wrap gap-2"}
       >
-        {(active
+        {(chat.preferences.pending === "budget" ? ["All-inclusive", "Rent only", "Not sure yet"] : active
           ? compact
             ? [
                 "Which is the best value?",
@@ -246,10 +257,9 @@ export function ApartmentAssistant({
                 "What are the biggest downsides?",
               ]
             : [
-                "Increase my budget to $2,800.",
-                "Only show apartments that allow cats.",
-                "Which one gets the most afternoon sunlight?",
-                "Compare the first two options.",
+                "Prioritize sunlight",
+                "Show cheaper options",
+                "Compare the top two",
               ]
           : examplePrompts
         ).map((prompt) => (
@@ -283,7 +293,7 @@ export function ApartmentAssistant({
             onClick={() => setEditing(!editing)}
           >
             <SlidersHorizontal className="size-4" />
-            Advanced filters
+            {editing ? "Close preferences" : "Edit Preferences"}
           </Button>
         </div>
         <div className="mt-2 flex flex-wrap gap-1.5">
