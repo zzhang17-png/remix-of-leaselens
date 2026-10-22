@@ -90,7 +90,7 @@ export function useApartmentChat(visibleIds: string[] | (() => string[]), compar
         messagesRef.current = [...history, reply]; setMessages(messagesRef.current); return;
       }
       if (isNoiseVerification(content)) {
-        const reply: UIMessage = { id, role: 'assistant', parts: [{ type: 'text', text: "I can't confirm whether Solana Court 804 is quiet at night. The fictional listing reports street noise on the west face on Friday–Saturday nights. I can help you verify it before deciding." }, { type: 'dynamic-tool', toolName: 'verify_property', toolCallId: id, state: 'output-available', input: { request: content }, output: { unitId: 'solana-804' } }] };
+        const reply: UIMessage = { id, role: 'assistant', parts: [{ type: 'text', text: answer?.text ?? "I can't confirm whether Solana Court 804 is quiet at night. The fictional listing reports street noise on the west face on Friday–Saturday nights. I can help you verify it before deciding." }, ...(answer ? [{ type: 'data-apartment-answer' as const, data: answer }] : []), { type: 'dynamic-tool', toolName: 'verify_property', toolCallId: id, state: 'output-available', input: { request: content }, output: { unitId: 'solana-804' } }] };
         messagesRef.current = [...history, reply]; setMessages(messagesRef.current); return;
       }
       const turn = conversationalTurn(content, criteria, preferences, renter.preferences);

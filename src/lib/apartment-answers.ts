@@ -25,7 +25,7 @@ export function answerApartmentQuestion(text: string, source: Unit[], contextIds
   const named = source.filter(u => t.includes(u.building.toLowerCase()) || t.includes(u.id.toLowerCase()));
   const question = /\?|\b(?:is|are|does|do|can|could|would|what|how|where|when|who|tell me|what about|and the)\b/.test(t);
   const search = /\b(?:find|show|search|recommend|looking for|i (?:want|need)|prioritize|prefer|care more|increase|raise|lower|change|cheaper|refresh|save|add|plan|book)\b/.test(t);
-  if (search && !/^(?:is|are|does|do|can|could|what|how|where|when|who|tell me)\b/.test(t.trim())) return null;
+  if (search && !/^(?:is|are|does|do|can|could|what|how|where|when|who|tell me|i want to (?:ask|know))\b/.test(t.trim())) return null;
   const topics = (Object.keys(topicPatterns) as AnswerTopic[]).filter(key => topicPatterns[key].test(t));
   if (!question && !named.length) return null;
   if (!question && !topics.length) return null;

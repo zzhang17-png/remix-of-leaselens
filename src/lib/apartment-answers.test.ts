@@ -12,6 +12,7 @@ describe('grounded apartment questions', () => {
     expect(result?.topics).toEqual(['sunlight']);
     expect(result?.text).toContain('South-facing but blocked by the building opposite');
     expect(result?.text).toContain('2026-05-05');
+    expect(answer('I want to ask if the sunlight in Olive Yard is good')?.unitIds).toEqual(['olive-306']);
   });
   it('retains the referenced apartment across a parking follow-up', () => {
     const first = answer('Is the sunlight in Olive Yard good?', []);
