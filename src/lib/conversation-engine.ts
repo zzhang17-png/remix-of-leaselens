@@ -48,10 +48,12 @@ export function personalizedSearch(source: Unit[], c: SearchCriteria, p: Convers
 
 export function conversationalTurn(text: string, current: SearchCriteria, previous: ConversationPreferences, profile: SearchCriteria) {
   const t = text.toLowerCase();
-  let c: SearchCriteria = { ...(/match.*profile|current profile|based on my profile/i.test(t) ? profile : current) };
+  const dtlaDemo = /downtown (?:la|los angeles)|dtla/i.test(t) && /fits my lifestyle and budget/i.test(t);
+  let c: SearchCriteria = { ...(/match.*profile|current profile|based on my profile/i.test(t) || dtlaDemo ? profile : current) };
   const p = { ...previous, low: [...previous.low] };
   let acknowledgement = '';
   if (/usc/i.test(t) && /profile/i.test(t)) p.classroom = true;
+  if (dtlaDemo) p.classroom = true;
   const answer = /^(all-inclusive|rent only|not sure yet)[.!]?$/i.test(text.trim());
   if (p.pending === 'budget' && answer) {
     c.budgetBasis = t.startsWith('rent') ? 'rent' : 'total';
@@ -64,27 +66,27 @@ export function conversationalTurn(text: string, current: SearchCriteria, previo
     p.topPriority = t === 'natural sunlight' ? 'light' : t === 'more space' ? 'space' : 'commute';
     p.lightFirst = p.topPriority === 'light';
     if (p.topPriority === 'space') c.priorities = [...new Set([...c.priorities, 'space' as const])];
-    if (p.topPriority === 'commute') c.lifestyle = [...new Set([...c.lifestyle, 'Convenient USC commute · estimate unavailable'])];
-    acknowledgement = p.topPriority === 'light' ? "Perfect! I'll prioritize apartments with good natural sunlight." : p.topPriority === 'space' ? "Perfect! I'll prioritize more living space." : "I’ll keep a short commute as your priority, but USC travel estimates aren’t available in this demo.";
+    if (p.topPriority === 'commute') c.lifestyle = [...new Set([...c.lifestyle, 'Short commute requested · destination routing unavailable'])];
+    acknowledgement = p.topPriority === 'light' ? "Perfect! I'll prioritize natural sunlight when looking for your best matches." : p.topPriority === 'space' ? "Perfect! I'll prioritize more living space." : "I’ll keep a short commute as your priority; destination-specific travel estimates are unavailable.";
   }
   if (p.pending === 'flexible' && /^(building amenities|apartment size|commute time)$/i.test(text.trim())) {
     p.flexibleAnswered = true; p.pending = 'none';
     p.flexible = t === 'building amenities' ? 'amenities' : t === 'apartment size' ? 'size' : 'commute';
-    acknowledgement = p.flexible === 'amenities' ? "Understood! I'll prioritize your budget and natural sunlight over extras like gyms or pools." : p.flexible === 'size' ? 'Understood! Apartment size is flexible; your other must-haves stay in place.' : 'Understood! Commute time is flexible; your budget stays unchanged.';
+    acknowledgement = p.flexible === 'amenities' ? "Understood! I'll focus on what matters most to you, rather than extra building amenities." : p.flexible === 'size' ? 'Understood! Apartment size is flexible; your other must-haves stay in place.' : 'Understood! Commute time is flexible; your budget stays unchanged.';
   }
   const amount = t.match(/\$\s*([\d,]+)|(?:budget(?:\s+of)?|under|up to)\s+(?:around\s+)?([\d,]{3,})/);
   const budgetText = amount?.[1] ?? amount?.[2];
   if (budgetText) c.budget = Number(budgetText.replaceAll(',', ''));
   if (/total monthly|all.inclusive|including (utilities|fees)|all.in|rent only|base.rent/.test(t)) { c.budgetBasis = /rent only|base.rent/.test(t) ? 'rent' : 'total'; p.budgetConfirmed = true; p.pending = 'none'; }
   if (/usc|campus/.test(t)) { c.location = 'Near USC'; c.lifestyle = [...new Set([...c.lifestyle.filter(x => !/USC/.test(x)), 'USC commute: estimate unavailable'])]; }
-  else if (/dtla|downtown los angeles/.test(t)) c.location = 'DTLA';
+  else if (/dtla|downtown (?:los angeles|la)/.test(t)) c.location = 'Downtown LA';
   for (const location of ['Echo Park', 'Westlake', 'Arts District', 'South Park', 'Little Tokyo', 'Historic Core']) if (t.includes(location.toLowerCase())) c.location = location;
-  if (!/usc|campus/i.test(c.location)) p.classroom = false;
+  if (!/usc|campus|^dtla$|^downtown (?:la|los angeles)$/i.test(c.location)) p.classroom = false;
   if (/studio/.test(t)) c.beds = 0;
   const beds = t.match(/([12])[- ](?:bedroom|bed|br)/); if (beds) c.beds = Number(beds[1]);
   if (/any (bedroom|size)|open to studios/.test(t)) c.beds = null;
   if (/sunlight|natural light|sunny|bright/.test(t)) { c.sunlight = /afternoon/.test(t) ? 'afternoon' : /morning/.test(t) ? 'morning' : 'bright'; c.priorities = [...new Set([...c.priorities, 'light' as const])]; }
-  if (/sunlight.*(more|over|than|first)|more.*sunlight|prioritize sunlight/.test(t)) { p.lightFirst = true; c.sort = 'relevance'; acknowledgement = 'Sunlight now leads your ranking. Your budget and other requirements stay unchanged; USC commute estimates remain unavailable.'; }
+  if (/sunlight.*(more|over|than|first)|more.*sunlight|prioritize sunlight/.test(t)) { p.lightFirst = true; c.sort = 'relevance'; acknowledgement = 'Sunlight now leads your ranking. Your budget and other requirements stay unchanged; destination-specific commute estimates remain unavailable.'; }
   if (/prioritize|most important|care more|natural sunlight/.test(t) && /sunlight|natural light/.test(t)) { p.priorityAnswered = true; p.topPriority = 'light'; p.lightFirst = true; }
   if (/more space|space.*(?:most important|priority)/.test(t)) { p.priorityAnswered = true; p.topPriority = 'space'; c.priorities = [...new Set([...c.priorities, 'space' as const])]; }
   if (/quiet/.test(t)) { c.priorities = [...new Set([...c.priorities, 'quiet' as const])]; if (/must|need|really|looking for|somewhere quiet/.test(t)) p.quietRequired = true; }
@@ -120,7 +122,7 @@ export function conversationalTurn(text: string, current: SearchCriteria, previo
 export function conversationalRecommendations(source: Unit[], c: SearchCriteria, p: ConversationPreferences, assumptions: Record<string, CostAssumptions> = {}, scenarios: Record<string, SunScenario> = {}) {
   const outcome = personalizedSearch(source, c, p, assumptions, scenarios);
   const eligible = outcome.matches.map(m => ({ ...m, alternativeReasons: [] as string[] }));
-  if (!p.classroom || !/usc|campus/i.test(c.location) || !p.flexibleAnswered || !p.priorityAnswered || p.topPriority !== 'light' || p.flexible !== 'amenities' || c.sort !== 'relevance') return eligible.slice(0, 3);
+  if (!p.classroom || !/usc|campus|^dtla$|^downtown (?:la|los angeles)$/i.test(c.location) || !p.flexibleAnswered || !p.priorityAnswered || p.topPriority !== 'light' || p.flexible !== 'amenities' || c.sort !== 'relevance') return eligible.slice(0, 3);
   const olive = source.find(u => u.id === 'olive-306');
   if (!olive) return eligible.slice(0, 3);
   const existing = eligible.find(m => m.unit.id === olive.id);
