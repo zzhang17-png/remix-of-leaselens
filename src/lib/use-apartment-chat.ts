@@ -41,6 +41,9 @@ export function useApartmentChat(visibleIds: string[] | (() => string[]), compar
     catch { setStorageError('Browser history could not be saved. This search remains in this session.'); }
   }, [messages, criteria, preferences, ready, status]);
   useEffect(() => {
+    if (renter.ready && ready && !messagesRef.current.length) setCriteria(renter.preferences);
+  }, [renter.ready, renter.preferences, ready]);
+  useEffect(() => {
     const receive = (event: Event) => { if (event instanceof CustomEvent) { const c = criteriaSchema.safeParse(event.detail); if (c.success) { setCriteria(c.data); setPreferences(emptyConversation); } } };
     window.addEventListener('lease-preferences', receive);
     return () => window.removeEventListener('lease-preferences', receive);

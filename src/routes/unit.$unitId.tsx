@@ -44,7 +44,7 @@ export const Route = createFileRoute("/unit/$unitId")({
   head: ({ loaderData }) => {
     if (!loaderData)
       return {
-        meta: [{ title: "Unit unavailable — Lease Lens" }, { name: "robots", content: "noindex" }],
+        meta: [{ title: "Unit unavailable — Lease Lens" }, { name: "description", content: "This apartment is not in the Lease Lens demo catalog." }, { property: "og:title", content: "Unit unavailable — Lease Lens" }, { property: "og:description", content: "This apartment is not in the Lease Lens demo catalog." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }, { name: "robots", content: "noindex" }],
       };
     const u = loaderData.unit;
     const title = `${u.building} ${u.unit} — Lease Lens`;

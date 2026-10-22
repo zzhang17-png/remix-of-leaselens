@@ -62,10 +62,9 @@ export function ApartmentAssistant({
     return () => cancelAnimationFrame(frame);
   }, [workspace, workspaceVisible]);
   useEffect(() => {
-    if (workspaceVisible && chat.messages.length) {
-      const frame = requestAnimationFrame(() => { void scrollContext.current?.scrollToBottom(); });
-      return () => cancelAnimationFrame(frame);
-    }
+    if (!workspaceVisible || !chat.messages.length) return;
+    const frame = requestAnimationFrame(() => { void scrollContext.current?.scrollToBottom(); });
+    return () => cancelAnimationFrame(frame);
   }, [chat.messages.length, workspaceVisible, chat.status]);
   const [expanded, setExpanded] = useState(false);
   const [draft, setDraft] = useState("");
@@ -314,6 +313,7 @@ export function ApartmentAssistant({
         </div>
         {editing && (
           <fieldset disabled={busy} className="mt-4 grid min-w-0 gap-3 sm:grid-cols-2">
+            <Button variant="primary" onClick={() => { setEditing(false); void submit("Refresh recommendations using my updated preferences"); }}>Update recommendations</Button>
             <Field label="Location">
               <Input
                 value={c.location}

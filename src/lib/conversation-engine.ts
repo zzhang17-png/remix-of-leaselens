@@ -65,6 +65,8 @@ export function conversationalTurn(text: string, current: SearchCriteria, previo
   if (/sunlight|natural light|sunny|bright/.test(t)) { c.sunlight = /afternoon/.test(t) ? 'afternoon' : /morning/.test(t) ? 'morning' : 'bright'; c.priorities = [...new Set([...c.priorities, 'light' as const])]; }
   if (/sunlight.*(more|over|than|first)|more.*sunlight|prioritize sunlight/.test(t)) { p.lightFirst = true; c.sort = 'relevance'; acknowledgement = 'Sunlight now leads your ranking. Your budget and other requirements stay unchanged; USC commute estimates remain unavailable.'; }
   if (/quiet/.test(t)) { c.priorities = [...new Set([...c.priorities, 'quiet' as const])]; if (/must|need|really|looking for|somewhere quiet/.test(t)) p.quietRequired = true; }
+  const duration = t.match(/(?:under|within|less than)\s+(\d+)\s*(?:minutes|min)/);
+  if (duration && /commute|campus|usc/i.test(t + c.location)) c.lifestyle = [...new Set([...c.lifestyle.filter(x => !/Requested commute/.test(x)), `Requested commute under ${duration[1]} minutes · unverified`])];
   if (/pet.friendly|cats|dogs/.test(t)) c.pet = /cats/.test(t) ? 'cats' : /dogs/.test(t) ? 'dogs' : 'pet-friendly';
   if (/parking/.test(t)) c.parking = !/no parking|don.t need parking/.test(t);
   for (const [keyword, name] of [['gym', 'Gym'], ['pool', 'Pool'], ['balcony', 'Balcony'], ['in-unit laundry', 'In-unit laundry']] as const) {
