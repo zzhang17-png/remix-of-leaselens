@@ -114,8 +114,26 @@ describe('local conversational search', () => {
     const p = { ...emptyConversation, classroom: true, budgetConfirmed: true, priorityAnswered: true, flexibleAnswered: true, topPriority: 'light' as const, flexible: 'amenities' as const };
     const cheaper = conversationalRecommendations(units, { ...profile, location: 'Near USC', sort: 'cost' }, p);
     expect(cheaper.some(m => m.unit.id === 'olive-306')).toBe(false);
-    const unrelated = conversationalTurn('Find apartments in DTLA', profile, p, profile);
+    const unrelated = conversationalTurn('Find apartments in Echo Park', profile, p, profile);
     expect(unrelated.preferences.classroom).toBe(false);
     expect(conversationalRecommendations(units, unrelated.criteria, unrelated.preferences).some(m => m.alternativeReasons.length > 0)).toBe(false);
+  });
+  it('uses Profile for the DTLA demo without introducing campus context', () => {
+    const first = conversationalTurn("I'm looking for an apartment in Downtown LA that fits my lifestyle and budget.", emptyCriteria, emptyConversation, profile);
+    expect(first.criteria.location).toBe('Downtown LA');
+    expect(first.criteria.budget).toBe(2300);
+    expect(first.criteria.lifestyle).toEqual(profile.lifestyle);
+    expect(first.preferences.pending).toBe('budget');
+    const budget = conversationalTurn('All-inclusive', first.criteria, first.preferences, profile);
+    expect(budget.preferences.pending).toBe('priority');
+    const light = conversationalTurn('Natural sunlight', budget.criteria, budget.preferences, profile);
+    expect(light.preferences.pending).toBe('flexible');
+    const done = conversationalTurn('Building amenities', light.criteria, light.preferences, profile);
+    expect(done.preferences.pending).toBe('none');
+    const cards = conversationalRecommendations(units, done.criteria, done.preferences);
+    expect(cards[0]?.unit.id).toBe('olive-306');
+    expect(cards[0]?.cost.monthlyTotal).toBe(2415);
+    expect(cards[0]?.alternativeReasons).toContain('$2,415 known monthly total exceeds $2,300 budget');
+    expect(cards.flatMap(m => m.unknowns).some(x => /usc|campus/i.test(x))).toBe(false);
   });
 });
