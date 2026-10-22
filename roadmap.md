@@ -1,4 +1,6 @@
 # Lease Lens AI discovery
+- [x] Restore the existing manual Compare matrix, individual removal and clear-all, without AI recommendations.
+- [x] Verify explicit selections, three-apartment limit, persistence and AI independence on desktop and mobile.
 - [x] Remove AI shortcuts and unify both search entry points under latest-response focus with one unobstructed scroll area.
 - [x] Verify classroom choices, history, follow-up, Olive Yard handoff, and desktop/mobile sizes.
 - [x] Replace end-only collapse with latest-reply focus after every turn and manual full-history expansion.

@@ -25,6 +25,7 @@ import type {
 
 import { useDemoTools } from "@/components/DemoToolsProvider";
 import { asTour, addVisit, updateVisit, logActivity } from "./mock-tools";
+import { normalizeCompareIds, toggleCompareId } from "./compare-selection";
 
 const KEY = "lease-lens-v1";
 
@@ -115,7 +116,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         const parsed = JSON.parse(event.newValue) as State;
         if (!Array.isArray(parsed.saved) || !Array.isArray(parsed.compare) || !parsed.saved.every(s => typeof s.unitId === 'string') || !parsed.compare.every(id => typeof id === 'string')) return;
         remoteWrite.current = true;
-        setState(s => ({ ...s, saved: parsed.saved, compare: parsed.compare }));
+        setState(s => ({ ...s, saved: parsed.saved, compare: normalizeCompareIds(parsed.compare) }));
       } catch { /* ignore invalid remote state */ }
     };
     window.addEventListener('storage', receive);
@@ -125,7 +126,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     try {
       const raw = localStorage.getItem(KEY);
-      if (raw) setState({ ...initialState, ...(JSON.parse(raw) as State), tours: [] });
+      if (raw) {
+        const parsed = JSON.parse(raw) as State;
+        setState({ ...initialState, ...parsed, compare: normalizeCompareIds(parsed.compare), tours: [] });
+      }
     } catch {
       /* ignore corrupt storage */
     }
@@ -201,17 +205,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       },
       toggleCompare(unitId) {
         setState((s) => {
-          if (s.compare.includes(unitId))
-            return { ...s, compare: s.compare.filter((x) => x !== unitId) };
-          if (s.compare.length >= 3) {
-            toast("Compare holds three units — choose one to replace.");
+          if (!s.compare.includes(unitId) && s.compare.length >= 3) {
+            toast("Compare holds three apartments — remove one before adding another.");
             return s;
           }
-          return { ...s, compare: [...s.compare, unitId] };
+          return { ...s, compare: toggleCompareId(s.compare, unitId) };
         });
       },
       setCompare(ids) {
-        setState((s) => ({ ...s, compare: ids.slice(0, 3) }));
+        setState((s) => ({ ...s, compare: normalizeCompareIds(ids) }));
       },
       setAssumptions(unitId, a) {
         setState((s) => ({ ...s, costAssumptions: { ...s.costAssumptions, [unitId]: a } }));
