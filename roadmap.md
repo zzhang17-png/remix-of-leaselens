@@ -1,8 +1,8 @@
 # Lease Lens AI discovery
-- [ ] Confirm the reuploaded desktop redesign brief and complete remaining reliability checks.
-- [ ] Add dedicated new-tab desktop AI Search with interactive answer cards and dynamic side dashboard.
-- [ ] Preserve shared chat, detail returns and cross-tab Save/Compare/Calendar actions.
-- [ ] Verify full classroom handoff at laptop, wide desktop and mobile sizes.
+- [x] Confirm the reuploaded desktop redesign brief and complete remaining reliability checks.
+- [x] Add dedicated new-tab desktop AI Search with interactive answer cards and dynamic side dashboard.
+- [x] Preserve shared chat, detail returns and cross-tab Save/Compare/Calendar actions.
+- [x] Verify full classroom handoff at laptop, wide desktop and mobile sizes.
 - [x] Add profile-aware local conversational search with remembered clarification and weighted explanations.
 - [x] Add dynamic priorities, quick replies and connected unscheduled tour plans.
 - [x] Verify classroom conversation, persistence and mobile actions with focused tests.
