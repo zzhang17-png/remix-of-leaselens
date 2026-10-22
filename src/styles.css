@@ -156,7 +156,7 @@ body { background: var(--background); }
 .desktop-ai.results-mode .ai-result-card a { max-width: 260px; font-size: 14px; min-height: 40px; }
 @media (max-width: 1023px) {
  .desktop-ai { height: auto; min-height: 100dvh; overflow: visible; }
- .desktop-ai .desktop-ai-layout { grid-template-columns: minmax(0,1fr); }
+ .desktop-ai .desktop-ai-layout, .desktop-ai.chat-collapsed .desktop-ai-layout { grid-template-columns: minmax(0,1fr); }
  .desktop-ai.conversation-mode { height: auto; }
  .desktop-ai > div > section { min-height: 580px; }
  .desktop-ai.chat-collapsed > div > section { min-height: 0; }
