@@ -1,4 +1,6 @@
 # Lease Lens AI discovery
+- [ ] Improve structured property Q&A, contextual comparisons, summaries, loading and retry without changing manual tools.
+- [ ] Run the five uploaded demo questions through the visible chat on desktop and mobile.
 - [x] Answer apartment-specific questions across topics directly from listing facts, with contextual follow-ups and no search-state changes.
 - [x] Test grounded answers, unknown information and preserved search, then verify chat questions end-to-end.
 - [x] Enable typed Discover search and an always-available inline follow-up composer, preserving optional prompt chips.
