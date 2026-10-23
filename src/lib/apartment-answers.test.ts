@@ -6,6 +6,53 @@ import { conversationalTurn, emptyConversation } from './conversation-engine';
 
 const answer = (text: string, ids: string[] = ['olive-306']) => answerApartmentQuestion(text, units, ids);
 describe('grounded apartment questions', () => {
+  it('calculates the required combined monthly-cost and sunlight demo from unchanged records', () => {
+    const result = answer('For Olive Yard 306, what would I actually pay each month, and how much sunlight does it get?', []);
+    expect(result?.unitIds).toEqual(['olive-306']);
+    expect(result?.text).toContain('$2,415 before concessions');
+    expect(result?.text).toContain('$215');
+    expect(result?.text).toContain('$2,200 credit in month 1; $2,200 credit in month 2');
+    expect(result?.text).toContain('south-facing');
+    expect(result?.text).toContain('Limited direct natural sunlight');
+  });
+  it('retrieves pros, cons and missing pet policy for the required summary', () => {
+    const result = answer('Summarize the pros, cons, and missing information for Olive Yard 306.');
+    expect(result?.unitIds).toEqual(['olive-306']);
+    expect(result?.text).toContain('High ceilings');
+    expect(result?.text).toContain('Original brick');
+    expect(result?.text).toContain('Deep closet');
+    expect(result?.text).toContain('680 sq ft 1-bedroom');
+    expect(result?.text).toContain('Pet policy and applicable pet fees are unknown');
+    expect(result?.text).toContain('temporary');
+  });
+  it('retains both properties for a pronoun comparison then sunlight follow-up', () => {
+    const comparison = answer('Compare it with Juniper House.', ['olive-306']);
+    expect(comparison?.unitIds).toEqual(['olive-306', 'juniper-512']);
+    expect(comparison?.text).toContain('$2,415');
+    expect(comparison?.text).toContain('$2,660');
+    const next = answer('Which one gets better sunlight?', comparison?.unitIds);
+    expect(next?.unitIds).toEqual(['olive-306', 'juniper-512']);
+    expect(next?.text).toContain('Bright morning light');
+    expect(next?.text).toContain('substantial main-window obstruction');
+  });
+  it('handles contextual drawbacks and leasing questions without changing search', () => {
+    expect(answer('What are the biggest drawbacks?')?.text).toContain('Limited direct sunlight');
+    expect(answer('Is that Olive Yard apartment worth it?')?.text).toContain('Potentially suitable');
+    expect(answer('What should I ask the leasing office?')?.text).toContain('Pet policy');
+    expect(answer('Summarize this apartment in three sentences.')?.unitIds).toEqual(['olive-306']);
+  });
+  it('retrieves the lowest estimated total from all listings, not only the discussed home', () => {
+    const result = answer('Which apartment has the lowest actual monthly cost?');
+    const ordered = [...units].sort((a, b) => a.cost.rent + a.cost.requiredFees + a.cost.utilities + a.cost.insurance - b.cost.rent - b.cost.requiredFees - b.cost.utilities - b.cost.insurance);
+    expect(result?.unitIds[0]).toBe(ordered[0]?.id);
+    expect(result?.unitIds[0]).not.toBe('olive-306');
+  });
+  it('generates answers dynamically when source costs and features change', () => {
+    const changed = units.map(unit => unit.id === 'olive-306' ? { ...unit, features: ['Test feature'], cost: { ...unit.cost, rent: 3000 } } : unit);
+    const result = answerApartmentQuestion('For Olive Yard 306, what would I actually pay each month?', changed);
+    expect(result?.text).toContain('$3,215 before concessions');
+    expect(answerApartmentQuestion('Summarize Olive Yard 306', changed)?.text).toContain('Test feature');
+  });
   it('answers Olive Yard sunlight from obstruction and resident evidence, not a match summary', () => {
     const result = answer('Is the sunlight in Olive Yard good?');
     expect(result?.unitIds).toEqual(['olive-306']);
