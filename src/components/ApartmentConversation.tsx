@@ -2,6 +2,7 @@ import type { UIMessage } from 'ai';
 import { Check, Wallet, House, CircleHelp, Sun, MapPin, Sofa, Dumbbell, Ruler, Car, Sparkles } from 'lucide-react';
 import { Button } from './ui';
 import type { ConversationPreferences } from '@/lib/conversation-engine';
+import { PropertyAnswerText } from './PropertyAnswerText';
 
 const options = {
   budget: [
@@ -51,12 +52,12 @@ export function ApartmentConversation({ messages, busy, ready, pending, send, fo
       const active = message.id === assistant?.id && !busy && question === pending;
       return <article key={message.id} aria-label="Lease Lens reply" data-message-id={message.id} className="chat-assistant grid grid-cols-[28px_minmax(0,1fr)] gap-3">
         <span className="grid size-7 place-items-center rounded-full bg-primary text-primary-foreground"><Sparkles className="size-4"/></span>
-        <div className="min-w-0"><p className="mb-2 text-xs font-semibold text-muted-foreground">Lease Lens</p><div className="space-y-3">{text.split('\n\n').filter(Boolean).map((paragraph, i) => <p key={i} className="whitespace-pre-line text-sm leading-relaxed">{paragraph}</p>)}</div>
+        <div className="min-w-0"><p className="mb-2 text-xs font-semibold text-muted-foreground">Lease Lens</p><PropertyAnswerText text={text}/>
           {question && <div aria-label={active ? 'Answer options' : 'Answered options'} className="chat-answer-options mt-4 grid grid-cols-3 gap-2">{options[question].map(option => <Button key={option.label} variant={answered === option.label ? 'secondary' : 'outline'} aria-pressed={answered === option.label} disabled={!active || !ready} onClick={() => send(option.label)} className="chat-answer-card group h-auto min-h-32 min-w-0 flex-col items-start justify-start whitespace-normal rounded-lg p-3 text-left hover:border-primary disabled:opacity-80"><option.icon className="mb-2 size-5 shrink-0 text-primary"/><span className="text-sm font-semibold">{option.label}</span><span className="mt-1.5 text-xs font-normal leading-relaxed text-muted-foreground">{option.description}</span>{answered === option.label && <Check className="mt-2 size-4 text-primary"/>}</Button>)}</div>}
         </div>
       </article>;
     })}</div>
-    {busy && <p role="status" className="py-3 pl-10 text-sm text-muted-foreground">Thinking through your preferences…</p>}
+    {busy && <p role="status" className="py-3 pl-10 text-sm text-muted-foreground">Preparing your answer…</p>}
     {!busy && pending === 'none' && !assistant?.parts.some(part => part.type === 'data-apartment-answer') && <div className="my-4 flex flex-wrap gap-2">{['Show me cheaper apartments.', 'I care more about sunlight.', 'Compare the first two apartments.'].map(text => <Button key={text} variant="outline" size="sm" onClick={() => send(text)} className="h-auto whitespace-normal py-2 text-left">{text}</Button>)}</div>}
   </div>;
 }

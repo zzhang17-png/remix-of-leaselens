@@ -20,6 +20,7 @@ export function useApartmentChat(visibleIds: string[] | (() => string[]), compar
   const [storageError, setStorageError] = useState('');
   const [ready, setReady] = useState(false);
   const abort = useRef<AbortController | null>(null);
+  const failedRequest = useRef<{ content: string; messageId: string } | null>(null);
   const textarea = useRef<HTMLTextAreaElement | null>(null);
   const messagesRef = useRef(messages); messagesRef.current = messages;
   const idsRef = useRef<string[]>([]);
@@ -73,6 +74,7 @@ export function useApartmentChat(visibleIds: string[] | (() => string[]), compar
     const controller = new AbortController(); abort.current = controller;
     setError(''); setStatus('submitted');
     const user: UIMessage = { id: crypto.randomUUID(), role: 'user', parts: [{ type: 'text', text: content }] };
+    failedRequest.current = { content, messageId: user.id };
     const history = [...messagesRef.current, user]; messagesRef.current = history; setMessages(history);
     try {
       // Simulated typing only; no network or paid model request.
@@ -80,18 +82,18 @@ export function useApartmentChat(visibleIds: string[] | (() => string[]), compar
       if (controller.signal.aborted) return;
       const { units } = await import('./data');
       const id = crypto.randomUUID();
-      const previousAnswer = [...history].reverse().find(m => m.role === 'assistant')?.parts.find(part => part.type === 'data-apartment-answer');
+      const previousAnswer = [...history].reverse().filter(m => m.role === 'assistant').flatMap(m => m.parts).find(part => part.type === 'data-apartment-answer' || part.type === 'dynamic-tool' && part.toolName === 'search_apartments');
       const contextIds = previousAnswer?.type === 'data-apartment-answer' && typeof previousAnswer.data === 'object' && previousAnswer.data !== null && 'unitIds' in previousAnswer.data && Array.isArray(previousAnswer.data.unitIds)
         ? previousAnswer.data.unitIds.filter((value: unknown): value is string => typeof value === 'string')
         : idsRef.current;
       const answer = answerApartmentQuestion(content, units, contextIds, state.costAssumptions);
       if (answer && !isNoiseVerification(content)) {
         const reply: UIMessage = { id, role: 'assistant', parts: [{ type: 'text', text: answer.text }, { type: 'data-apartment-answer', data: answer }] };
-        messagesRef.current = [...history, reply]; setMessages(messagesRef.current); return;
+        messagesRef.current = [...history, reply]; setMessages(messagesRef.current); failedRequest.current = null; failedRequest.current = null; return;
       }
       if (isNoiseVerification(content)) {
         const reply: UIMessage = { id, role: 'assistant', parts: [{ type: 'text', text: answer?.text ?? "I can't confirm whether Solana Court 804 is quiet at night. The fictional listing reports street noise on the west face on Friday–Saturday nights. I can help you verify it before deciding." }, ...(answer ? [{ type: 'data-apartment-answer' as const, data: answer }] : []), { type: 'dynamic-tool', toolName: 'verify_property', toolCallId: id, state: 'output-available', input: { request: content }, output: { unitId: 'solana-804' } }] };
-        messagesRef.current = [...history, reply]; setMessages(messagesRef.current); return;
+        messagesRef.current = [...history, reply]; setMessages(messagesRef.current); failedRequest.current = null; failedRequest.current = null; return;
       }
       const turn = conversationalTurn(content, criteria, preferences, renter.preferences);
       setCriteria(turn.criteria); setPreferences(turn.preferences);
@@ -119,11 +121,18 @@ export function useApartmentChat(visibleIds: string[] | (() => string[]), compar
         if (!action || compare) parts.push({ type: 'dynamic-tool', toolName: 'search_apartments', toolCallId: id, state: 'output-available', input: turn.criteria, output: { matchedIds: chosen.map(m => m.unit.id), criteria: turn.criteria, personalization: turn.preferences, assumptions: state.costAssumptions, scenarios: comparisonMode ? state.compareScenarios : state.sunScenarios, excluded: outcome.excluded, action: compare ? 'compare' : 'search' } });
       }
       const reply: UIMessage = { id, role: 'assistant', parts };
-      messagesRef.current = [...history, reply]; setMessages(messagesRef.current);
+      messagesRef.current = [...history, reply]; setMessages(messagesRef.current); failedRequest.current = null;
     } catch { setError('The local assistant could not finish. Your conversation is preserved.'); }
     finally { abort.current = null; setStatus('ready'); }
   }, [criteria, preferences, renter.preferences, state, visibleIds, comparisonMode, toggleSave, isSaved, planTour]);
-  const reset = () => { abort.current?.abort(); messagesRef.current = []; idsRef.current = []; setMessages([]); setCriteria(renter.preferences); setPreferences(emptyConversation); setError(''); setStatus('ready'); };
+  const retry = () => {
+    const request = failedRequest.current;
+    if (!request || abort.current) return;
+    messagesRef.current = messagesRef.current.filter(message => message.id !== request.messageId);
+    setMessages(messagesRef.current);
+    void send(request.content);
+  };
+  const reset = () => { failedRequest.current = null; abort.current?.abort(); messagesRef.current = []; idsRef.current = []; setMessages([]); setCriteria(renter.preferences); setPreferences(emptyConversation); setError(''); setStatus('ready'); };
   const profileWelcome = `Hey! ${renter.preferences.budget !== null ? `Your profile budget is ${money(renter.preferences.budget)}/month. ` : ''}${renter.preferences.location ? `You prefer ${renter.preferences.location}. ` : ''}${renter.preferences.sunlight !== 'any' ? `I’ll keep your ${renter.preferences.sunlight} sunlight preference in mind. ` : ''}What would you like to find?`;
-  return { messages, criteria, setCriteria, preferences, setPreferences, profileWelcome, status, error, storageError, ready, send, reset, textarea, stop: () => abort.current?.abort(), confirmLocal: (text: string) => { const m: UIMessage = { id: crypto.randomUUID(), role: 'assistant', parts: [{ type: 'text', text: `${text} This is a local demo action; nothing was sent or booked.` }] }; messagesRef.current = [...messagesRef.current, m]; setMessages(messagesRef.current); } };
+  return { messages, criteria, setCriteria, preferences, setPreferences, profileWelcome, status, error, storageError, ready, send, retry, reset, textarea, stop: () => abort.current?.abort(), confirmLocal: (text: string) => { const m: UIMessage = { id: crypto.randomUUID(), role: 'assistant', parts: [{ type: 'text', text: `${text} This is a local demo action; nothing was sent or booked.` }] }; messagesRef.current = [...messagesRef.current, m]; setMessages(messagesRef.current); } };
 }
