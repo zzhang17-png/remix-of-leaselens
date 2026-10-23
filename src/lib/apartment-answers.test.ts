@@ -34,6 +34,7 @@ describe('grounded apartment questions', () => {
     expect(next?.unitIds).toEqual(['olive-306', 'juniper-512']);
     expect(next?.text).toContain('Bright morning light');
     expect(next?.text).toContain('substantial main-window obstruction');
+    expect(next?.text).toContain('Juniper House has the better listed direct-light outlook');
   });
   it('handles contextual drawbacks and leasing questions without changing search', () => {
     expect(answer('What are the biggest drawbacks?')?.text).toContain('Limited direct sunlight');
