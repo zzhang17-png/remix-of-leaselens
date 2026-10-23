@@ -11,7 +11,7 @@
 
 - Keep apartment matching in a pure shared module; AI extracts criteria but deterministic rules own eligibility, costs, scores, and uncertainty.
 - Use the pure browser-local conversation engine for Ask Lease Lens; preserve the unused server Gateway endpoint without calling it from demo chat, so presentations need no paid integration.
-- Route informational apartment questions through the pure listing-answer module before preference extraction; persist message-bound apartment context separately from recommendation order so questions cannot change eligibility or manual selections.
+- Route informational apartment questions through the pure listing-answer module before preference extraction; derive summaries from shared listing records and retain the latest meaningful answer/search context through confirmations so questions cannot change eligibility or manual selections.
 - Keep chat state separate from existing saved-listing state, restored after hydration; share the conversation across discovery and comparison.
 - Keep manual Discover state and full-screen AI workspace state independent in a root provider so detail navigation preserves both; AI searches must never mutate manual filters or stored cost assumptions. Render message-bound recommendations through shared listing cards and use an explicit detail return marker.
 
@@ -30,7 +30,7 @@
 - The shared conversation module owns sequential clarification and explicit handoff alternatives; alternative cards retain failed-constraint reasons and cannot silently enter eligible matching results.
 - Dedicated AI Search consumes the root workspace chat without a second hook instance; its full-viewport shell and explicit detail-return marker preserve ongoing chat across navigation, and Profile opens that internal route in a new tab.
 - Dedicated AI Search derives completed results mode from shared conversation output; local expand/edit controls preserve the conversation while result cards use document scrolling instead of a fixed-height dashboard.
-- Both AI entry points render the shared search presentation with a single main content scroller below its header; latest assistant ID resets history focus and scroll after rendering, while the composer remains inline beneath the conversation so free-text input never overlays results. Discover opens the workspace only on submission, not input focus.
+- Both AI entry points render the shared search presentation with a single main content scroller below its header; latest assistant ID resets history focus and scroll after rendering, while an explicitly expanded inline composer never overlays results. Discover opens the workspace only on submission, not input focus.
 - Browser storage events synchronize the shared conversation, intentional Save/Compare and validated mock-tool state between tabs without echo persistence; local storage remains last-writer-wins for simultaneous edits.
 - Store unscheduled tour intent as canonical Calendar visits with empty date/time until the renter chooses them, so saved, detail and Calendar views share stable IDs without invented appointments.
 - Compare renders only the root store's normalized manual selection IDs in the existing matrix; never consume conversation recommendations, so AI refinements cannot change the user's shortlist.
