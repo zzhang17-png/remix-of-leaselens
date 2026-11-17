@@ -8,6 +8,7 @@ import type { BuildingGroup } from "@/lib/real-data/grouping";
 import { coverImageFor } from "@/lib/real-data/cover-images";
 import { bedLabel, bathLabel, buildingKeyOf, groupUnitsByBuilding } from "@/lib/real-data/grouping";
 import { Button, Pill } from "./ui";
+import { listingUncertainties } from "@/lib/search-guidance";
 import { cn } from "@/lib/utils";
 
 /**
@@ -38,6 +39,8 @@ export function BuildingCard({
   const highlighted = matchedUnitIds ?? group.units.map((u) => u.id);
   const highlightedUnits = group.units.filter((u) => highlighted.includes(u.id));
   const cover = coverImageFor(group.buildingId);
+  const warnings = [...new Set([...(unknowns ?? []), ...highlightedUnits.flatMap(listingUncertainties)])];
+  const amenities = [...new Set(highlightedUnits.flatMap(u => [...u.amenities, ...u.features]))].slice(0, 4);
 
   return (
     <article
@@ -58,7 +61,7 @@ export function BuildingCard({
           Official listing
         </span>
         {cover?.kind === "rendering" ? (
-          <span className="absolute right-3 top-3 rounded-full bg-concern/95 px-2 py-1 text-[10px] font-medium text-white">
+          <span className="absolute right-3 top-3 rounded-full bg-concern/95 px-2 py-1 text-[10px] font-medium text-primary-foreground">
             Rendering, not a photo
           </span>
         ) : null}
@@ -91,7 +94,7 @@ export function BuildingCard({
         <p className="text-sm text-muted-foreground">
           {bedLabel(group.bedTypes)} · {bathLabel(group.bathTypes)} ·{" "}
           {highlightedUnits.length} {highlightedUnits.length === 1 ? "unit" : "units"}
-          {matchedUnitIds ? " matching" : " available"}
+          {matchedUnitIds ? " matching" : " listed"}
         </p>
 
         {highlightedUnits.length > 0 && matchedUnitIds ? (
@@ -111,19 +114,12 @@ export function BuildingCard({
           <div className="space-y-2 border-t border-border pt-3 text-sm">
             <p className="font-medium">Why this building matches</p>
             <p className="text-muted-foreground">{reasons.join(" · ")}</p>
-            {unknowns && unknowns.length ? (
-              <details className="text-xs text-concern">
-                <summary className="cursor-pointer">{unknowns.length} things to verify</summary>
-                <ul className="mt-2 list-disc space-y-1 pl-4">
-                  {unknowns.map((s) => (
-                    <li key={s}>{s}</li>
-                  ))}
-                </ul>
-              </details>
-            ) : null}
+
           </div>
         ) : null}
 
+        <p className="text-sm text-muted-foreground"><span className="font-medium text-foreground">Key amenities: </span>{amenities.length ? amenities.join(' · ') : 'Not listed; needs confirmation.'}</p>
+        {warnings.length > 0 && <div className="border-t border-border pt-3 text-xs text-concern"><p className="font-semibold">Needs confirmation</p><ul className="mt-1 space-y-1">{warnings.slice(0, 4).map(warning => <li key={warning}>{warning}</li>)}</ul>{warnings.length > 4 && <details className="mt-2"><summary className="cursor-pointer">{warnings.length - 4} more details</summary>{warnings.slice(4).map(warning => <p key={warning}>{warning}</p>)}</details>}</div>}
         <div className="flex flex-wrap gap-2">
           <Link
             to="/apartments/$buildingId"
@@ -163,7 +159,7 @@ export interface BuildingMatchInput {
 export function BuildingMatchCards({ matches }: { matches: BuildingMatchInput[] }) {
   const groups = groupUnitsByBuilding(matches.map((m) => m.unit));
   return (
-    <>
+    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
       {groups.map((g) => {
         const ms = matches.filter((m) => buildingKeyOf(m.unit) === g.buildingId);
         const best = ms.reduce((a, b) => (b.score > a.score ? b : a));
@@ -179,6 +175,6 @@ export function BuildingMatchCards({ matches }: { matches: BuildingMatchInput[] 
           />
         );
       })}
-    </>
+    </div>
   );
 }

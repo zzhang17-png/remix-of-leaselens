@@ -86,6 +86,7 @@ export function conversationalTurn(text: string, current: SearchCriteria, previo
   const amount = t.match(/\$\s*([\d,]+)|(?:budget(?:\s+of)?|under|up to)\s+(?:around\s+)?([\d,]{3,})/);
   const budgetText = amount?.[1] ?? amount?.[2];
   if (budgetText) c.budget = Number(budgetText.replaceAll(',', ''));
+  if (/remove (?:my |the )?budget(?: ceiling)?|no budget (?:limit|ceiling)/.test(t)) { c.budget = null; p.pending = 'none'; }
   if (/total monthly|all.inclusive|(?:including|includes) (utilities|fees)|all.in|rent only|base.rent/.test(t)) { c.budgetBasis = /rent only|base.rent/.test(t) ? 'rent' : 'total'; p.budgetConfirmed = true; p.pending = 'none'; }
   if (/usc|campus/.test(t)) { c.location = 'Near USC'; c.lifestyle = [...new Set([...c.lifestyle.filter(x => !/USC/.test(x)), 'USC commute: estimate unavailable'])]; }
   else if (/dtla|downtown (?:los angeles|la)/.test(t)) c.location = 'Downtown LA';
@@ -101,6 +102,7 @@ export function conversationalTurn(text: string, current: SearchCriteria, previo
   if (/quiet/.test(t)) { c.priorities = [...new Set([...c.priorities, 'quiet' as const])]; if (/must|need|really|looking for|somewhere quiet/.test(t)) p.quietRequired = true; }
   const duration = t.match(/(?:under|within|less than)\s+(\d+)\s*(?:minutes|min)/);
   if (duration && /commute|campus|usc/i.test(t + c.location)) c.lifestyle = [...new Set([...c.lifestyle.filter(x => !/Requested commute/.test(x)), `Requested commute under ${duration[1]} minutes · unverified`])];
+  if (/no pet preference|pets? (?:are |is )?optional|don.t (?:have|need) pets?/.test(t)) c.pet = 'any';
   if (/pet.friendly|\bcats?\b|\bdogs?\b/.test(t)) c.pet = /\bcats?\b/.test(t) ? 'cats' : /\bdogs?\b/.test(t) ? 'dogs' : 'pet-friendly';
   if (/parking/.test(t)) c.parking = !/no parking|don.t need parking/.test(t);
   for (const [keyword, name] of [['gym', 'Gym'], ['pool', 'Pool'], ['balcony', 'Balcony'], ['in-unit laundry', 'In-unit laundry']] as const) {

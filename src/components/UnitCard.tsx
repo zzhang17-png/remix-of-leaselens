@@ -94,7 +94,7 @@ export function UnitCard({
           {unit.offer ? <Pill tone="sage">{unit.offer}</Pill> : null}
           <Pill tone="muted">{unit.availability}</Pill>
           {unit.petPolicy === "unknown" ? (
-            <Pill tone="concern">Pets: needs confirmation</Pill>
+            <Pill tone="concern">Pet policy needs confirmation.</Pill>
           ) : null}
         </div>
 
