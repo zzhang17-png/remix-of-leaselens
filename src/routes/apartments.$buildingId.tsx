@@ -160,6 +160,14 @@ function BuildingPage() {
                   <Link
                     to="/unit/$unitId"
                     params={{ unitId: u.id }}
+                    search={{ section: "sunlight" }}
+                    className="inline-flex min-h-9 items-center rounded-lg border border-border px-3 text-sm font-medium"
+                  >
+                    Sunlight simulation
+                  </Link>
+                  <Link
+                    to="/unit/$unitId"
+                    params={{ unitId: u.id }}
                     className="inline-flex min-h-9 items-center rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground"
                   >
                     Unit details and cost breakdown

@@ -77,6 +77,16 @@ export function computeSun(scenario: SunScenario, wall: Orientation): SunState {
   };
 }
 
+/** Facts the simulation needs that this listing does not provide. Empty when the simulation can run. */
+export function missingSunlightFacts(unit: Unit): string[] {
+  return [
+    unit.orientation === null ? "wall orientation" : null,
+    unit.floor === null ? "floor number" : null,
+    unit.obstructed === null ? "whether a nearby building obstructs the view" : null,
+    unit.windows.length === 0 ? "window layout" : null,
+  ].filter((x): x is string => x !== null);
+}
+
 /** Null when the listing lacks orientation, floor, or obstruction facts: the simulation cannot run honestly. */
 export function scenarioFromUnit(unit: Unit): SunScenario | null {
   if (unit.orientation === null || unit.floor === null || unit.obstructed === null) return null;

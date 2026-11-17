@@ -5,6 +5,7 @@ import {
   computeSun,
   describeSun,
   formatTime,
+  missingSunlightFacts,
   scenarioFromUnit,
   seasonInfo,
 } from "@/lib/sun";
@@ -46,13 +47,25 @@ function lightPolygon(wall: Orientation, drift: number, depth: number): string {
 export function SunlightSim({ unit }: { unit: Unit }) {
   const base = scenarioFromUnit(unit);
   if (!base) {
+    const missing = missingSunlightFacts(unit);
     return (
       <section className="surface p-4 text-sm text-muted-foreground" aria-label="Sunlight not measured">
-        <h3 className="font-semibold text-foreground">Sunlight not measured</h3>
+        <h3 className="font-semibold text-foreground">Sunlight simulation unavailable</h3>
         <p className="mt-1">
-          The official listing does not provide the orientation, floor, and obstruction facts needed for this simulation.
-          No light estimate is shown.
+          This simulation needs listing facts that the official site does not publish for this unit. No light estimate is shown
+          and nothing has been assumed.
         </p>
+        {missing.length ? (
+          <>
+            <p className="mt-3 font-medium text-foreground">Missing from the official listing:</p>
+            <ul className="mt-1 list-disc space-y-1 pl-5">
+              {missing.map((m) => (
+                <li key={m}>{m}</li>
+              ))}
+            </ul>
+          </>
+        ) : null}
+        <p className="mt-3">Confirm these with the leasing office or during a visit to get a simulation.</p>
       </section>
     );
   }
