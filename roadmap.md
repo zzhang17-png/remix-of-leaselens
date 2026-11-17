@@ -1,6 +1,6 @@
 # Lease Lens AI discovery
-- [ ] Add a downloadable Gmail compose Chrome extension and verify its package and draft flow.
-- [ ] Add CSV/JSON real-listing uploads with validation, source attribution and a separate listing directory.
+- [x] Add a downloadable Gmail compose Chrome extension; package, download and compose URLs verified. Actual Gmail delivery and installed-browser execution remain unverified.
+- [x] Add CSV/JSON real-listing uploads with validation, source attribution and a separate listing directory; confirm import, filtering, persistence and mobile verified.
 - [ ] Import the user's actual listing data into apartment discovery; awaiting their listing file and field mapping.
 - [x] Improve structured property Q&A, contextual comparisons, summaries, loading and retry without changing manual tools.
 - [x] Run the five uploaded demo questions through the visible preview chat on desktop and mobile; published-site checks require publishing these changes.
