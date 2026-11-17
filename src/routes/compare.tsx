@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { getUnit, units } from "@/lib/data";
-import { computeCost, defaultAssumptions, money } from "@/lib/cost";
+import { moneyOrNA, computeCost, defaultAssumptions, money } from "@/lib/cost";
 import { computeSun, scenarioFromUnit } from "@/lib/sun";
 import { useStore } from "@/lib/store";
 import { Button, Empty, Pill, Toggle } from "@/components/ui";
@@ -50,6 +50,7 @@ function ComparePage() {
       computeCost(u.cost, state.costAssumptions[u.id] ?? defaultAssumptions);
     const sunOf = (u: Unit) => {
       const sc = state.compareScenarios[u.id] ?? scenarioFromUnit(u);
+      if (!sc) return "Sunlight not measured";
       const morning = computeSun({ ...sc, time: 9 }, sc.orientation).intensity;
       const afternoon = computeSun({ ...sc, time: 16 }, sc.orientation).intensity;
       const label =
@@ -61,7 +62,7 @@ function ComparePage() {
       return `${label}${sc.custom ? " (custom scenario)" : ""}`;
     };
     return [
-      { label: "Base rent", priority: "cost", render: (u) => ({ text: money(u.cost.rent) }) },
+      { label: "Base rent", priority: "cost", render: (u) => ({ text: moneyOrNA(u.cost.rent) }) },
       {
         label: "Rent concessions",
         priority: "cost",
@@ -162,7 +163,9 @@ function ComparePage() {
       {
         label: "Management",
         render: (u) => ({
-          text: `${u.management.manager} · ${u.management.scope}${u.management.portfolio === "unknown" ? " · portfolio unknown" : ""}`,
+          text: u.management
+            ? `${u.management.manager} · ${u.management.scope}${u.management.portfolio === "unknown" ? " · portfolio unknown" : ""}`
+            : "Not listed on official page",
         }),
       },
       {
@@ -291,6 +294,7 @@ function ComparePage() {
                 <img src={u.photo} alt={u.building} className="mb-3 aspect-[3/2] w-full rounded-lg object-cover" />
                 <Link to="/unit/$unitId" params={{ unitId: u.id }} className="font-semibold hover:underline">{u.building} {u.unit}</Link>
                 <p className="mt-1 text-xs font-normal text-muted-foreground">{u.neighborhood || "Not available"}</p>
+                {u.officialUrl ? <a className="mt-1 block text-xs font-normal underline" href={u.officialUrl} target="_blank" rel="noopener noreferrer">Official property website</a> : null}
                 <Button size="sm" variant="ghost" className="mt-2" aria-label={`Remove ${u.building} from Compare`} onClick={() => toggleCompare(u.id)}><X size={14} />Remove</Button>
               </th>)}
             </tr>
@@ -360,8 +364,8 @@ function SummaryCard({ unit, all }: { unit: Unit; all: Unit[] }) {
   const questions: string[] = [];
 
   const cheapest = all.reduce((a, b) => (cost(a).leaseAverage <= cost(b).leaseAverage ? a : b));
-  const largest = all.reduce((a, b) => (a.sqft >= b.sqft ? a : b));
-  const fastest = all.reduce((a, b) => (a.commuteMin <= b.commuteMin ? a : b));
+  const largest = all.reduce((a, b) => ((a.sqft ?? -1) >= (b.sqft ?? -1) ? a : b));
+  const fastest = all.reduce((a, b) => ((a.commuteMin ?? Infinity) <= (b.commuteMin ?? Infinity) ? a : b));
 
   if (cheapest.id === unit.id)
     strengths.push("Lowest lease-average monthly cost of the units compared");
@@ -370,8 +374,8 @@ function SummaryCard({ unit, all }: { unit: Unit; all: Unit[] }) {
       `Costs about ${money(cost(unit).leaseAverage - cost(cheapest).leaseAverage, true)} more per month on average than ${cheapest.building}`,
     );
   if (largest.id === unit.id && all.length > 1) strengths.push("Most floor area");
-  if (fastest.id === unit.id && all.length > 1) strengths.push("Shortest estimated commute");
-  else if (all.length > 1)
+  if (fastest.id === unit.id && all.length > 1 && unit.commuteMin !== null) strengths.push("Shortest estimated commute");
+  else if (all.length > 1 && unit.commuteMin !== null && fastest.commuteMin !== null)
     tradeoffs.push(
       `Commute is ${unit.commuteMin - fastest.commuteMin} min longer than ${fastest.building}`,
     );

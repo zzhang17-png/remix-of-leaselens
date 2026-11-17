@@ -483,7 +483,7 @@ function ApplyDialog({ unitId, onClose }: { unitId: string; onClose: () => void 
       ) : (
         <div className="space-y-3 text-sm">
           <p>
-            In a real app this is where you would be handed off to {unit.management.manager}'s
+            In a real app this is where you would be handed off to {unit.management?.manager ?? unit.building}'s
             application.
           </p>
           <p className="text-muted-foreground">

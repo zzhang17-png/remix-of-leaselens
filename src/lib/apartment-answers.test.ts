@@ -44,7 +44,7 @@ describe('grounded apartment questions', () => {
   });
   it('retrieves the lowest estimated total from all listings, not only the discussed home', () => {
     const result = answer('Which apartment has the lowest actual monthly cost?');
-    const ordered = [...units].sort((a, b) => a.cost.rent + a.cost.requiredFees + a.cost.utilities + a.cost.insurance - b.cost.rent - b.cost.requiredFees - b.cost.utilities - b.cost.insurance);
+    const ordered = [...units].sort((a, b) => a.cost.rent! + a.cost.requiredFees! + a.cost.utilities! + a.cost.insurance! - b.cost.rent! - b.cost.requiredFees! - b.cost.utilities! - b.cost.insurance!);
     expect(result?.unitIds[0]).toBe(ordered[0]?.id);
     expect(result?.unitIds[0]).not.toBe('olive-306');
   });

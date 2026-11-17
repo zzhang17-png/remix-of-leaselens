@@ -147,8 +147,8 @@ describe("deterministic apartment requirements", () => {
   it("ranks afternoon light using the existing simulation", () => {
     const source = [make("East"), make("West", { orientation: "west" })];
     const result = searchApartments(source, criteriaSchema.parse({ sunlight: "afternoon" }));
-    expect(lightOf(source[1] ?? make("Fallback")).afternoon).toBeGreaterThan(
-      lightOf(source[0] ?? make("Fallback")).afternoon,
+    expect(lightOf(source[1] ?? make("Fallback"))!.afternoon).toBeGreaterThan(
+      lightOf(source[0] ?? make("Fallback"))!.afternoon,
     );
     expect(result.matches[0]?.unit.id).toBe("West");
   });

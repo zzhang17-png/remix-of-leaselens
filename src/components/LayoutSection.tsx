@@ -342,7 +342,7 @@ function RoomIllustration({ room, tone }: { room: string; tone: number }) {
 }
 
 function WindowView({ unit, wall }: { unit: Unit; wall: string }) {
-  const high = unit.floor >= 6;
+  const high = unit.floor !== null && unit.floor >= 6;
   const blocked = unit.obstructed && wall === unit.orientation;
   return (
     <svg viewBox="0 0 400 200" className="w-full" role="img" aria-label="Illustrative window view">

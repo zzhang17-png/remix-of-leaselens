@@ -77,7 +77,9 @@ export function computeSun(scenario: SunScenario, wall: Orientation): SunState {
   };
 }
 
-export function scenarioFromUnit(unit: Unit): SunScenario {
+/** Null when the listing lacks orientation, floor, or obstruction facts: the simulation cannot run honestly. */
+export function scenarioFromUnit(unit: Unit): SunScenario | null {
+  if (unit.orientation === null || unit.floor === null || unit.obstructed === null) return null;
   return {
     time: 10,
     season: "spring",

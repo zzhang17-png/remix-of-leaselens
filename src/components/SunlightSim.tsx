@@ -44,9 +44,24 @@ function lightPolygon(wall: Orientation, drift: number, depth: number): string {
 }
 
 export function SunlightSim({ unit }: { unit: Unit }) {
+  const base = scenarioFromUnit(unit);
+  if (!base) {
+    return (
+      <section className="surface p-4 text-sm text-muted-foreground" aria-label="Sunlight not measured">
+        <h3 className="font-semibold text-foreground">Sunlight not measured</h3>
+        <p className="mt-1">
+          The official listing does not provide the orientation, floor, and obstruction facts needed for this simulation.
+          No light estimate is shown.
+        </p>
+      </section>
+    );
+  }
+  return <SunlightSimulation unit={unit} base={base} />;
+}
+
+function SunlightSimulation({ unit, base }: { unit: Unit; base: SunScenario }) {
   const { state, setScenario, useScenarioInCompare, addObservation, removeObservation, addConcern } =
     useStore();
-  const base = useMemo(() => scenarioFromUnit(unit), [unit]);
   const scenario = state.sunScenarios[unit.id] ?? base;
   const [editing, setEditing] = useState(false);
   const [recording, setRecording] = useState(false);

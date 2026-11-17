@@ -34,14 +34,16 @@ export interface Match {
   tradeoffs: string[];
   unknowns: string[];
   cost: ReturnType<typeof computeCost>;
-  light: { morning: number; afternoon: number; daytime: number };
+  /** null = sunlight not measured for this listing */
+  light: { morning: number; afternoon: number; daytime: number } | null;
 }
 export interface SearchOutcome {
   matches: Match[];
   excluded: { id: string; building: string; reasons: string[] }[];
 }
 
-export function lightOf(unit: Unit, scenario = scenarioFromUnit(unit)) {
+export function lightOf(unit: Unit, scenario: SunScenario | null | undefined = scenarioFromUnit(unit)) {
+  if (!scenario) return null;
   const intensity = (time: number) =>
     computeSun({ ...scenario, time }, scenario.orientation).intensity;
   return {
@@ -95,11 +97,19 @@ export function searchApartments(
       );
     if (criteria.beds !== null && unit.beds !== criteria.beds)
       violations.push("Bedroom count does not match");
-    if (criteria.baths !== null && unit.baths < criteria.baths)
-      violations.push("Not enough bathrooms");
-    if (unit.sqft < criteria.minSize) violations.push("Below minimum floor area");
-    if (criteria.commuteMax !== null && unit.commuteMin > criteria.commuteMax)
-      violations.push("Estimated demo-workplace commute exceeds limit");
+    // Unknown (null) facts are never violations and never zero: they become unknowns to verify.
+    if (criteria.baths !== null) {
+      if (unit.baths === null) unknowns.push("Bathroom count not listed");
+      else if (unit.baths < criteria.baths) violations.push("Not enough bathrooms");
+    }
+    if (unit.sqft === null) {
+      if (criteria.minSize > 0) unknowns.push("Floor area not listed; minimum size not confirmed");
+    } else if (unit.sqft < criteria.minSize) violations.push("Below minimum floor area");
+    if (criteria.commuteMax !== null) {
+      if (unit.commuteMin === null) unknowns.push("Commute time not verified (no routing data)");
+      else if (unit.commuteMin > criteria.commuteMax)
+        violations.push("Estimated demo-workplace commute exceeds limit");
+    }
     const policy = unit.petPolicy.toLowerCase();
     if (criteria.pet !== "any") {
       if (policy === "unknown") {
@@ -115,7 +125,7 @@ export function searchApartments(
     if (criteria.parking) {
       if (/no parking|not available/.test(unit.parkingPolicy.toLowerCase()))
         violations.push("No parking available");
-      else if (/waitlist|first-come|unknown/.test(unit.parkingPolicy.toLowerCase()))
+      else if (/waitlist|first-come|unknown|not listed/.test(unit.parkingPolicy.toLowerCase()))
         unknowns.push(`Parking is not guaranteed: ${unit.parkingPolicy}`);
       else reasons.push(unit.parkingPolicy);
     }
@@ -155,6 +165,10 @@ export function searchApartments(
         reasons.push(`${money(cost.leaseAverage, true)} lease-average monthly estimate`);
       }
       if (priority === "light") {
+        if (light === null) {
+          unknowns.push("Sunlight not measured for this listing; light preference not scored");
+          continue;
+        }
         const level =
           criteria.sunlight === "morning"
             ? light.morning
@@ -176,12 +190,19 @@ export function searchApartments(
         unknowns.push("Quietness is not measured; no report does not prove quiet");
       }
       if (priority === "space") {
-        factors.push(unit.sqft / Math.max(...source.map((u) => u.sqft)));
-        reasons.push(`${unit.sqft} sq ft`);
+        if (unit.sqft === null) unknowns.push("Floor area not listed; space preference not scored");
+        else {
+          const largest = Math.max(...source.flatMap((u) => (u.sqft === null ? [] : [u.sqft])));
+          factors.push(unit.sqft / largest);
+          reasons.push(`${unit.sqft} sq ft`);
+        }
       }
       if (priority === "commute") {
-        factors.push(Math.max(0, 1 - unit.commuteMin / 60));
-        reasons.push(`${unit.commuteMin}-minute estimated commute to demo workplace`);
+        if (unit.commuteMin === null) unknowns.push("Commute not verified; commute preference not scored");
+        else {
+          factors.push(Math.max(0, 1 - unit.commuteMin / 60));
+          reasons.push(`${unit.commuteMin}-minute estimated commute to demo workplace`);
+        }
       }
       if (priority === "walkability") {
         const distance = Math.min(
@@ -196,9 +217,13 @@ export function searchApartments(
     if (unit.obstructed) tradeoffs.push("Main windows face a nearby building");
     if (criteria.lifestyle.length)
       unknowns.push(`Lifestyle preferences require confirmation: ${criteria.lifestyle.join(", ")}`);
-    if (unit.management.source === "Not yet verified")
+    if (unit.management === null || unit.management.source === "Not yet verified")
       unknowns.push("Management details not verified");
-    unknowns.push("Availability is demo information, not a live vacancy check");
+    unknowns.push(
+      unit.dataSource === "official"
+        ? "Availability is from the official listing snapshot, not a live vacancy check"
+        : "Availability is demo information, not a live vacancy check",
+    );
     // Score = 60% eligible hard-fit baseline + 40% average requested soft alignment,
     // minus 5 points per unresolved non-availability question, capped at 20.
     const alignment = factors.length ? factors.reduce((a, b) => a + b, 0) / factors.length : 1;
@@ -218,7 +243,7 @@ export function searchApartments(
     criteria.sort === "cost"
       ? a.cost.leaseAverage - b.cost.leaseAverage
       : criteria.sort === "size"
-        ? b.unit.sqft - a.unit.sqft
+        ? (b.unit.sqft ?? -1) - (a.unit.sqft ?? -1)
         : b.score - a.score || a.cost.monthlyTotal - b.cost.monthlyTotal,
   );
   return { matches, excluded };

@@ -38,10 +38,22 @@ export function computeCost(
   const o = a.overrides ?? {};
   const unknowns: string[] = [];
 
-  const rent = o.rent ?? profile.rent;
-  const requiredFees = o.requiredFees ?? profile.requiredFees;
-  const utilities = o.utilities ?? profile.utilities;
-  const insurance = o.insurance ?? profile.insurance;
+  // Null means "not listed on the source". Each unknown component is recorded in
+  // `unknowns` and makes the breakdown incomplete; it is never treated as a verified zero.
+  const rentBase = o.rent ?? profile.rent;
+  const feesBase = o.requiredFees ?? profile.requiredFees;
+  const utilitiesBase = o.utilities ?? profile.utilities;
+  const insuranceBase = o.insurance ?? profile.insurance;
+
+  if (rentBase === null) unknowns.push("Base rent");
+  if (feesBase === null) unknowns.push("Required monthly fees");
+  if (utilitiesBase === null) unknowns.push("Utilities");
+  if (insuranceBase === null) unknowns.push("Insurance");
+
+  const rent = rentBase ?? 0;
+  const requiredFees = feesBase ?? 0;
+  const utilities = utilitiesBase ?? 0;
+  const insurance = insuranceBase ?? 0;
 
   const parkingBase = o.parking ?? num(profile.parking);
   const petBase = o.petRent ?? num(profile.petRent);
@@ -53,7 +65,9 @@ export function computeCost(
   const petRent = a.petOn ? (petBase ?? 0) : 0;
 
   const monthlyTotal = rent + requiredFees + parking + petRent + utilities + insurance;
-  const leaseMonths = a.leaseMonths ?? profile.leaseMonths;
+  const leaseMonthsBase = a.leaseMonths ?? profile.leaseMonths;
+  if (leaseMonthsBase === null) unknowns.push("Lease term");
+  const leaseMonths = leaseMonthsBase ?? 0;
 
   const timeline = Array.from({ length: leaseMonths }, (_, i) => {
     const month = i + 1;
@@ -65,10 +79,12 @@ export function computeCost(
   });
 
   const totalCredits = timeline.reduce((s, t) => s + t.credit, 0);
-  const leaseAverage = (monthlyTotal * leaseMonths - totalCredits) / leaseMonths;
+  const leaseAverage = leaseMonths > 0 ? (monthlyTotal * leaseMonths - totalCredits) / leaseMonths : monthlyTotal;
 
-  const moveInRefundable = profile.deposit.refundable;
-  const moveInNonRefundable = profile.deposit.nonrefundable;
+  if (profile.deposit.refundable === null) unknowns.push("Refundable deposit");
+  if (profile.deposit.nonrefundable === null) unknowns.push("Non-refundable deposit");
+  const moveInRefundable = profile.deposit.refundable ?? 0;
+  const moveInNonRefundable = profile.deposit.nonrefundable ?? 0;
 
   return {
     rent,
@@ -99,4 +115,15 @@ export function money(n: number, cents = false): string {
     minimumFractionDigits: cents ? 2 : 0,
     maximumFractionDigits: cents ? 2 : 0,
   });
+}
+
+/** Like money(), but an unknown (null) amount reads "Not listed" instead of a number. */
+export function moneyOrNA(n: number | null | undefined, cents = false): string {
+  return n === null || n === undefined ? "Not listed" : money(n, cents);
+}
+
+/** Minimum of the known values only; null when none are known. */
+export function minKnown(values: (number | null)[]): number | null {
+  const known = values.filter((v): v is number => v !== null);
+  return known.length ? Math.min(...known) : null;
 }

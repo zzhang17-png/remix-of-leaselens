@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { computeCost, defaultAssumptions, money } from "@/lib/cost";
+import { moneyOrNA, computeCost, defaultAssumptions, money } from "@/lib/cost";
 import { useStore } from "@/lib/store";
 import type { Unit } from "@/lib/types";
 import { Button, Pill } from "./ui";
@@ -47,7 +47,7 @@ export function UnitCard({
           width={1280}
           height={864}
           className="aspect-[16/10] w-full object-cover"
-        /><span className="absolute left-3 top-3 rounded-full bg-card/95 px-2 py-1 text-[10px] font-medium text-muted-foreground">Demo Data</span></div>
+        /><span className="absolute left-3 top-3 rounded-full bg-card/95 px-2 py-1 text-[10px] font-medium text-muted-foreground">{unit.dataSource === "official" ? "Official listing" : "Demo Data"}</span></div>
       </Link>
       <div className="space-y-3 p-4">
         {match && (
@@ -69,7 +69,7 @@ export function UnitCard({
             <p className="truncate text-sm text-muted-foreground">{unit.neighborhood}</p>
           </div>
           <div className="text-right">
-            <p className="text-base font-semibold tnum">{money(unit.cost.rent)}</p>
+            <p className="text-base font-semibold tnum">{moneyOrNA(unit.cost.rent)}</p>
             <p className="text-xs text-muted-foreground">base rent</p>
           </div>
         </div>
@@ -81,7 +81,7 @@ export function UnitCard({
 
         <div className="rounded-lg bg-muted px-3 py-2 text-sm">
           <span className="font-medium tnum">{money(cost.monthlyTotal)}</span>{" "}
-          <span className="text-muted-foreground">est. monthly total before concessions</span>
+          <span className="text-muted-foreground">{cost.incomplete && unit.dataSource === "official" ? "known monthly charges only (not a full total)" : "est. monthly total before concessions"}</span>
           {cost.incomplete ? (
             <span className="mt-1 block text-xs text-concern">Incomplete estimate</span>
           ) : null}

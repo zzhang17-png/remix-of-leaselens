@@ -72,12 +72,12 @@ function Discover() {
     const filtered = units.filter((u) => {
       const cost = computeCost(u.cost, state.costAssumptions[u.id] ?? defaultAssumptions);
       const price = priceBasis === "rent" ? u.cost.rent : cost.monthlyTotal;
-      if (price > maxPrice) return false;
+      if (price !== null && price > maxPrice) return false;
       if (q && !`${u.building} ${u.unit} ${u.neighborhood}`.toLowerCase().includes(q.toLowerCase()))
         return false;
       if (beds !== "any" && String(u.beds) !== beds) return false;
       if (baths !== "any" && String(u.baths) !== baths) return false;
-      if (u.sqft < minSize) return false;
+      if (u.sqft !== null && u.sqft < minSize) return false;
       if (pets === "allowed" && /unknown|no pets|not allowed/i.test(u.petPolicy)) return false;
       if (parking === "required" && (!u.parkingPolicy || /no parking|not available/i.test(u.parkingPolicy))) return false;
       if (amenity !== "any" && !u.amenities.includes(amenity)) return false;
@@ -97,8 +97,8 @@ function Discover() {
         if (p === "cost") s += weight * (4000 - cost.leaseAverage) * 0.01;
         if (p === "light") s += weight * (u.obstructed ? 0 : 6);
         if (p === "quiet") s += weight * (u.noiseNote ? 0 : 6);
-        if (p === "space") s += weight * (u.sqft / 120);
-        if (p === "commute") s += weight * ((45 - u.commuteMin) / 5);
+        if (p === "space" && u.sqft !== null) s += weight * (u.sqft / 120);
+        if (p === "commute" && u.commuteMin !== null) s += weight * ((45 - u.commuteMin) / 5);
         if (p === "walkability") s += weight * u.pois.length;
         if (p === "pets") s += weight * (u.petPolicy === "unknown" ? 0 : 6);
         if (p === "amenities") s += weight * u.amenities.length;
@@ -112,7 +112,7 @@ function Discover() {
           computeCost(a.cost, state.costAssumptions[a.id] ?? defaultAssumptions).leaseAverage -
           computeCost(b.cost, state.costAssumptions[b.id] ?? defaultAssumptions).leaseAverage
         );
-      if (sort === "size") return b.sqft - a.sqft;
+      if (sort === "size") return (b.sqft ?? -1) - (a.sqft ?? -1);
       return score(b) - score(a);
     });
   }, [

@@ -2,12 +2,19 @@ import juniperPhoto from "@/assets/juniper.jpg";
 import solanaPhoto from "@/assets/solana.jpg";
 import olivePhoto from "@/assets/olive.jpg";
 import { demoListings } from "./demo-listings";
+import pilotDataset from "../../data/real-dtla/pilot-buildings.json";
+import { realUnitsFromDataset, type PilotDataset } from "./real-data/adapter";
 import type { CommunityPost, Preferences, Unit } from "./types";
+
+/** Real-data mode is off unless VITE_REAL_DATA_ENABLED=true (e.g. `VITE_REAL_DATA_ENABLED=true bun run dev`). */
+export const REAL_DATA_ENABLED = import.meta.env?.["VITE_REAL_DATA_ENABLED"] === "true";
+/** Verified DTLA listings (unit-level, market-rate only). Built once from data/real-dtla. */
+export const realUnits: Unit[] = realUnitsFromDataset(pilotDataset as unknown as PilotDataset);
 
 export const DEMO_DESTINATION = "7th & Figueroa (demo workplace)";
 export const DEMO_COMMUTE_MODE = "transit";
 
-export const units: Unit[] = [
+const mockUnits: Unit[] = [
   {
     id: "juniper-512",
     building: "Juniper House",
@@ -266,6 +273,9 @@ export const units: Unit[] = [
   },
   ...demoListings,
 ];
+
+/** Active inventory: mock demo data by default, verified real data when REAL_DATA_ENABLED. */
+export const units: Unit[] = REAL_DATA_ENABLED ? realUnits : mockUnits;
 
 export function getUnit(id: string): Unit | undefined {
   return units.find((u) => u.id === id);

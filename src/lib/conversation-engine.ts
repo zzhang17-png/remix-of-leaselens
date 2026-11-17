@@ -21,7 +21,7 @@ export const emptyConversation = conversationSchema.parse({});
 export function personalizedSearch(source: Unit[], c: SearchCriteria, p: ConversationPreferences, assumptions: Record<string, CostAssumptions> = {}, scenarios: Record<string, SunScenario> = {}) {
   const usc = /usc|campus/i.test(c.location + c.lifestyle.join(' '));
   const outcome = searchApartments(source, { ...c, location: usc ? '' : c.location, commuteMax: null, priorities: c.priorities.filter(x => x !== 'commute') }, assumptions, scenarios);
-  const maxSpace = Math.max(1, ...source.map(u => u.sqft));
+  const maxSpace = Math.max(1, ...source.flatMap(u => u.sqft === null ? [] : [u.sqft]));
   outcome.matches = outcome.matches.filter(m => {
     if (p.quietRequired && /street noise|traffic noise|noisy/i.test(m.unit.noiseNote ?? '')) {
       outcome.excluded.push({ id: m.unit.id, building: m.unit.building, reasons: ['Reported noise conflicts with required quiet living'] });
@@ -29,20 +29,29 @@ export function personalizedSearch(source: Unit[], c: SearchCriteria, p: Convers
     }
     return true;
   }).map(m => {
-    const light = c.sunlight === 'afternoon' ? m.light.afternoon : c.sunlight === 'morning' ? m.light.morning : m.light.daytime;
+    const light = m.light === null ? null : c.sunlight === 'afternoon' ? m.light.afternoon : c.sunlight === 'morning' ? m.light.morning : m.light.daytime;
     const price = c.budgetBasis === 'rent' ? m.cost.rent : m.cost.monthlyTotal;
-    const budgetFit = c.budget ? Math.min(1, Math.max(0, 1 - price / c.budget) + .75) : .75;
+    // Unknown factors leave the weighting entirely; they are never scored as zero.
+    const budgetKnown = price !== null;
+    const budgetFit = c.budget && price !== null ? Math.min(1, Math.max(0, 1 - price / c.budget) + .75) : .75;
     // Destination-specific commute data is absent: omit that factor, not a fabricated neutral score.
     const lightWeight = p.lightFirst ? 50 : 20;
     const budgetWeight = p.lightFirst ? 20 : 35;
-    const otherFit = c.priorities.includes('space') ? m.unit.sqft / maxSpace : .75;
-    const weights = budgetWeight + (c.sunlight !== 'any' || c.priorities.includes('light') ? lightWeight : 0) + 15;
-    const weighted = (budgetWeight * budgetFit + (weights > budgetWeight + 15 ? lightWeight * light : 0) + 15 * otherFit) / weights;
+    const spaceRequested = c.priorities.includes('space');
+    const otherFit = spaceRequested ? (m.unit.sqft ?? 0) / maxSpace : .75;
+    const spaceWeight = spaceRequested && m.unit.sqft === null ? 0 : 15;
+    const lightRequested = c.sunlight !== 'any' || c.priorities.includes('light');
+    const lightPart = lightRequested && light !== null ? lightWeight : 0;
+    const budgetPart = budgetKnown || !c.budget ? budgetWeight : 0;
+    const weights = budgetPart + lightPart + spaceWeight;
+    const weighted = weights === 0 ? 0 : (budgetPart * budgetFit + lightPart * (light ?? 0) + spaceWeight * otherFit) / weights;
     const unknowns = [...m.unknowns];
+    if (light === null && lightRequested && !unknowns.some(x => /Sunlight/.test(x))) unknowns.push('Sunlight not measured for this listing');
+    if (price === null && c.budget) unknowns.push('Price not listed; budget fit not scored');
     if (usc) unknowns.unshift('USC proximity and commute estimate unavailable; neighborhood data is not campus routing');
     if (p.quietRequired && !unknowns.some(x => /Quietness/.test(x))) unknowns.push('Required quiet living remains unverified; check during a personal visit');
     return { ...m, score: Math.round(Math.max(0, weighted * 100 - Math.min(15, (unknowns.length - 1) * 3))), unknowns };
-  }).sort((a, b) => c.sort === 'cost' ? a.cost.monthlyTotal - b.cost.monthlyTotal : c.sort === 'size' ? b.unit.sqft - a.unit.sqft : b.score - a.score || a.cost.monthlyTotal - b.cost.monthlyTotal);
+  }).sort((a, b) => c.sort === 'cost' ? a.cost.monthlyTotal - b.cost.monthlyTotal : c.sort === 'size' ? (b.unit.sqft ?? -1) - (a.unit.sqft ?? -1) : b.score - a.score || a.cost.monthlyTotal - b.cost.monthlyTotal);
   return outcome;
 }
 

@@ -4,7 +4,7 @@ import { PropertyVisits } from "@/components/DemoCalendarPanel";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useState } from "react";
 import { getUnit, units } from "@/lib/data";
-import { computeCost, defaultAssumptions, money } from "@/lib/cost";
+import { computeCost, defaultAssumptions, money, moneyOrNA } from "@/lib/cost";
 import { useStore } from "@/lib/store";
 import { SunlightSim, ConcernDialog } from "@/components/SunlightSim";
 import { TrueCost } from "@/components/TrueCost";
@@ -108,8 +108,10 @@ function UnitPage() {
           </div>
           <div className="unit-actions space-y-3">
             <div className="rounded-xl bg-secondary p-3 text-right">
-              <p className="text-xl font-semibold tnum">{money(unit.cost.rent)}</p>
+              <p className="text-xl font-semibold tnum">{moneyOrNA(unit.cost.rent)}</p>
               <p className="text-xs text-muted-foreground">base rent</p>
+              {unit.priceBasis ? <p className="mt-1 text-xs text-muted-foreground">{unit.priceBasis}</p> : null}
+              {unit.officialUrl ? <a className="mt-2 inline-block text-xs font-medium underline" href={unit.officialUrl} target="_blank" rel="noopener noreferrer">View the official property website</a> : null}
               <p className="mt-1 font-medium tnum">{money(cost.monthlyTotal)}</p>
               <p className="text-xs text-muted-foreground">monthly total before concessions</p>
             </div>
@@ -222,13 +224,17 @@ function Overview({ unitId, onConcern }: { unitId: string; onConcern: () => void
           <Row label="Estimated sunlight" value={unit.sunlightSummary} source="Estimated" />
           <Row
             label="Noise"
-            value={unit.noiseNote ?? "Nothing reported"}
+            value={unit.noiseNote ?? (unit.dataSource === "official" ? "Not measured for this listing" : "Nothing reported")}
             source={unit.noiseNote ? "Resident-reported" : "Not yet verified"}
           />
           <Row
             label="Commute"
-            value={`about ${unit.commuteMin} min by transit to ${state.preferences.destination}`}
-            source="Estimated"
+            value={
+              unit.commuteMin === null
+                ? "Not verified (no routing data for this listing)"
+                : `about ${unit.commuteMin} min by transit to ${state.preferences.destination}`
+            }
+            source={unit.commuteMin === null ? "Not yet verified" : "Estimated"}
           />
         </dl>
         <Button className="mt-3" size="sm" variant="danger" onClick={onConcern}>
@@ -238,7 +244,7 @@ function Overview({ unitId, onConcern }: { unitId: string; onConcern: () => void
       <div className="surface p-4">
         <h2 className="font-semibold">Cost at a glance</h2>
         <dl className="mt-2 space-y-2 text-sm">
-          <Row label="Base rent" value={money(unit.cost.rent)} source="Property-provided" />
+          <Row label="Base rent" value={moneyOrNA(unit.cost.rent)} source="Property-provided" />
           <Row
             label="Monthly total before concessions"
             value={money(cost.monthlyTotal)}
@@ -294,7 +300,12 @@ function BuildingSection({ unitId }: { unitId: string }) {
         </dl>
       </div>
       <div className="space-y-4">
-        <div className="surface p-4">
+        {m === null ? (
+          <div className="surface p-4">
+          <h2 className="font-semibold">Who manages this property?</h2>
+          <p className="mt-2 text-sm text-muted-foreground">Management and ownership are not listed on the official page.</p>
+        </div>
+        ) : (<div className="surface p-4">
           <h2 className="font-semibold">Who manages this property?</h2>
           <dl className="mt-2 space-y-2 text-sm">
             <Row label="Owner" value={m.owner} source={m.source} />
@@ -308,7 +319,7 @@ function BuildingSection({ unitId }: { unitId: string }) {
           <p className="mt-2 text-xs text-muted-foreground">
             As of {m.date}. Portfolio size does not imply quality of management.
           </p>
-        </div>
+        </div>)}
         <div className="surface p-4">
           <h2 className="font-semibold">Resident reviews</h2>
           <ul className="mt-3 space-y-3">
@@ -405,7 +416,7 @@ export function NotInterestedDialog({ unitId, onClose }: { unitId: string; onClo
   const unit = units.find((u) => u.id === unitId)!;
   const { setStatus, toast, update, state } = useStore();
   const [message, setMessage] = useState(
-    `Hi ${unit.management.manager} team,\n\nThank you for the information about ${unit.building} unit ${unit.unit}. I've decided to look at other options for now. I appreciate your time.\n\nBest regards`,
+    `Hi ${unit.management?.manager ?? unit.building} team,\n\nThank you for the information about ${unit.building} unit ${unit.unit}. I've decided to look at other options for now. I appreciate your time.\n\nBest regards`,
   );
   const [sent, setSent] = useState(false);
 
