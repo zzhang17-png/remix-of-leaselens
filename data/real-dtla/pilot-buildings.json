@@ -34,16 +34,24 @@
   },
   "summary": {
     "candidates_examined": 31,
-    "passes_minimum": 20,
+    "passes_minimum": 19,
     "by_status": {
       "passes_featured_unit": 7,
       "passes_featured_unit_stale_page_footer": 1,
       "passes_floor_plan_starting": 3,
-      "passes_unit_rows": 9
+      "passes_unit_rows": 8
     },
-    "excluded_or_pending": 11,
+    "excluded_or_pending": 12,
     "target": 20,
-    "shortfall": 0
+    "shortfall": 1,
+    "final_check_2026_11_16": {
+      "qualifying": 19,
+      "pending_dtla_boundary": [
+        "Jia Apartments"
+      ],
+      "note": "Jia Apartments moved to pending after boundary check (see excluded_or_pending)."
+    },
+    "qualifying": 19
   },
   "buildings": [
     {
@@ -204,7 +212,22 @@
       "sources": [
         "https://www.avaloncommunities.com/california/los-angeles-apartments/ava-arts-district/"
       ],
-      "collected_at": "2026-11-16"
+      "collected_at": "2026-11-16",
+      "image_coverage": {
+        "exterior_or_cover": 2,
+        "interior": 0,
+        "amenity": 1,
+        "floor_plan": 5,
+        "rendering": 1,
+        "unlabeled": 80,
+        "usage_permission": "unknown (metadata only)",
+        "note": "Metadata in data/real-dtla/image-metadata.json. Nothing downloaded or embedded."
+      },
+      "validation": {
+        "coordinates_check": "bounding-box check only (no second source)",
+        "dtla_boundary": "Arts District: between Alameda St and LA River per sources; user-named neighborhood",
+        "price_staleness": "no as-of date on page; collected 2026-11-16"
+      }
     },
     {
       "building_id": "dtla-ava-little-tokyo",
@@ -358,7 +381,22 @@
         "https://www.avaloncommunities.com/california/los-angeles-apartments/ava-little-tokyo/"
       ],
       "collected_at": "2026-11-16",
-      "verification_notes": "Amenity items partly from a model summary of the truncated section (79% read)."
+      "verification_notes": "Amenity items partly from a model summary of the truncated section (79% read).",
+      "image_coverage": {
+        "exterior_or_cover": 0,
+        "interior": 0,
+        "amenity": 1,
+        "floor_plan": 4,
+        "rendering": 0,
+        "unlabeled": 12,
+        "usage_permission": "unknown (metadata only)",
+        "note": "Metadata in data/real-dtla/image-metadata.json. Nothing downloaded or embedded."
+      },
+      "validation": {
+        "coordinates_check": "bounding-box check only (no second source)",
+        "dtla_boundary": "neighborhood recognized as DTLA; planning-polygon check not performed",
+        "price_staleness": "no as-of date on page; collected 2026-11-16"
+      }
     },
     {
       "building_id": "dtla-hikari",
@@ -505,7 +543,22 @@
       "sources": [
         "https://www.equityapartments.com/los-angeles/little-tokyo/hikari-apartments"
       ],
-      "collected_at": "2026-11-16"
+      "collected_at": "2026-11-16",
+      "image_coverage": {
+        "exterior_or_cover": 1,
+        "interior": 10,
+        "amenity": 0,
+        "floor_plan": 0,
+        "rendering": 0,
+        "unlabeled": 5,
+        "usage_permission": "unknown (metadata only)",
+        "note": "Metadata in data/real-dtla/image-metadata.json. Nothing downloaded or embedded."
+      },
+      "validation": {
+        "coordinates_check": "bounding-box check only (no second source)",
+        "dtla_boundary": "neighborhood recognized as DTLA; planning-polygon check not performed",
+        "price_staleness": "no as-of date on page; collected 2026-11-16"
+      }
     },
     {
       "building_id": "dtla-sakura-crossing",
@@ -709,7 +762,22 @@
       "sources": [
         "https://www.equityapartments.com/los-angeles/little-tokyo/sakura-crossing-apartments"
       ],
-      "collected_at": "2026-11-16"
+      "collected_at": "2026-11-16",
+      "image_coverage": {
+        "exterior_or_cover": 2,
+        "interior": 10,
+        "amenity": 0,
+        "floor_plan": 0,
+        "rendering": 0,
+        "unlabeled": 4,
+        "usage_permission": "unknown (metadata only)",
+        "note": "Metadata in data/real-dtla/image-metadata.json. Nothing downloaded or embedded."
+      },
+      "validation": {
+        "coordinates_check": "bounding-box check only (no second source)",
+        "dtla_boundary": "neighborhood recognized as DTLA; planning-polygon check not performed",
+        "price_staleness": "no as-of date on page; collected 2026-11-16"
+      }
     },
     {
       "building_id": "dtla-artisan-on-2nd",
@@ -865,176 +933,22 @@
       "sources": [
         "https://www.equityapartments.com/los-angeles/arts-district/artisan-on-2nd-apartments"
       ],
-      "collected_at": "2026-11-16"
-    },
-    {
-      "building_id": "dtla-jia",
-      "name": "Jia Apartments",
-      "status": "passes_unit_rows",
-      "official_website": "https://www.equityapartments.com/los-angeles/chinatown/jia-apartments",
-      "address": {
-        "street": "639 N. Broadway",
-        "city": "Los Angeles",
-        "state": "CA",
-        "zip": "90012",
-        "verification": "official_page_direct",
-        "evidence": "Page <title> and body: '639 N. Broadway Los Angeles CA 90012'."
-      },
-      "neighborhood": {
-        "value": "Chinatown",
-        "verification": "official_page_direct",
-        "dtla_judgment": "Chinatown is a recognized Downtown LA neighborhood (your list). Planning-boundary check not performed."
-      },
-      "coordinates": {
-        "latitude": 34.05986,
-        "longitude": -118.239986,
-        "verification": "official_page_direct"
-      },
-      "floor_plan_starting_from": [
-        {
-          "type": "Studio",
-          "price": 1796,
-          "price_type": "floor_plan_starting_from"
-        },
-        {
-          "type": "1 bedroom",
-          "price": 2180,
-          "price_type": "floor_plan_starting_from"
-        },
-        {
-          "type": "2 bedroom",
-          "price": 3309,
-          "price_type": "floor_plan_starting_from"
-        }
-      ],
-      "unit_listings": [
-        {
-          "beds": 0,
-          "baths": 1,
-          "sqft": 653,
-          "floor": "2",
-          "lease_months": 12,
-          "price": 1807,
-          "price_type": "listed_rent_basis_not_stated_on_page",
-          "available": "12/4/2026",
-          "verification": "official_page_direct",
-          "source": "https://www.equityapartments.com/los-angeles/chinatown/jia-apartments"
-        },
-        {
-          "beds": 0,
-          "baths": 1,
-          "sqft": 645,
-          "floor": "4",
-          "lease_months": 12,
-          "price": 1903,
-          "price_type": "listed_rent_basis_not_stated_on_page",
-          "available": "11/17/2026",
-          "verification": "official_page_direct",
-          "source": "https://www.equityapartments.com/los-angeles/chinatown/jia-apartments"
-        },
-        {
-          "beds": 0,
-          "baths": 1,
-          "sqft": 652,
-          "floor": "3",
-          "lease_months": 12,
-          "price": 1904,
-          "price_type": "listed_rent_basis_not_stated_on_page",
-          "available": "12/23/2026",
-          "verification": "official_page_direct",
-          "source": "https://www.equityapartments.com/los-angeles/chinatown/jia-apartments"
-        },
-        {
-          "beds": 1,
-          "baths": 1,
-          "sqft": 686,
-          "floor": "4",
-          "lease_months": 12,
-          "price": 2180,
-          "price_type": "listed_rent_basis_not_stated_on_page",
-          "available": "11/17/2026",
-          "verification": "official_page_direct",
-          "source": "https://www.equityapartments.com/los-angeles/chinatown/jia-apartments"
-        },
-        {
-          "beds": 1,
-          "baths": 1,
-          "sqft": 700,
-          "floor": "5",
-          "lease_months": 12,
-          "price": 2222,
-          "price_type": "listed_rent_basis_not_stated_on_page",
-          "available": "11/17/2026",
-          "verification": "official_page_direct",
-          "source": "https://www.equityapartments.com/los-angeles/chinatown/jia-apartments"
-        },
-        {
-          "beds": 1,
-          "baths": 1,
-          "sqft": 686,
-          "floor": "5",
-          "lease_months": 12,
-          "price": 2229,
-          "price_type": "listed_rent_basis_not_stated_on_page",
-          "available": "11/17/2026",
-          "verification": "official_page_direct",
-          "source": "https://www.equityapartments.com/los-angeles/chinatown/jia-apartments"
-        },
-        {
-          "beds": 1,
-          "baths": 1,
-          "sqft": 712,
-          "floor": "5",
-          "lease_months": 12,
-          "price": 2298,
-          "price_type": "listed_rent_basis_not_stated_on_page",
-          "available": "11/17/2026",
-          "verification": "official_page_direct",
-          "source": "https://www.equityapartments.com/los-angeles/chinatown/jia-apartments"
-        },
-        {
-          "beds": 2,
-          "baths": 2,
-          "sqft": 1113,
-          "floor": "5",
-          "lease_months": 12,
-          "price": 3309,
-          "price_type": "listed_rent_basis_not_stated_on_page",
-          "available": "11/17/2026",
-          "verification": "official_page_direct",
-          "source": "https://www.equityapartments.com/los-angeles/chinatown/jia-apartments"
-        }
-      ],
-      "availability": {
-        "value": "8 unit tiles on page",
-        "as_of": "2026-11-16"
-      },
-      "income_restricted_units": [],
-      "amenities": null,
-      "parking_policy": {
-        "value": null,
-        "status": "not_extracted"
-      },
-      "pet_policy": {
-        "value": null,
-        "status": "not_extracted"
-      },
-      "fees": {
-        "value": null,
-        "status": "not_extracted"
-      },
-      "missing_fields": [
-        "amenities",
-        "parking_policy",
-        "pet_policy",
-        "fees",
-        "year_built"
-      ],
-      "sources": [
-        "https://www.equityapartments.com/los-angeles/chinatown/jia-apartments"
-      ],
       "collected_at": "2026-11-16",
-      "extraction_note": "Unit tiles and headline prices read from raw HTML; amenity and policy text not yet extracted."
+      "image_coverage": {
+        "exterior_or_cover": 1,
+        "interior": 12,
+        "amenity": 0,
+        "floor_plan": 0,
+        "rendering": 0,
+        "unlabeled": 4,
+        "usage_permission": "unknown (metadata only)",
+        "note": "Metadata in data/real-dtla/image-metadata.json. Nothing downloaded or embedded."
+      },
+      "validation": {
+        "coordinates_check": "bounding-box check only (no second source)",
+        "dtla_boundary": "Arts District: between Alameda St and LA River per sources; user-named neighborhood",
+        "price_staleness": "no as-of date on page; collected 2026-11-16"
+      }
     },
     {
       "building_id": "dtla-milano-lofts",
@@ -1156,7 +1070,22 @@
         "https://www.equityapartments.com/los-angeles/financial-district/milano-lofts-apartments"
       ],
       "collected_at": "2026-11-16",
-      "correction": "Earlier v0.2 recorded 1 bedroom $1,955+ and 2 bedroom $2,460+. Those values came from the nearby-properties block and are removed. The page shows both as 'Coming soon'."
+      "correction": "Earlier v0.2 recorded 1 bedroom $1,955+ and 2 bedroom $2,460+. Those values came from the nearby-properties block and are removed. The page shows both as 'Coming soon'.",
+      "image_coverage": {
+        "exterior_or_cover": 2,
+        "interior": 11,
+        "amenity": 0,
+        "floor_plan": 0,
+        "rendering": 0,
+        "unlabeled": 4,
+        "usage_permission": "unknown (metadata only)",
+        "note": "Metadata in data/real-dtla/image-metadata.json. Nothing downloaded or embedded."
+      },
+      "validation": {
+        "coordinates_check": "bounding-box check only (no second source)",
+        "dtla_boundary": "neighborhood recognized as DTLA; planning-polygon check not performed",
+        "price_staleness": "Headline studio $1,780 conflicts with unit tiles from $1,985."
+      }
     },
     {
       "building_id": "dtla-pegasus",
@@ -1469,7 +1398,22 @@
       "sources": [
         "https://www.equityapartments.com/los-angeles/financial-district/pegasus-apartments"
       ],
-      "collected_at": "2026-11-16"
+      "collected_at": "2026-11-16",
+      "image_coverage": {
+        "exterior_or_cover": 3,
+        "interior": 10,
+        "amenity": 0,
+        "floor_plan": 0,
+        "rendering": 0,
+        "unlabeled": 4,
+        "usage_permission": "unknown (metadata only)",
+        "note": "Metadata in data/real-dtla/image-metadata.json. Nothing downloaded or embedded."
+      },
+      "validation": {
+        "coordinates_check": "bounding-box check only (no second source)",
+        "dtla_boundary": "neighborhood recognized as DTLA; planning-polygon check not performed",
+        "price_staleness": "no as-of date on page; collected 2026-11-16"
+      }
     },
     {
       "building_id": "dtla-stoa",
@@ -1650,7 +1594,22 @@
       "sources": [
         "https://www.equityapartments.com/los-angeles/little-tokyo/stoa-apartments"
       ],
-      "collected_at": "2026-11-16"
+      "collected_at": "2026-11-16",
+      "image_coverage": {
+        "exterior_or_cover": 2,
+        "interior": 10,
+        "amenity": 0,
+        "floor_plan": 49,
+        "rendering": 0,
+        "unlabeled": 4,
+        "usage_permission": "unknown (metadata only)",
+        "note": "Metadata in data/real-dtla/image-metadata.json. Nothing downloaded or embedded."
+      },
+      "validation": {
+        "coordinates_check": "bounding-box check only (no second source)",
+        "dtla_boundary": "neighborhood recognized as DTLA; planning-polygon check not performed",
+        "price_staleness": "no as-of date on page; collected 2026-11-16"
+      }
     },
     {
       "building_id": "dtla-south-park-by-windsor",
@@ -1746,7 +1705,22 @@
         "https://www.windsorcommunities.com/properties/south-park-by-windsor/",
         "https://windsorcommunities.com/properties/south-park-by-windsor/floorplans/"
       ],
-      "collected_at": "2026-11-16"
+      "collected_at": "2026-11-16",
+      "image_coverage": {
+        "exterior_or_cover": 3,
+        "interior": 0,
+        "amenity": 0,
+        "floor_plan": 0,
+        "rendering": 0,
+        "unlabeled": 0,
+        "usage_permission": "unknown (metadata only)",
+        "note": "Metadata in data/real-dtla/image-metadata.json. Nothing downloaded or embedded."
+      },
+      "validation": {
+        "coordinates_check": "bounding-box check only (no second source)",
+        "dtla_boundary": "neighborhood recognized as DTLA; planning-polygon check not performed",
+        "price_staleness": "Fee footnote dated Nov 17, 2026 (one day after collection)."
+      }
     },
     {
       "building_id": "dtla-olympic-by-windsor",
@@ -1818,7 +1792,22 @@
         "https://www.windsorcommunities.com/properties/olympic-by-windsor/",
         "https://windsorcommunities.com/properties/olympic-by-windsor/floorplans/"
       ],
-      "collected_at": "2026-11-16"
+      "collected_at": "2026-11-16",
+      "image_coverage": {
+        "exterior_or_cover": 1,
+        "interior": 1,
+        "amenity": 0,
+        "floor_plan": 0,
+        "rendering": 0,
+        "unlabeled": 0,
+        "usage_permission": "unknown (metadata only)",
+        "note": "Metadata in data/real-dtla/image-metadata.json. Nothing downloaded or embedded."
+      },
+      "validation": {
+        "coordinates_check": "bounding-box check only (no second source)",
+        "dtla_boundary": "neighborhood recognized as DTLA; planning-polygon check not performed",
+        "price_staleness": "no as-of date on page; collected 2026-11-16"
+      }
     },
     {
       "building_id": "dtla-renaissance-tower",
@@ -1894,7 +1883,22 @@
         "https://www.windsorcommunities.com/properties/renaissance-tower/floorplans/"
       ],
       "collected_at": "2026-11-16",
-      "verification_notes": "Floor-plan page has no static unit data (JavaScript-rendered)."
+      "verification_notes": "Floor-plan page has no static unit data (JavaScript-rendered).",
+      "image_coverage": {
+        "exterior_or_cover": 1,
+        "interior": 0,
+        "amenity": 0,
+        "floor_plan": 1,
+        "rendering": 0,
+        "unlabeled": 0,
+        "usage_permission": "unknown (metadata only)",
+        "note": "Metadata in data/real-dtla/image-metadata.json. Nothing downloaded or embedded."
+      },
+      "validation": {
+        "coordinates_check": "bounding-box check only (no second source)",
+        "dtla_boundary": "neighborhood recognized as DTLA; planning-polygon check not performed",
+        "price_staleness": "no as-of date on page; collected 2026-11-16"
+      }
     },
     {
       "building_id": "dtla-717-olympic",
@@ -1983,7 +1987,22 @@
         "https://www.greystar.com/s/los-angeles-ca"
       ],
       "collected_at": "2026-11-16",
-      "verification_notes": "Property page verified: 717 W Olympic Blvd, Los Angeles, CA 90015, with coordinates. Card shows 'from' prices (building-level) and one featured 1BR unit."
+      "verification_notes": "Property page verified: 717 W Olympic Blvd, Los Angeles, CA 90015, with coordinates. Card shows 'from' prices (building-level) and one featured 1BR unit.",
+      "image_coverage": {
+        "exterior_or_cover": 1,
+        "interior": 34,
+        "amenity": 0,
+        "floor_plan": 0,
+        "rendering": 0,
+        "unlabeled": 0,
+        "usage_permission": "unknown (metadata only)",
+        "note": "Metadata in data/real-dtla/image-metadata.json. Nothing downloaded or embedded."
+      },
+      "validation": {
+        "coordinates_check": "agrees with Greystar search JSON",
+        "dtla_boundary": "neighborhood recognized as DTLA; planning-polygon check not performed",
+        "price_staleness": "no as-of date on page; collected 2026-11-16"
+      }
     },
     {
       "building_id": "dtla-amp-lofts",
@@ -2058,7 +2077,22 @@
         "https://www.greystar.com/s/los-angeles-metro/little-tokyo-arts-district",
         "https://www.greystar.com/s/los-angeles-ca"
       ],
-      "collected_at": "2026-11-16"
+      "collected_at": "2026-11-16",
+      "image_coverage": {
+        "exterior_or_cover": 4,
+        "interior": 23,
+        "amenity": 0,
+        "floor_plan": 0,
+        "rendering": 0,
+        "unlabeled": 0,
+        "usage_permission": "unknown (metadata only)",
+        "note": "Metadata in data/real-dtla/image-metadata.json. Nothing downloaded or embedded."
+      },
+      "validation": {
+        "coordinates_check": "agrees with Greystar search JSON",
+        "dtla_boundary": "Arts District: between Alameda St and LA River per sources; user-named neighborhood",
+        "price_staleness": "no as-of date on page; collected 2026-11-16"
+      }
     },
     {
       "building_id": "dtla-aliso",
@@ -2133,7 +2167,22 @@
         "https://www.greystar.com/s/los-angeles-metro/little-tokyo-arts-district",
         "https://www.greystar.com/s/los-angeles-ca"
       ],
-      "collected_at": "2026-11-16"
+      "collected_at": "2026-11-16",
+      "image_coverage": {
+        "exterior_or_cover": 2,
+        "interior": 28,
+        "amenity": 0,
+        "floor_plan": 0,
+        "rendering": 0,
+        "unlabeled": 1,
+        "usage_permission": "unknown (metadata only)",
+        "note": "Metadata in data/real-dtla/image-metadata.json. Nothing downloaded or embedded."
+      },
+      "validation": {
+        "coordinates_check": "agrees with Greystar search JSON",
+        "dtla_boundary": "Arts District: between Alameda St and LA River per sources; user-named neighborhood",
+        "price_staleness": "no as-of date on page; collected 2026-11-16"
+      }
     },
     {
       "building_id": "dtla-alloy",
@@ -2208,7 +2257,22 @@
         "https://www.greystar.com/s/los-angeles-metro/little-tokyo-arts-district",
         "https://www.greystar.com/s/los-angeles-ca"
       ],
-      "collected_at": "2026-11-16"
+      "collected_at": "2026-11-16",
+      "image_coverage": {
+        "exterior_or_cover": 0,
+        "interior": 0,
+        "amenity": 0,
+        "floor_plan": 0,
+        "rendering": 28,
+        "unlabeled": 0,
+        "usage_permission": "unknown (metadata only)",
+        "note": "Metadata in data/real-dtla/image-metadata.json. Nothing downloaded or embedded."
+      },
+      "validation": {
+        "coordinates_check": "agrees with Greystar search JSON",
+        "dtla_boundary": "Arts District: between Alameda St and LA River per sources; user-named neighborhood",
+        "price_staleness": "no as-of date on page; collected 2026-11-16"
+      }
     },
     {
       "building_id": "dtla-the-eden",
@@ -2283,7 +2347,22 @@
         "https://www.greystar.com/s/los-angeles-metro/little-tokyo-arts-district",
         "https://www.greystar.com/s/los-angeles-ca"
       ],
-      "collected_at": "2026-11-16"
+      "collected_at": "2026-11-16",
+      "image_coverage": {
+        "exterior_or_cover": 0,
+        "interior": 1,
+        "amenity": 0,
+        "floor_plan": 0,
+        "rendering": 30,
+        "unlabeled": 0,
+        "usage_permission": "unknown (metadata only)",
+        "note": "Metadata in data/real-dtla/image-metadata.json. Nothing downloaded or embedded."
+      },
+      "validation": {
+        "coordinates_check": "agrees with Greystar search JSON",
+        "dtla_boundary": "neighborhood recognized as DTLA; planning-polygon check not performed",
+        "price_staleness": "no as-of date on page; collected 2026-11-16"
+      }
     },
     {
       "building_id": "dtla-thea-at-metropolis",
@@ -2358,7 +2437,22 @@
         "https://www.greystar.com/s/los-angeles-metro/little-tokyo-arts-district",
         "https://www.greystar.com/s/los-angeles-ca"
       ],
-      "collected_at": "2026-11-16"
+      "collected_at": "2026-11-16",
+      "image_coverage": {
+        "exterior_or_cover": 1,
+        "interior": 30,
+        "amenity": 0,
+        "floor_plan": 0,
+        "rendering": 0,
+        "unlabeled": 0,
+        "usage_permission": "unknown (metadata only)",
+        "note": "Metadata in data/real-dtla/image-metadata.json. Nothing downloaded or embedded."
+      },
+      "validation": {
+        "coordinates_check": "agrees with Greystar search JSON",
+        "dtla_boundary": "neighborhood recognized as DTLA; planning-polygon check not performed",
+        "price_staleness": "no as-of date on page; collected 2026-11-16"
+      }
     },
     {
       "building_id": "dtla-garey-building",
@@ -2434,7 +2528,22 @@
         "https://www.greystar.com/s/los-angeles-ca"
       ],
       "collected_at": "2026-11-16",
-      "verification_notes": "Earlier v0.2 excluded it for having no prices. The official search JSON now gives a 1BR unit price, so it is included as partial. The address comes from a delegated page read plus the JSON address."
+      "verification_notes": "Earlier v0.2 excluded it for having no prices. The official search JSON now gives a 1BR unit price, so it is included as partial. The address comes from a delegated page read plus the JSON address.",
+      "image_coverage": {
+        "exterior_or_cover": 1,
+        "interior": 31,
+        "amenity": 0,
+        "floor_plan": 0,
+        "rendering": 0,
+        "unlabeled": 0,
+        "usage_permission": "unknown (metadata only)",
+        "note": "Metadata in data/real-dtla/image-metadata.json. Nothing downloaded or embedded."
+      },
+      "validation": {
+        "coordinates_check": "agrees with Greystar search JSON",
+        "dtla_boundary": "Arts District: between Alameda St and LA River per sources; user-named neighborhood",
+        "price_staleness": "no as-of date on page; collected 2026-11-16"
+      }
     },
     {
       "building_id": "dtla-circa-la",
@@ -2511,10 +2620,201 @@
         "https://www.greystar.com/s/los-angeles-ca"
       ],
       "collected_at": "2026-11-16",
-      "verification_notes": "Floor-plan page footer says 'current as of May 25, 2025'. The search JSON featured unit (3BR) is treated as more recent. Only 3BR price coverage; the page's own rent figures are absent."
+      "verification_notes": "Floor-plan page footer says 'current as of May 25, 2025'. The search JSON featured unit (3BR) is treated as more recent. Only 3BR price coverage; the page's own rent figures are absent.",
+      "image_coverage": {
+        "exterior_or_cover": 1,
+        "interior": 22,
+        "amenity": 0,
+        "floor_plan": 0,
+        "rendering": 0,
+        "unlabeled": 0,
+        "usage_permission": "unknown (metadata only)",
+        "note": "Metadata in data/real-dtla/image-metadata.json. Nothing downloaded or embedded."
+      },
+      "validation": {
+        "coordinates_check": "agrees with Greystar search JSON",
+        "dtla_boundary": "neighborhood recognized as DTLA; planning-polygon check not performed",
+        "price_staleness": "Floor-plan page footer dated May 25, 2025. Search JSON price is newer but undated."
+      }
     }
   ],
   "excluded_or_pending": [
+    {
+      "name": "Jia Apartments",
+      "official_website": "https://www.equityapartments.com/los-angeles/chinatown/jia-apartments",
+      "address": "639 N. Broadway, Los Angeles, CA 90012",
+      "status": "pending_dtla_boundary",
+      "reason": "Chinatown. Address is on N. Broadway, and one source places Chinatown's north edge at North Broadway. Coordinates 34.05986, -118.239986. Unit data was captured (8 tiles) and is kept in the pending record. Needs a planning-boundary check before inclusion.",
+      "record": {
+        "building_id": "dtla-jia",
+        "name": "Jia Apartments",
+        "status": "pending_dtla_boundary",
+        "official_website": "https://www.equityapartments.com/los-angeles/chinatown/jia-apartments",
+        "address": {
+          "street": "639 N. Broadway",
+          "city": "Los Angeles",
+          "state": "CA",
+          "zip": "90012",
+          "verification": "official_page_direct",
+          "evidence": "Page <title> and body: '639 N. Broadway Los Angeles CA 90012'."
+        },
+        "neighborhood": {
+          "value": "Chinatown",
+          "verification": "official_page_direct",
+          "dtla_judgment": "PENDING. Address is on N. Broadway; one source places Chinatown's north edge at North Broadway. Not confirmed inside DTLA boundary, so not counted."
+        },
+        "coordinates": {
+          "latitude": 34.05986,
+          "longitude": -118.239986,
+          "verification": "official_page_direct"
+        },
+        "floor_plan_starting_from": [
+          {
+            "type": "Studio",
+            "price": 1796,
+            "price_type": "floor_plan_starting_from"
+          },
+          {
+            "type": "1 bedroom",
+            "price": 2180,
+            "price_type": "floor_plan_starting_from"
+          },
+          {
+            "type": "2 bedroom",
+            "price": 3309,
+            "price_type": "floor_plan_starting_from"
+          }
+        ],
+        "unit_listings": [
+          {
+            "beds": 0,
+            "baths": 1,
+            "sqft": 653,
+            "floor": "2",
+            "lease_months": 12,
+            "price": 1807,
+            "price_type": "listed_rent_basis_not_stated_on_page",
+            "available": "12/4/2026",
+            "verification": "official_page_direct",
+            "source": "https://www.equityapartments.com/los-angeles/chinatown/jia-apartments"
+          },
+          {
+            "beds": 0,
+            "baths": 1,
+            "sqft": 645,
+            "floor": "4",
+            "lease_months": 12,
+            "price": 1903,
+            "price_type": "listed_rent_basis_not_stated_on_page",
+            "available": "11/17/2026",
+            "verification": "official_page_direct",
+            "source": "https://www.equityapartments.com/los-angeles/chinatown/jia-apartments"
+          },
+          {
+            "beds": 0,
+            "baths": 1,
+            "sqft": 652,
+            "floor": "3",
+            "lease_months": 12,
+            "price": 1904,
+            "price_type": "listed_rent_basis_not_stated_on_page",
+            "available": "12/23/2026",
+            "verification": "official_page_direct",
+            "source": "https://www.equityapartments.com/los-angeles/chinatown/jia-apartments"
+          },
+          {
+            "beds": 1,
+            "baths": 1,
+            "sqft": 686,
+            "floor": "4",
+            "lease_months": 12,
+            "price": 2180,
+            "price_type": "listed_rent_basis_not_stated_on_page",
+            "available": "11/17/2026",
+            "verification": "official_page_direct",
+            "source": "https://www.equityapartments.com/los-angeles/chinatown/jia-apartments"
+          },
+          {
+            "beds": 1,
+            "baths": 1,
+            "sqft": 700,
+            "floor": "5",
+            "lease_months": 12,
+            "price": 2222,
+            "price_type": "listed_rent_basis_not_stated_on_page",
+            "available": "11/17/2026",
+            "verification": "official_page_direct",
+            "source": "https://www.equityapartments.com/los-angeles/chinatown/jia-apartments"
+          },
+          {
+            "beds": 1,
+            "baths": 1,
+            "sqft": 686,
+            "floor": "5",
+            "lease_months": 12,
+            "price": 2229,
+            "price_type": "listed_rent_basis_not_stated_on_page",
+            "available": "11/17/2026",
+            "verification": "official_page_direct",
+            "source": "https://www.equityapartments.com/los-angeles/chinatown/jia-apartments"
+          },
+          {
+            "beds": 1,
+            "baths": 1,
+            "sqft": 712,
+            "floor": "5",
+            "lease_months": 12,
+            "price": 2298,
+            "price_type": "listed_rent_basis_not_stated_on_page",
+            "available": "11/17/2026",
+            "verification": "official_page_direct",
+            "source": "https://www.equityapartments.com/los-angeles/chinatown/jia-apartments"
+          },
+          {
+            "beds": 2,
+            "baths": 2,
+            "sqft": 1113,
+            "floor": "5",
+            "lease_months": 12,
+            "price": 3309,
+            "price_type": "listed_rent_basis_not_stated_on_page",
+            "available": "11/17/2026",
+            "verification": "official_page_direct",
+            "source": "https://www.equityapartments.com/los-angeles/chinatown/jia-apartments"
+          }
+        ],
+        "availability": {
+          "value": "8 unit tiles on page",
+          "as_of": "2026-11-16"
+        },
+        "income_restricted_units": [],
+        "amenities": null,
+        "parking_policy": {
+          "value": null,
+          "status": "not_extracted"
+        },
+        "pet_policy": {
+          "value": null,
+          "status": "not_extracted"
+        },
+        "fees": {
+          "value": null,
+          "status": "not_extracted"
+        },
+        "missing_fields": [
+          "amenities",
+          "parking_policy",
+          "pet_policy",
+          "fees",
+          "year_built"
+        ],
+        "sources": [
+          "https://www.equityapartments.com/los-angeles/chinatown/jia-apartments"
+        ],
+        "collected_at": "2026-11-16",
+        "extraction_note": "Unit tiles and headline prices read from raw HTML; amenity and policy text not yet extracted."
+      }
+    },
     {
       "name": "Mozaic at Union Station",
       "official_website": "https://www.equityapartments.com/los-angeles/union-station/mozaic-at-union-station-apartments",

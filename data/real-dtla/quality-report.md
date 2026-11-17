@@ -1,110 +1,192 @@
-# DTLA dataset quality report (v0.3)
+# DTLA dataset quality report (v0.4, final verification)
 
-Collected: 2026-11-16. Data: `data/real-dtla/pilot-buildings.json` (schema `pilot-0.3`). Not integrated into LeaseLens. Mock listings unchanged.
+Collected: 2026-11-16. Data files: `pilot-buildings.json` (schema `pilot-0.3`, updated with validation and image coverage), `image-metadata.json` (metadata only). Not integrated into LeaseLens. Mock listings unchanged.
 
 ## Headline
 
-- **Target:** 20 verified DTLA buildings.
-- **Qualifying:** 20. **Shortfall:** 0.
-- **Excluded or pending:** 11 (listed below with reasons).
-- **Verification standard:** unchanged from earlier versions. Address, official URL, and coordinates must come from the official source, and the price must be labeled by type. Availability dates are recorded where available but are not required.
+- **Qualifying: 19 of target 20. Shortfall: 1.**
+- **Change from v0.3:** Jia Apartments (Chinatown) moved to pending. Its address is on N. Broadway, and one source places Chinatown's north edge at North Broadway. The boundary could not be confirmed, so it is not counted.
+- **Pending or excluded: 12** (listed below).
 
-| Status | Count | Meaning |
+## Part 1: Image research
+
+**Policy:** metadata only. No image was downloaded, copied, hotlinked, or embedded. Reuse permission is `unknown` for every image, so none may appear in LeaseLens until the operator grants permission or the image is licensed. Categories come from alt text and are not visually verified.
+
+Records: **512** across all 19 qualifying buildings. Stored in `image-metadata.json`, with building ID, image URL, category, caption (alt text), source page, floor-plan association, permission, and handling.
+
+| Building | Exterior/cover | Interior | Amenity | Floor plan | Rendering | Unlabeled |
+|---|---|---|---|---|---|---|
+| AVA Arts District | 2 | 0 | 1 | 5 | 1 | 80 |
+| AVA Little Tokyo | 0 | 0 | 1 | 4 | 0 | 12 |
+| Hikari | 1 | 10 | 0 | 0 | 0 | 5 |
+| Sakura Crossing | 2 | 10 | 0 | 0 | 0 | 4 |
+| Artisan on 2nd | 1 | 12 | 0 | 0 | 0 | 4 |
+| Milano Lofts | 2 | 11 | 0 | 0 | 0 | 4 |
+| Pegasus | 3 | 10 | 0 | 0 | 0 | 4 |
+| STOA | 2 | 10 | 0 | 49 | 0 | 4 |
+| South Park by Windsor | 2 | 0 | 0 | 0 | 0 | 0 (+1 og cover) |
+| Olympic by Windsor | 0 | 1 | 0 | 0 | 0 | 0 (+1 og cover) |
+| Renaissance Tower | 0 | 0 | 0 | 1 | 0 | 0 (+1 og cover) |
+| 717 Olympic | 0 | 34 | 0 | 0 | 0 | 0 (+1 og cover) |
+| AMP Lofts | 3 | 23 | 0 | 0 | 0 | 0 (+1 og cover) |
+| Aliso | 1 | 28 | 0 | 0 | 0 | 1 (+1 og cover) |
+| Alloy | 0 | 0 | 0 | 0 | 27 | 0 (+1 og cover) |
+| The Eden | 0 | 1 | 0 | 0 | 29 | 0 (+1 og cover) |
+| THEA at Metropolis | 0 | 30 | 0 | 0 | 0 | 0 (+1 og cover) |
+| Garey Building | 0 | 31 | 0 | 0 | 0 | 0 (+1 og cover) |
+| Circa LA | 0 | 22 | 0 | 0 | 0 | 0 (+1 og cover) |
+
+**Coverage observations**
+- **Usable for the LeaseLens card (exterior or cover):** 17 buildings have an exterior or og cover. Little Tokyo AVA has none.
+- **Exterior or cover that is a rendering, not a photo:** Alloy and The Eden. Their covers are artist renderings.
+- **Floor plans:** STOA has 49 plan images. File names give a plan code and size (for example `S3-631sf` = plan S3, 631 sq ft), which is a filename-only association, not verified against the page. AVA Arts has 5, and the filename suggests a 415–421 sq ft studio, Finish II, which is an inference. Renaissance Tower has 1.
+- **Windsor cover images** are community photos, and their sources do not say which property they show. Treat as unverified.
+- **Unlabeled photos:** AVA Arts has 80 dated photos with no category. They need visual review before use.
+- **Generic images excluded:** loading icons, award badges, and lifestyle stock-style photos of people were dropped.
+
+## Part 2: Final validation
+
+### DTLA boundary
+
+| Building group | Result | Basis |
 |---|---|---|
-| `passes_unit_rows` | 9 | Multiple unit-level rows from the official static page |
-| `passes_featured_unit` | 7 | One featured unit per building from the official search JSON, plus card-level starting prices where shown |
-| `passes_featured_unit_stale_page_footer` | 1 | Circa LA. Unit price is current per the search JSON, but the floor-plan page footer is dated May 2025 |
-| `passes_floor_plan_starting` | 3 | Labeled "Total Monthly Leasing Price … starting at" floor-plan prices from the official home page. No unit rows |
+| Arts District: AVA Arts, Artisan, Garey, AMP, Alloy, Aliso | Accepted | Sources agree the Arts District lies between Alameda St and the LA River. You named it as acceptable. Addresses are on E./S. Santa Fe, E. 2nd, E. 3rd, and E. Industrial. |
+| Little Tokyo, Financial District, South Park, Downtown | Accepted by neighborhood name | Neighborhood recognized as DTLA. Planning-polygon check was not done. |
+| Jia Apartments (Chinatown) | **Pending** | Address on N. Broadway; one source places the north edge at N. Broadway. Not confirmed. |
+| Mozaic at Union Station | **Excluded** | Sources place Union Station east of Alameda, in Central City North, and the Downtown Neighborhood Council excludes it. |
 
-## Qualifying buildings
+**Consistency note.** The Arts District also lies east of Alameda, the same side as Union Station. I include the Arts District because you named it. I exclude Union Station because the sources place it outside downtown and no address-level boundary confirms otherwise. If you want the two treated the same way, tell me, and I will apply one rule to both.
 
-| # | Building | Address | ZIP | Neighborhood (source) | Price coverage | Unit-level data | Status |
-|---|---|---|---|---|---|---|---|
-| 1 | AVA Arts District | 1540 E. Industrial St | 90021 | Arts District | Floor-plan base-rent starts: studio $2,070, 1BR $2,690, 2BR $3,295. Six unit listings | 6 listings with sq ft and dates (18 available, subset captured) | Pass (direct address check) |
-| 2 | AVA Little Tokyo | 236 S. Los Angeles St | 90012 | Little Tokyo | Starts: 1BR $2,580, 2BR $2,880, 3BR+ $3,817. Six unit listings | 6 listings with sq ft and dates | Pass (direct address check) |
-| 3 | Hikari Apartments | 375 East 2nd St | 90012 | Little Tokyo | Starts: studio $2,007, 1BR $2,519, 2BR $3,106 | 5 unit tiles with sq ft, floor, date | Pass. Income-restriction program present; unit status unknown |
-| 4 | Sakura Crossing | 235 South San Pedro St | 90012 | Little Tokyo | Starts: studio $1,077 (**income-restricted**), 1BR $2,283, 2BR $3,005 | 9 unit tiles; 2 restricted $1,077 studios | Pass. Restricted units flagged |
-| 5 | Artisan on 2nd | 601 E. 2nd St | 90012 | Arts District | Starts: 1BR $2,527, 2BR $3,015. No studios listed | 6 unit tiles | Pass |
-| 6 | Jia Apartments | 639 N. Broadway | 90012 | Chinatown | Starts: studio $1,796, 1BR $2,180, 2BR $3,309 | 8 unit tiles | Pass. DTLA by neighborhood (see notes) |
-| 7 | Milano Lofts | 609 S. Grand Ave | 90017 | Financial District | Studio $1,780+ headline; unit tiles start at $1,985. 1BR and 2BR "Coming soon" | 4 unit tiles | Pass. Headline/tile conflict noted |
-| 8 | Pegasus Apartments | 612 S. Flower St | 90017 | Financial District | Starts: studio $1,819, 1BR $1,955, 2BR $2,460 | 20 unit tiles | Pass |
-| 9 | STOA Apartments | 222 S Main St | 90012 | Little Tokyo | Starts: studio $1,950, 1BR $2,555, 2BR $3,150 | 9 unit tiles | Pass |
-| 10 | South Park by Windsor | 939 South Hill St | 90015 | South Park | Total Monthly Leasing Price starts: studio $1,896, 1BR $2,120, 2BR $2,983 | None in static HTML | Pass (floor-plan starts). Earlier $3,250 alt-text value superseded |
-| 11 | Olympic by Windsor | 936 S. Olive St | 90015 | Downtown / South Park (page title) | Total Monthly Leasing Price starts: 1BR $2,165, 2BR $3,086 | None | Pass (floor-plan starts). Studio not listed |
-| 12 | Renaissance Tower by Windsor | 501 W. Olympic Blvd | 90015 | Downtown / South Park area | Total Monthly Leasing Price starts: studio $1,968, 1BR $1,968, 2BR $2,425 | None (floor-plan page JavaScript-rendered) | Pass (floor-plan starts) |
-| 13 | 717 Olympic (Greystar) | 717 W Olympic Blvd | 90015 | South Park (Greystar grouping) | Card: "12 month lease from $2,598"; "Base rent from $2,589". Featured 1BR total $3,645.98 | 1 featured unit | Pass (featured unit) |
-| 14 | AMP Lofts (Greystar) | 695 S Santa Fe Ave | 90021 | Arts District (Greystar grouping) | Featured 1BR total $3,719.39 (base $3,675) | 1 featured unit | Pass (featured unit) |
-| 15 | Aliso Apartments (Greystar) | 950 E 3rd St | 90013 | Little Tokyo / Arts District (Greystar grouping) | Featured 1BR total $3,135.18 (base $3,098) | 1 featured unit | Pass (featured unit) |
-| 16 | Alloy (Greystar) | 525 S Santa Fe Ave | 90013 | Arts District (Greystar grouping) | Featured 1BR total $3,508.39 (base $3,500) | 1 featured unit | Pass (featured unit) |
-| 17 | The Eden (Greystar) | 1340 S Hill St | 90015 | South Park (Greystar grouping) | Featured 1BR total $2,644.48 (base $2,633) | 1 featured unit | Pass (featured unit) |
-| 18 | THEA at Metropolis (Greystar) | 1000 W 8th St | 90017 | Downtown / South Park (Greystar grouping) | Featured 3BR total $5,962.00 (base $5,948) | 1 featured unit | Pass (featured unit) |
-| 19 | Garey Building (Greystar) | 905 E 2nd St | 90012 | Arts District | Featured 1BR total $2,586.48 (base $2,578) | 1 featured unit | Pass (featured unit). Upgraded from excluded |
-| 20 | Circa LA Apartments (Greystar) | 1200 S Figueroa | 90015 | South Park | Featured 3BR total $14,776.58 (base $14,726). No 1BR/2BR prices | 1 featured unit | Pass, stale page footer (May 2025) |
+### Address and coordinate agreement
 
-Availability dates appear for buildings 1–9 only. Greystar's search JSON has no dates; Windsor's pages show none.
+- **Greystar (8 buildings):** coordinates from the property page match the search-JSON coordinates exactly for all 8.
+- **Equity, AvalonBay, Windsor (11 buildings):** coordinates come from each page's structured data. No second source was available, so the check is a bounding-box test only. All 19 fall inside lat 34.03–34.07 and lon −118.27 to −118.23.
+- **No geocoder was used**, so address-to-coordinate distance was not measured.
 
-## Corrections to earlier versions
+### Stale or uncertain prices
 
-- **Milano Lofts (v0.2).** I had recorded 1BR $1,955+ and 2BR $2,460+. Those values came from the nearby-properties block, not from Milano's own page. Milano's own page shows both as "Coming soon". Removed.
-- **Pegasus and STOA (v0.2).** Their starting prices were correct, but their unit rows came from a regex sweep. v0.3 uses the full unit tiles (20 and 9).
-- **Hikari (v0.2).** A delegated read listed a $2,058 studio and $3,108 2BR. The current extraction shows 5 tiles, and the $2,058 studio is not among them. v0.3 uses the 5 tiles.
-- **Sakura Crossing (v0.2).** The $1,077 studio was recorded as a general starting price. v0.3 flags both $1,077 units as income-restricted and states that the $1,994 studio is the lowest market-rate studio on the page.
-- **Garey Building (v0.2 excluded).** Its page shows no prices, but the official Greystar search JSON gives a current 1BR unit. It now passes as a featured unit.
-- **Circa LA (v0.2 held).** The search JSON gives a current 3BR unit price. The floor-plan page footer is still dated May 2025, so the record is flagged.
-- **South Park by Windsor (v0.2 held).** Its home page has labeled starting prices. The earlier $3,250 alt-text value is superseded.
-- **AVA Arts District address.** The 1580 conflict is resolved: the official HTML reads 1540 E. Industrial St. A second search result gave 668 S. Alameda for the same project name. It is not the official address and is not used.
+| Building | Issue |
+|---|---|
+| **Circa LA** | Floor-plan page footer dated May 25, 2025. Search-JSON 3BR price is newer but undated. Only a 3BR price is available; no 1BR or 2BR. |
+| **South Park by Windsor** | Fee footnote dated Nov 17, 2026, one day after collection. Verify before use. |
+| **Milano Lofts** | Headline studio $1,780 conflicts with unit tiles starting at $1,985. Both recorded. 1BR and 2BR "Coming soon". |
+| **Hikari** | Earlier delegated read showed a $2,058 studio not present in the current extraction. Current extraction used. |
+| **Sakura Crossing** | Studio starting price is income-restricted. Not a market price. |
+| **AVA Arts and AVA Little Tokyo** | Unit prices are base rent for new move-ins per the page, from a delegated read; a truncated section was summarized. |
+| **All Equity and AvalonBay rents** | Pages carry no as-of date. Recorded as collected 2026-11-16. |
 
-## Price basis
+### Separation of price types
 
-- **Greystar** `ec_price` is the total monthly leasing price. In every record checked, `ec_price − required monthly fees = min_price (base rent)`. This is an internal consistency check of the official JSON, not confirmation from a separate source.
-- **Windsor** labels its prices "Total Monthly Leasing Price … starting at", which includes base rent and mandatory monthly costs.
-- **AvalonBay and Equity** unit tiles and cards show a rent. Equity's page does not state whether it is base rent or total. Recorded as `listed_rent_basis_not_stated_on_page`.
-- **Floor-plan starts** are not prices for a specific unit. They are kept in `floor_plan_starting_from` and are not presented as available-unit prices.
+- **Unit-level rents** are in `unit_listings`: Equity tiles, AvalonBay cards, and Greystar's featured unit.
+- **Floor-plan starting prices** are in `floor_plan_starting_from`. They are not prices for a specific unit.
+- **Marketing prices** are labeled separately: "from" card prices (717 Olympic), struck-through specials (AVA Arts "$2,220 struck to $2,070"), and "up to 1 month free" (Hikari).
+- **Windsor** prices are "Total Monthly Leasing Price … starting at". Greystar unit `ec_price` is also a total monthly leasing price, consistent with base plus required fees on each record checked.
 
-## Income-restricted units
+### Income-restricted units
 
-- **Sakura Crossing:** two studios at $1,077 (470 sq ft, available 11/21/2026 and 12/12/2026), marked "Income Restrictions Apply" in the delegated read. Flagged `income_restricted: true`. The page also has an "Income Restricted Apartment Homes Available" program block.
-- **Hikari:** the same program block is present, but no unit is labeled. Restriction status is unknown. Do not treat its units as market-rate without checking.
+- **Sakura Crossing:** two studios at $1,077 flagged `income_restricted: true`. Restriction basis: "Income Restrictions Apply" in the delegated read. The page also has an "Income Restricted Apartment Homes Available" program block. Verify per unit.
+- **Hikari:** the same program block appears, but no unit is labeled. Restriction status is unknown. Units must not be presented as market-rate without confirmation.
+- Eligibility requirements (income limits, household size) are not on the pages I read and are not recorded.
 
-## Excluded or pending (11)
+### Missing fields (19 qualifying buildings)
 
-| Name | Address | Status | Reason |
-|---|---|---|---|
-| Mozaic at Union Station | 888 N Alameda St, 90012 | Pending, excluded | Official page says "Downtown LA", but the address could not be confirmed inside the DTLA boundary. Planning sources place Union Station east of Alameda, in Central City North. The merged Downtown plan boundary map was not found. |
-| Park East | 200 Mesnager St, 90012 | Excluded | Official page says "Lincoln Heights and Chinatown". Lincoln Heights is outside DTLA. |
-| Be DTLA Apartments | 1120 W 6th St, 90017 | Excluded | Official page says "Westlake, CA". Westlake is excluded. |
-| The Griffin on Spring | 755 S Spring St, 90014 (third-party) | Pending | Holland developer; no official leasing site found. |
-| The Grace on Spring | 732 S Spring St, 90014 (Zillow) | Pending | No official leasing site found. |
-| Park Fifth | No address on official page | Excluded | No address, prices, or availability. |
-| Trademark | "Trademark on Hill Street" only | Excluded | No number or ZIP, prices, or availability. |
-| South Park Lofts (Greystar URL) | — | Excluded | URL returns a generic search page. |
-| La Plaza Village (Greystar p_15596) | — | Excluded | URL returns a generic search page. |
-| Skye at Bunker Hill | 234 S Figueroa St (aggregator) | Pending | Official Essex domain returned HTTP 429. Not retried. |
-| Other Greystar LA properties | Various | Excluded | Outside DTLA ZIPs (Koreatown, Hollywood, Mid-City, Westside, Sepulveda, Venice, NoHo, Mar Vista, Eastway, ARQ, Linea, Lilian, and others) |
+| Field | Present | Missing |
+|---|---|---|
+| Unit-level rows | 16 | Three Windsor buildings (floor-plan starts only) |
+| Floor-plan starting price | 12 | Seven Greystar featured-unit buildings |
+| Square footage | 9 | Windsor (3), Greystar (7) |
+| Availability dates or status | 8 | Windsor (3), Greystar (7), 717 Olympic |
+| Amenities | 6 | Milano, Pegasus, STOA, Windsor (3), Greystar (7) |
+| Pet policy | **0** | All 19 |
+| Parking policy | **1** | 18 |
+| Fees | 9 | Equity (7), Windsor Olympic and Renaissance |
 
-## Judgment calls for you to confirm
+Greystar "fees" are only the required monthly fee on the featured unit, not a full schedule.
 
-1. **Jia Apartments (Chinatown).** Included because Chinatown is a recognized DTLA neighborhood. I did not check the planning boundary.
-2. **AVA Arts District neighborhood.** One aggregator says Central City East. The official page says Arts District. ZIP is 90021. I did not check the planning boundary.
-3. **Greystar "neighborhood" labels** come from Greystar's own search groupings, not a boundary check.
-4. **Mozaic at Union Station** is excluded under your rule. If you decide the merged Downtown plan includes it, it becomes a 21st candidate.
+## Pending and excluded (12)
 
-## Missing fields (by type)
+| Name | Status | Reason |
+|---|---|---|
+| Jia Apartments | Pending (boundary) | 639 N. Broadway; Chinatown north edge unconfirmed. Unit data kept in record. |
+| Mozaic at Union Station | Pending/excluded | Union Station, not confirmed inside DTLA. |
+| Park East | Excluded | Official page: "Lincoln Heights and Chinatown". Lincoln Heights is outside DTLA. |
+| Be DTLA | Excluded | Official page: "Westlake". Excluded by rule. |
+| The Griffin on Spring | Pending | Holland; no official leasing site found. |
+| The Grace on Spring | Pending | No official leasing site found. |
+| Park Fifth | Excluded | No address on official page. |
+| Trademark | Excluded | No number or ZIP. |
+| South Park Lofts URL | Excluded | Generic search page. |
+| La Plaza Village URL | Excluded | Generic search page. |
+| Skye at Bunker Hill | Pending | Essex returned HTTP 429. |
+| Other Greystar LA properties | Excluded | Outside DTLA ZIPs. |
 
-- **Square footage:** missing for all Greystar and Windsor buildings. Present for buildings 1–9 unit rows.
-- **Pet policies:** missing for almost every building. Only "pet friendly" labels or fee lines appear. Windsor's $75 pet rent is the only pet fee found.
-- **Parking policies:** missing for nearly every building. Only "garage" or "underground parking" appears in amenity lists.
-- **Fees:** only South Park by Windsor and Circa LA have fee detail on the official page.
-- **Year built:** missing for all 20.
-- **Availability dates:** present for buildings 1–9. Not in the Greystar JSON; not shown for Windsor.
-- **Unit-level listings for Windsor (3) and Greystar (8):** not available in static HTML. Greystar gives one featured unit each.
+## Integration plan (not yet implemented)
+
+### Current photo handling in LeaseLens
+
+- `Unit.photo` is a required `string` (`src/lib/types.ts:66`).
+- Demo photos are bundled imports (`src/lib/data.ts` imports `juniper.jpg`, `solana.jpg`, `olive.jpg`; `demo-listings.ts` imports four `demo-*.jpg`).
+- Three render sites read `unit.photo` directly with no fallback:
+  - `src/components/UnitCard.tsx:44` (card; has a hardcoded "Demo Data" badge)
+  - `src/routes/unit.$unitId.tsx:82` (detail header)
+  - `src/routes/compare.tsx:291` (comparison column; labeled "Demo Data")
+
+### Schema mapping (real record → `Unit`)
+
+| `Unit` field | Real source | Handling for unknown |
+|---|---|---|
+| `id` | `building_id` plus listing ref or plan | Stable, prefixed `dtla-` |
+| `building`, `neighborhood` | `name`, `neighborhood.value` | Required |
+| `unit` | `listing_ref` if present, else plan label | Show "Floor plan" when no unit number |
+| `beds`, `baths`, `sqft` | Unit row, or floor-plan type | `number \| null`. Null means "not listed". |
+| `floor`, `orientation`, `obstructed`, `obstructionHeight` | Mostly unknown | Make optional. Sunlight simulator shows "not measured". |
+| `availability` | `availability.value` or dates | Use "Not listed" when absent |
+| `offer` | Special text (Hikari, AVA struck price) | `null` when none |
+| `petPolicy`, `parkingPolicy` | Mostly missing | Existing `"unknown"` literal |
+| `amenities`, `features` | Amenity list | Empty array when absent. Do not fill from demo text. |
+| `commuteMin` | No routing data | Make optional. Search must not invent minutes (AGENTS.md). |
+| `photo` | Image metadata only | Make optional; see photo plan below |
+| `mapX`, `mapY` | Derived from `latitude`/`longitude` within the LA bounding box | Required by the map; computed in the adapter |
+| `latitude`, `longitude` | Official coordinates | Direct |
+| `cost` | Rent, required fees, deposits (mostly unknown) | Nullable fields. `computeCost` must mark totals incomplete. |
+| `management`, `building_info`, `reviews`, `pois`, `windows` | Not collected | Empty or "not collected", with source labels |
+| `description` | None written | Omit. Do not invent. |
+
+Two type changes are needed before integration: `Unit` fields become nullable or optional, and `computeCost` must mark totals as incomplete when any component is unknown. This matches your decision (a).
+
+### Photo handling without fake or unauthorized images
+
+1. Make `photo` optional. Keep the existing bundled demo images for mock data only.
+2. For real buildings, render a neutral placeholder: a gray panel with the text "Photo not yet licensed." It must not show stock or another building's image.
+3. Separate real and mock rendering. Remove or condition the "Demo Data" badges on `UnitCard` and `compare` so real records do not carry the label.
+4. Only add an image once permission is confirmed. Store the approved file in the repo's assets, with a recorded source and license in the data. Do not hotlink operator CDNs in production.
+5. Where a floor plan is approved, show it as a plan association only, not as a unit photo.
+
+### Switch from mock to real data
+
+1. Add a `REAL_DATA_ENABLED` flag, defaulting to mock.
+2. Write `src/lib/real-data/adapter.ts` that maps the JSON to `Unit[]`. Keep the existing `units` export shape so existing imports still work.
+3. Update the ~60 test references to mock IDs, or point tests at a fixture file that keeps the mock IDs.
+4. Update `seedCommunity` building IDs to real IDs (behind the same flag).
+5. Verify Discover, map, detail, Compare, Saved, and AI search in the browser, plus `bun test` and the type checker.
+6. Only after review: decide whether to retire the mock data. Do not delete it in this change.
+
+## Open issues
+
+1. **Jia boundary:** confirm Chinatown's DTLA status. If confirmed, it becomes the 20th building.
+2. **Arts District vs Union Station:** one consistent rule for east-of-Alameda areas.
+3. **Pet and parking policies:** missing for almost all 19. Needs operator contact or a leasing check.
+4. **Greystar floor plans and prices:** JavaScript-rendered. A browser-based read would add floor-plan starts and square footage.
+5. **Windsor floor-plan pages:** same JavaScript issue.
+6. **Circa LA:** verify current 1BR and 2BR prices and the page date.
+7. **Image permissions:** all unknown. Request permission from each operator, or license.
+8. **Availability freshness:** every snapshot changes daily. Needs a refresh rule before display.
 
 ## Access and method
 
-- Pages read: AvalonBay (AVA Arts District, AVA Little Tokyo); Equity Apartments (Hikari, Sakura Crossing, Artisan on 2nd, Jia, Milano Lofts, Pegasus, STOA); Windsor (South Park by Windsor, Olympic by Windsor, Renaissance Tower); Greystar (717 Olympic, AMP Lofts, Aliso, Alloy, The Eden, THEA at Metropolis, Garey, Circa LA; search pages for Little Tokyo Arts District, South Park, and Los Angeles).
+- Pages read: AvalonBay, Equity Apartments, Windsor, Greystar (property pages and search pages), Bozzuto (for exclusions).
 - Direct HTTP requests and a delegated fetch. Claude in Chrome was not available in this session.
-- robots.txt checked for avaloncommunities.com, equityapartments.com, windsorcommunities.com, and greystar.com. Disallowed paths (contact-us, online-application, roommate, API, and search) were not read.
+- robots.txt checked for avaloncommunities.com, equityapartments.com, windsorcommunities.com, greystar.com.
 - Essex returned HTTP 429 and was not retried.
 - No CAPTCHA, login, or anti-bot bypass was attempted.
-- JavaScript-rendered content (Greystar floor plans and prices, Windsor floor-plan pages) is not in static HTML and is not used.
-- Some AvalonBay content came from a model summary of a truncated page section and is marked as summary-derived in the JSON.
+- No images were downloaded.
