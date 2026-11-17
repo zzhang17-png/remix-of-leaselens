@@ -16,9 +16,11 @@ import { Route as CommunityRouteImport } from './routes/community'
 import { Route as CompareRouteImport } from './routes/compare'
 import { Route as DemoCalendarRouteImport } from './routes/demo-calendar'
 import { Route as DemoMailRouteImport } from './routes/demo-mail'
+import { Route as GmailExtensionRouteImport } from './routes/gmail-extension'
 import { Route as MySpaceRouteImport } from './routes/my-space'
 import { Route as ProblemRouteImport } from './routes/problem'
 import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as RealListingsRouteImport } from './routes/real-listings'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SavedRouteImport } from './routes/saved'
 import { Route as VerificationRouteImport } from './routes/verification'
@@ -60,6 +62,11 @@ const DemoMailRoute = DemoMailRouteImport.update({
   path: '/demo-mail',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GmailExtensionRoute = GmailExtensionRouteImport.update({
+  id: '/gmail-extension',
+  path: '/gmail-extension',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MySpaceRoute = MySpaceRouteImport.update({
   id: '/my-space',
   path: '/my-space',
@@ -73,6 +80,11 @@ const ProblemRoute = ProblemRouteImport.update({
 const ProfileRoute = ProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RealListingsRoute = RealListingsRouteImport.update({
+  id: '/real-listings',
+  path: '/real-listings',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -109,9 +121,11 @@ export interface FileRoutesByFullPath {
   '/compare': typeof CompareRoute
   '/demo-calendar': typeof DemoCalendarRoute
   '/demo-mail': typeof DemoMailRoute
+  '/gmail-extension': typeof GmailExtensionRoute
   '/my-space': typeof MySpaceRoute
   '/problem': typeof ProblemRoute
   '/profile': typeof ProfileRoute
+  '/real-listings': typeof RealListingsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/saved': typeof SavedRoute
   '/verification': typeof VerificationRoute
@@ -126,9 +140,11 @@ export interface FileRoutesByTo {
   '/compare': typeof CompareRoute
   '/demo-calendar': typeof DemoCalendarRoute
   '/demo-mail': typeof DemoMailRoute
+  '/gmail-extension': typeof GmailExtensionRoute
   '/my-space': typeof MySpaceRoute
   '/problem': typeof ProblemRoute
   '/profile': typeof ProfileRoute
+  '/real-listings': typeof RealListingsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/saved': typeof SavedRoute
   '/verification': typeof VerificationRoute
@@ -144,9 +160,11 @@ export interface FileRoutesById {
   '/compare': typeof CompareRoute
   '/demo-calendar': typeof DemoCalendarRoute
   '/demo-mail': typeof DemoMailRoute
+  '/gmail-extension': typeof GmailExtensionRoute
   '/my-space': typeof MySpaceRoute
   '/problem': typeof ProblemRoute
   '/profile': typeof ProfileRoute
+  '/real-listings': typeof RealListingsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/saved': typeof SavedRoute
   '/verification': typeof VerificationRoute
@@ -163,9 +181,11 @@ export interface FileRouteTypes {
     | '/compare'
     | '/demo-calendar'
     | '/demo-mail'
+    | '/gmail-extension'
     | '/my-space'
     | '/problem'
     | '/profile'
+    | '/real-listings'
     | '/reset-password'
     | '/saved'
     | '/verification'
@@ -180,9 +200,11 @@ export interface FileRouteTypes {
     | '/compare'
     | '/demo-calendar'
     | '/demo-mail'
+    | '/gmail-extension'
     | '/my-space'
     | '/problem'
     | '/profile'
+    | '/real-listings'
     | '/reset-password'
     | '/saved'
     | '/verification'
@@ -197,9 +219,11 @@ export interface FileRouteTypes {
     | '/compare'
     | '/demo-calendar'
     | '/demo-mail'
+    | '/gmail-extension'
     | '/my-space'
     | '/problem'
     | '/profile'
+    | '/real-listings'
     | '/reset-password'
     | '/saved'
     | '/verification'
@@ -215,9 +239,11 @@ export interface RootRouteChildren {
   CompareRoute: typeof CompareRoute
   DemoCalendarRoute: typeof DemoCalendarRoute
   DemoMailRoute: typeof DemoMailRoute
+  GmailExtensionRoute: typeof GmailExtensionRoute
   MySpaceRoute: typeof MySpaceRoute
   ProblemRoute: typeof ProblemRoute
   ProfileRoute: typeof ProfileRoute
+  RealListingsRoute: typeof RealListingsRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SavedRoute: typeof SavedRoute
   VerificationRoute: typeof VerificationRoute
@@ -276,6 +302,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DemoMailRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/gmail-extension': {
+      id: '/gmail-extension'
+      path: '/gmail-extension'
+      fullPath: '/gmail-extension'
+      preLoaderRoute: typeof GmailExtensionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/my-space': {
       id: '/my-space'
       path: '/my-space'
@@ -295,6 +328,13 @@ declare module '@tanstack/react-router' {
       path: '/profile'
       fullPath: '/profile'
       preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/real-listings': {
+      id: '/real-listings'
+      path: '/real-listings'
+      fullPath: '/real-listings'
+      preLoaderRoute: typeof RealListingsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset-password': {
@@ -343,9 +383,11 @@ const rootRouteChildren: RootRouteChildren = {
   CompareRoute: CompareRoute,
   DemoCalendarRoute: DemoCalendarRoute,
   DemoMailRoute: DemoMailRoute,
+  GmailExtensionRoute: GmailExtensionRoute,
   MySpaceRoute: MySpaceRoute,
   ProblemRoute: ProblemRoute,
   ProfileRoute: ProfileRoute,
+  RealListingsRoute: RealListingsRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SavedRoute: SavedRoute,
   VerificationRoute: VerificationRoute,
