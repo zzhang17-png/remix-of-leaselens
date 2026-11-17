@@ -81,6 +81,10 @@ export interface Unit {
   dataSource?: "demo" | "official";
   /** official property website (real listings) */
   officialUrl?: string;
+  /** stable building identifier shared by all units of one building (real listings) */
+  buildingId?: string;
+  /** verified street address of the building (real listings) */
+  buildingAddress?: string;
   /** what the displayed rent represents (real listings) */
   priceBasis?: string;
   /** future permitted photo gallery; empty for now */

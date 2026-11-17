@@ -1,8 +1,12 @@
 import { z } from "zod";
+import { REAL_DATA_ENABLED } from "./real-data/flags";
+
+/** Mock mode keeps its $4,000 ceiling. Real-data mode defaults to no maximum (null). */
+export const DEFAULT_MAX_PRICE: number | null = REAL_DATA_ENABLED ? null : 4000;
 
 export const discoverStateSchema = z.object({
   q: z.string().default(""),
-  maxPrice: z.number().default(4000),
+  maxPrice: z.number().nullable().default(DEFAULT_MAX_PRICE),
   priceBasis: z.enum(["rent", "total"]).default("total"),
   beds: z.string().default("any"),
   baths: z.string().default("any"),

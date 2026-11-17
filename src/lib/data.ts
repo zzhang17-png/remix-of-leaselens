@@ -6,8 +6,9 @@ import pilotDataset from "../../data/real-dtla/pilot-buildings.json";
 import { realUnitsFromDataset, type PilotDataset } from "./real-data/adapter";
 import type { CommunityPost, Preferences, Unit } from "./types";
 
+import { REAL_DATA_ENABLED } from "./real-data/flags";
 /** Real-data mode is off unless VITE_REAL_DATA_ENABLED=true (e.g. `VITE_REAL_DATA_ENABLED=true bun run dev`). */
-export const REAL_DATA_ENABLED = import.meta.env?.["VITE_REAL_DATA_ENABLED"] === "true";
+export { REAL_DATA_ENABLED };
 /** Verified DTLA listings (unit-level, market-rate only). Built once from data/real-dtla. */
 export const realUnits: Unit[] = realUnitsFromDataset(pilotDataset as unknown as PilotDataset);
 

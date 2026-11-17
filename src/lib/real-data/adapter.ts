@@ -88,9 +88,31 @@ function rentBasis(listing: PilotUnitListing): string {
   return "Listed rent; basis not stated on the official page";
 }
 
+/**
+ * Current offered rent for a unit listing.
+ *
+ * AvalonBay cards show the original price struck through and the current price in bold. The official
+ * stylesheet confirms it: `.unit-pricing .starting-price` is `text-decoration: line-through`, and
+ * `.unit-pricing .unit-price` is the bold current price. In the pilot dataset (see
+ * data/real-dtla/pilot-buildings.json), `base_rent` holds the struck-through ORIGINAL ($2,220) and
+ * `struck_price` holds the CURRENT offered rent ($2,070). The field names are misleading; the mapping
+ * here follows the page, not the names.
+ */
+export function currentOfferedRent(listing: PilotUnitListing): number | null {
+  if (listing.struck_price !== undefined && listing.base_rent !== undefined) return listing.struck_price;
+  return listing.base_rent ?? listing.price ?? null;
+}
+
+/** Listed special shown on the official card: current rent with the original price struck through. */
+function specialOffer(listing: PilotUnitListing): string | null {
+  if (listing.struck_price === undefined || listing.base_rent === undefined) return null;
+  const fmt = (n: number) => `$${n.toLocaleString("en-US")}`;
+  return `Listed special: ${fmt(listing.struck_price)}/mo base rent (originally ${fmt(listing.base_rent)}), ${listing.lease_months ?? "unknown"}-month lease`;
+}
+
 function unitCost(listing: PilotUnitListing): CostProfile {
   const greystar = listing.price_type === "unit_total_monthly_leasing_price";
-  const rent = greystar ? (listing.base_rent ?? null) : (listing.base_rent ?? listing.price ?? null);
+  const rent = greystar ? (listing.base_rent ?? null) : currentOfferedRent(listing);
   return {
     rent,
     leaseMonths: listing.lease_months ?? (listing.lease_months_min ? Number(listing.lease_months_min) : null),
@@ -149,7 +171,7 @@ export function unitsFromBuilding(building: PilotBuilding): Unit[] {
       obstructed: null,
       obstructionHeight: null,
       availability: listedAvailability(listing, building),
-      offer: building.special ?? (listing.struck_price ? `Listed special: struck price $${listing.struck_price}` : null),
+      offer: building.special ?? specialOffer(listing),
       petPolicy: pet,
       parkingPolicy: parking,
       amenities,
@@ -170,6 +192,8 @@ export function unitsFromBuilding(building: PilotBuilding): Unit[] {
       windows: [],
       dataSource: "official",
       officialUrl: building.official_website,
+      buildingId: building.building_id,
+      buildingAddress: `${building.address.street}, ${building.address.city}, ${building.address.state} ${building.address.zip}`,
       priceBasis: rentBasis(listing),
       photos: [],
     };

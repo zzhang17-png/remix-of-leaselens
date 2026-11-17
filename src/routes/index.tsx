@@ -1,6 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo } from "react";
-import { units } from "@/lib/data";
+import { units, REAL_DATA_ENABLED } from "@/lib/data";
+import { filterDiscoverUnits, REAL_PRICE_LIMITS } from "@/lib/discover-filter";
+import { DEFAULT_MAX_PRICE } from "@/lib/discover-state";
+import { BuildingCard } from "@/components/BuildingCard";
+import { groupUnitsByBuilding } from "@/lib/real-data/grouping";
 import { computeCost, defaultAssumptions } from "@/lib/cost";
 import { useStore } from "@/lib/store";
 import { DemoMap } from "@/components/DemoMap";
@@ -53,7 +57,7 @@ function Discover() {
     view,
   } = discover;
   const setQ = (q: string) => patchDiscover({ q });
-  const setMaxPrice = (maxPrice: number) => patchDiscover({ maxPrice });
+  const setMaxPrice = (maxPrice: number | null) => patchDiscover({ maxPrice });
   const setPriceBasis = (priceBasis: "rent" | "total") => patchDiscover({ priceBasis });
   const setBeds = (beds: string) => patchDiscover({ beds });
   const setBaths = (baths: string) => patchDiscover({ baths });
@@ -69,25 +73,12 @@ function Discover() {
   const priorities = state.preferences.priorities;
 
   const results = useMemo(() => {
-    const filtered = units.filter((u) => {
-      const cost = computeCost(u.cost, state.costAssumptions[u.id] ?? defaultAssumptions);
-      const price = priceBasis === "rent" ? u.cost.rent : cost.monthlyTotal;
-      if (price !== null && price > maxPrice) return false;
-      if (q && !`${u.building} ${u.unit} ${u.neighborhood}`.toLowerCase().includes(q.toLowerCase()))
-        return false;
-      if (beds !== "any" && String(u.beds) !== beds) return false;
-      if (baths !== "any" && String(u.baths) !== baths) return false;
-      if (u.sqft !== null && u.sqft < minSize) return false;
-      if (pets === "allowed" && /unknown|no pets|not allowed/i.test(u.petPolicy)) return false;
-      if (parking === "required" && (!u.parkingPolicy || /no parking|not available/i.test(u.parkingPolicy))) return false;
-      if (amenity !== "any" && !u.amenities.includes(amenity)) return false;
-      if (moveIn) {
-        const fullDate = u.availability.match(/\d{4}-\d{2}-\d{2}/)?.[0];
-        const avail = new Date(fullDate ?? (u.availability.replace("Available ", "") + " 2026"));
-        if (!Number.isNaN(avail.valueOf()) && avail > new Date(moveIn)) return false;
-      }
-      return true;
-    });
+    // Unit-level eligibility first (pure, shared with tests). Buildings are grouped from these units.
+    const filtered = filterDiscoverUnits(
+      units,
+      { maxPrice, priceBasis, q, beds, baths, minSize, pets, parking, amenity, moveIn },
+      state.costAssumptions,
+    );
 
     const score = (u: (typeof units)[number]) => {
       const cost = computeCost(u.cost, state.costAssumptions[u.id] ?? defaultAssumptions);
@@ -133,7 +124,9 @@ function Discover() {
 
   const chips = [
     q ? { label: `“${q}”`, clear: () => setQ("") } : null,
-    maxPrice < 4000 ? { label: `Up to $${maxPrice}`, clear: () => setMaxPrice(4000) } : null,
+    (REAL_DATA_ENABLED ? maxPrice !== null : (maxPrice ?? 4000) < 4000)
+      ? { label: `Up to $${(maxPrice ?? 4000).toLocaleString("en-US")}`, clear: () => setMaxPrice(DEFAULT_MAX_PRICE) }
+      : null,
     beds !== "any" ? { label: `${beds} bd`, clear: () => setBeds("any") } : null,
     baths !== "any" ? { label: `${baths} ba`, clear: () => setBaths("any") } : null,
     minSize > 0 ? { label: `${minSize}+ sq ft`, clear: () => setMinSize(0) } : null,
@@ -145,7 +138,7 @@ function Discover() {
 
   const resetAll = () => {
     setQ("");
-    setMaxPrice(4000);
+    setMaxPrice(DEFAULT_MAX_PRICE);
     setBeds("any");
     setBaths("any");
     setMinSize(0);
@@ -155,6 +148,8 @@ function Discover() {
     setMoveIn("");
   };
 
+  // Real-data mode: group eligible (already filtered) units by building. Mock mode is unchanged.
+  const buildingGroups = REAL_DATA_ENABLED ? groupUnitsByBuilding(results) : [];
   return (
     <div className="space-y-6">
       <ApartmentSearchEntry />
@@ -166,20 +161,39 @@ function Discover() {
           <Field label="Location or building">
             <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Historic Core…" />
           </Field>
-          <Field
-            label={`Max ${priceBasis === "rent" ? "base rent" : "monthly total"}`}
-            hint={`$${maxPrice}`}
-          >
-            <input
-              type="range"
-              min={1800}
-              max={4000}
-              step={50}
-              value={maxPrice}
-              onChange={(e) => setMaxPrice(Number(e.target.value))}
-              className="w-full accent-[var(--color-primary)]"
-            />
-          </Field>
+          {REAL_DATA_ENABLED ? (
+            <Field
+              label={`Max ${priceBasis === "rent" ? "base rent" : "monthly total"}`}
+              hint={maxPrice === null ? "No maximum" : `Up to $${maxPrice.toLocaleString("en-US")}`}
+            >
+              <Select
+                value={maxPrice === null ? "none" : String(maxPrice)}
+                onChange={(e) => setMaxPrice(e.target.value === "none" ? null : Number(e.target.value))}
+              >
+                <option value="none">No maximum</option>
+                {REAL_PRICE_LIMITS.flatMap((v) => (v === null ? [] : [v])).map((v) => (
+                  <option key={v} value={v}>
+                    Up to ${v.toLocaleString("en-US")}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          ) : (
+            <Field
+              label={`Max ${priceBasis === "rent" ? "base rent" : "monthly total"}`}
+              hint={`$${maxPrice ?? 4000}`}
+            >
+              <input
+                type="range"
+                min={1800}
+                max={4000}
+                step={50}
+                value={maxPrice ?? 4000}
+                onChange={(e) => setMaxPrice(Number(e.target.value))}
+                className="w-full accent-[var(--color-primary)]"
+              />
+            </Field>
+          )}
           <Field label="Price basis" hint="Totals exclude concessions">
             <Select
               value={priceBasis}
@@ -295,6 +309,17 @@ function Discover() {
                 Reset filters
               </Button>
             </div>
+          ) : REAL_DATA_ENABLED ? (
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {buildingGroups.map((g) => (
+                <BuildingCard
+                  key={g.buildingId}
+                  group={g}
+                  selected={g.units.some((u) => u.id === selected)}
+                  onSelect={() => setSelected(g.representative.id)}
+                />
+              ))}
+            </div>
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {results.map((u) => (
@@ -310,7 +335,7 @@ function Discover() {
         </div>
         <div className={view === "list" ? "hidden" : ""}>
           <div>
-            <DemoMap visible={results} selectedId={selected} onSelect={setSelected} zoom={discover.mapZoom} onZoom={(mapZoom)=>patchDiscover({mapZoom})} />
+            <DemoMap visible={REAL_DATA_ENABLED ? buildingGroups.map((g) => g.representative) : results} selectedId={selected} onSelect={setSelected} zoom={discover.mapZoom} onZoom={(mapZoom)=>patchDiscover({mapZoom})} buildingMode={REAL_DATA_ENABLED} />
           </div>
         </div>
       </div>

@@ -32,6 +32,8 @@ const KEY = "lease-lens-v1";
 interface State {
   preferences: Preferences;
   saved: SavedUnit[];
+  /** real-data mode: saved building IDs (unit saves are unchanged) */
+  savedBuildings: string[];
   compare: string[];
   costAssumptions: Record<string, CostAssumptions>;
   sunScenarios: Record<string, SunScenario>;
@@ -47,6 +49,7 @@ interface State {
 const initialState: State = {
   preferences: defaultPreferences,
   saved: [],
+  savedBuildings: [],
   compare: [],
   costAssumptions: {},
   sunScenarios: {},
@@ -70,6 +73,8 @@ interface Ctx {
   hydrated: boolean;
   update: (fn: (s: State) => State) => void;
   toggleSave: (unitId: string) => void;
+  isBuildingSaved: (buildingId: string) => boolean;
+  toggleSavedBuilding: (buildingId: string) => void;
   isSaved: (unitId: string) => boolean;
   setStatus: (unitId: string, status: SavedStatus) => void;
   removeSaved: (unitId: string) => void;
@@ -173,6 +178,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       toast,
       dismissToast,
       isSaved,
+      isBuildingSaved(buildingId) {
+        return state.savedBuildings.includes(buildingId);
+      },
+      toggleSavedBuilding(buildingId) {
+        setState((s) => ({
+          ...s,
+          savedBuildings: s.savedBuildings.includes(buildingId)
+            ? s.savedBuildings.filter((id) => id !== buildingId)
+            : [...s.savedBuildings, buildingId],
+        }));
+      },
       toggleSave(unitId) {
         const existing = state.saved.find((s) => s.unitId === unitId);
         if (existing) {

@@ -24,6 +24,7 @@ import { Route as RealListingsRouteImport } from './routes/real-listings'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SavedRouteImport } from './routes/saved'
 import { Route as VerificationRouteImport } from './routes/verification'
+import { Route as ApartmentsBuildingIdRouteImport } from './routes/apartments.$buildingId'
 import { Route as ApiLeaseChatRouteImport } from './routes/api.lease-chat'
 import { Route as UnitUnitIdRouteImport } from './routes/unit.$unitId'
 
@@ -102,6 +103,11 @@ const VerificationRoute = VerificationRouteImport.update({
   path: '/verification',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApartmentsBuildingIdRoute = ApartmentsBuildingIdRouteImport.update({
+  id: '/apartments/$buildingId',
+  path: '/apartments/$buildingId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiLeaseChatRoute = ApiLeaseChatRouteImport.update({
   id: '/api/lease-chat',
   path: '/api/lease-chat',
@@ -129,6 +135,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/saved': typeof SavedRoute
   '/verification': typeof VerificationRoute
+  '/apartments/$buildingId': typeof ApartmentsBuildingIdRoute
   '/api/lease-chat': typeof ApiLeaseChatRoute
   '/unit/$unitId': typeof UnitUnitIdRoute
 }
@@ -148,6 +155,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/saved': typeof SavedRoute
   '/verification': typeof VerificationRoute
+  '/apartments/$buildingId': typeof ApartmentsBuildingIdRoute
   '/api/lease-chat': typeof ApiLeaseChatRoute
   '/unit/$unitId': typeof UnitUnitIdRoute
 }
@@ -168,6 +176,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/saved': typeof SavedRoute
   '/verification': typeof VerificationRoute
+  '/apartments/$buildingId': typeof ApartmentsBuildingIdRoute
   '/api/lease-chat': typeof ApiLeaseChatRoute
   '/unit/$unitId': typeof UnitUnitIdRoute
 }
@@ -189,6 +198,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/saved'
     | '/verification'
+    | '/apartments/$buildingId'
     | '/api/lease-chat'
     | '/unit/$unitId'
   fileRoutesByTo: FileRoutesByTo
@@ -208,6 +218,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/saved'
     | '/verification'
+    | '/apartments/$buildingId'
     | '/api/lease-chat'
     | '/unit/$unitId'
   id:
@@ -227,6 +238,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/saved'
     | '/verification'
+    | '/apartments/$buildingId'
     | '/api/lease-chat'
     | '/unit/$unitId'
   fileRoutesById: FileRoutesById
@@ -247,6 +259,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   SavedRoute: typeof SavedRoute
   VerificationRoute: typeof VerificationRoute
+  ApartmentsBuildingIdRoute: typeof ApartmentsBuildingIdRoute
   ApiLeaseChatRoute: typeof ApiLeaseChatRoute
   UnitUnitIdRoute: typeof UnitUnitIdRoute
 }
@@ -358,6 +371,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VerificationRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/apartments/$buildingId': {
+      id: '/apartments/$buildingId'
+      path: '/apartments/$buildingId'
+      fullPath: '/apartments/$buildingId'
+      preLoaderRoute: typeof ApartmentsBuildingIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/lease-chat': {
       id: '/api/lease-chat'
       path: '/api/lease-chat'
@@ -391,6 +411,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   SavedRoute: SavedRoute,
   VerificationRoute: VerificationRoute,
+  ApartmentsBuildingIdRoute: ApartmentsBuildingIdRoute,
   ApiLeaseChatRoute: ApiLeaseChatRoute,
   UnitUnitIdRoute: UnitUnitIdRoute,
 }

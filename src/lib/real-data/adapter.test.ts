@@ -129,3 +129,18 @@ describe("real DTLA adapter", () => {
     }
   });
 });
+
+describe("AvalonBay struck-through specials", () => {
+  it("uses the current offered rent ($2,070, bold on the page), not the struck original ($2,220)", () => {
+    const ava = units.find((u) => u.unit === "001-246")!;
+    expect(ava.cost.rent).toBe(2070);
+    expect(ava.cost.rent).not.toBe(2220);
+    expect(ava.offer).toContain("$2,070/mo base rent (originally $2,220)");
+  });
+
+  it("keeps other AvalonBay listings at their listed base rent", () => {
+    const ava = units.find((u) => u.unit === "001-758")!;
+    expect(ava.cost.rent).toBe(2420);
+    expect(ava.offer).toBeNull();
+  });
+});
