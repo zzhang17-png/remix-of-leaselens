@@ -41,3 +41,4 @@
 - Keep location choices and address-reviewed building assignments in a pure shared module; Discover and search use the same predicate while Map consumes filtered Discover rows. Preserve raw source neighborhoods; uncertain areas stay region-wide only. Explicit onboarding/profile location updates initialize persisted Discover location, never other filters; AI refinements remain independent.
 
 - Derive empty-search adjustment counts in the pure search-guidance module using existing eligibility rules; suggestions change one preference only when explicitly chosen.
+- Display furniture status through a shared explicit-status fallback to Not Specified; keep it separate from furniture evaluation and never derive it from photos.

@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 import { useDemoTools } from "@/components/DemoToolsProvider";
 import { verificationStatus } from "@/lib/mock-tools";
 import { coverImageFor } from "@/lib/real-data/cover-images";
+import { furnitureStatus } from "@/lib/furniture-status";
 
 import { UNIT_SECTIONS as SECTIONS } from '@/lib/unit-sections';
 
@@ -103,6 +104,7 @@ function UnitPage() {
               {unit.beds} bd · {unit.baths} ba · <span className="tnum">{unit.sqft}</span> sq ft ·
               floor {unit.floor} · {unit.orientation} facing
             </p>
+            <p className="mt-2 text-sm">Furniture: {furnitureStatus(unit)}</p>
             <div className="mt-2 flex flex-wrap gap-1.5"><Pill tone="sage">Demo Data</Pill>
               <Pill tone="muted">{unit.availability}</Pill>
               {unit.offer ? <Pill tone="sage">{unit.offer}</Pill> : null}
