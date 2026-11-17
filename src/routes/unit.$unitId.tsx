@@ -1,4 +1,5 @@
 import { Mail } from "lucide-react";
+import { SafeImage } from "@/components/SafeImage";
 import { ReplyEvidence } from "@/components/ReplyEvidence";
 import { PropertyVisits } from "@/components/DemoCalendarPanel";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
@@ -79,7 +80,7 @@ function UnitPage() {
       </Link>
 
       <header className="unit-presentation surface overflow-hidden">
-        <img
+        <SafeImage
           src={unit.photo}
           alt={coverImageFor(unit.buildingId ?? "")?.alt ?? `${unit.building} unit ${unit.unit}`}
           width={1280}

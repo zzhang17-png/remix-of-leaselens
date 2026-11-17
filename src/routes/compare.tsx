@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { SafeImage } from "@/components/SafeImage";
 import { useMemo, useState } from "react";
 import { getUnit, units } from "@/lib/data";
 import { moneyOrNA, computeCost, defaultAssumptions, money } from "@/lib/cost";
@@ -291,7 +292,7 @@ function ComparePage() {
             <tr>
               <th scope="col" className="w-40 px-3 py-4 text-left align-top font-medium text-muted-foreground">Feature<Pill tone="muted" className="mt-2">Demo Data</Pill></th>
               {selected.map(u => <th scope="col" key={u.id} className="border-l border-border px-3 py-4 text-left align-top">
-                <img src={u.photo} alt={u.building} className="mb-3 aspect-[3/2] w-full rounded-lg object-cover" />
+                <SafeImage src={u.photo} alt={u.building} className="mb-3 aspect-[3/2] w-full rounded-lg object-cover" />
                 <Link to="/unit/$unitId" params={{ unitId: u.id }} className="font-semibold hover:underline">{u.building} {u.unit}</Link>
                 <p className="mt-1 text-xs font-normal text-muted-foreground">{u.neighborhood || "Not available"}</p>
                 {u.officialUrl ? <a className="mt-1 block text-xs font-normal underline" href={u.officialUrl} target="_blank" rel="noopener noreferrer">Official property website</a> : null}

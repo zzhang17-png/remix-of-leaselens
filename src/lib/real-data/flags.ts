@@ -1,5 +1,13 @@
 /**
- * Real-data mode flag. Off unless VITE_REAL_DATA_ENABLED=true at build or dev time.
- * Kept in its own module so pure state modules can read it without importing the data module.
+ * Real-data mode is the DEFAULT, including for the deployed Lovable build (no environment setting needed).
+ * To run mock demo data locally: `bun run dev:mock`, or set VITE_REAL_DATA_ENABLED=false.
  */
-export const REAL_DATA_ENABLED: boolean = import.meta.env?.["VITE_REAL_DATA_ENABLED"] === "true";
+import { readEnvFlag } from "../env-flag";
+
+export const REAL_DATA_ENABLED: boolean = readEnvFlag("VITE_REAL_DATA_ENABLED") !== "false";
+
+/**
+ * Local apartment photos (public/apartments/real/, not in Git) are shown only when explicitly enabled
+ * with VITE_LOCAL_PHOTOS=true. The deployed build never references them.
+ */
+export const LOCAL_PHOTOS_ENABLED: boolean = readEnvFlag("VITE_LOCAL_PHOTOS") === "true";

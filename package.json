@@ -7,6 +7,8 @@
     "dev": "vite dev",
     "build": "vite build",
     "build:dev": "vite build --mode development",
+    "dev:mock": "VITE_REAL_DATA_ENABLED=false vite dev",
+    "build:mock": "VITE_REAL_DATA_ENABLED=false vite build",
     "preview": "vite preview",
     "lint": "eslint .",
     "format": "prettier --write ."

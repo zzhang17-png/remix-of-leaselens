@@ -35,3 +35,6 @@ dist-ssr
 .env
 .env.local
 .env.*.local
+
+# Local apartment photos: licensing not cleared for Git. Keep on disk only; the app uses placeholders in deployment.
+public/apartments/real/

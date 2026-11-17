@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import pilot from "../../../data/real-dtla/pilot-buildings.json";
 import permissions from "../../../data/real-dtla/image-permissions.json";
 import { COVER_IMAGES, coverImageFor } from "./cover-images";
+import { LOCAL_PHOTOS_ENABLED } from "./flags";
 
 const root = resolve(__dirname, "../../..");
 const buildingIds = new Set(
@@ -19,13 +20,24 @@ describe("building cover images", () => {
     for (const [id] of entries) expect(buildingIds.has(id)).toBe(true);
   });
 
-  it("points each building at a file that exists, named after its building ID", () => {
+  it("names each file after its building ID", () => {
     for (const [id, cover] of entries) {
       expect(cover.src).toBe(
         `/apartments/real/${id}${cover.src.slice(cover.src.lastIndexOf("."))}`,
       );
+    }
+  });
+
+  // Local photos are not in Git, so a fresh clone has no files. The file check runs only when they are enabled.
+  it.skipIf(!LOCAL_PHOTOS_ENABLED)("points each building at a file that exists when local photos are enabled", () => {
+    for (const [, cover] of entries) {
       expect(existsSync(resolve(root, "public", cover.src.slice(1)))).toBe(true);
     }
+  });
+
+  it("references no local photo by default (deployed build)", () => {
+    if (LOCAL_PHOTOS_ENABLED) return;
+    for (const [id] of entries) expect(coverImageFor(id)).toBeNull();
   });
 
   it("uses a file extension that matches the real format (no extensionless files)", () => {
@@ -33,8 +45,8 @@ describe("building cover images", () => {
   });
 
   it("labels the Alloy image as a rendering, not a photo", () => {
-    expect(coverImageFor("dtla-alloy")?.kind).toBe("rendering");
-    expect(coverImageFor("dtla-alloy")?.alt).toMatch(/rendering/i);
+    expect(COVER_IMAGES["dtla-alloy"]?.kind).toBe("rendering");
+    expect(COVER_IMAGES["dtla-alloy"]?.alt).toMatch(/rendering/i);
   });
 
   it("gives no cover to buildings without an approved image", () => {

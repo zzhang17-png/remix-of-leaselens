@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { SafeImage } from "@/components/SafeImage";
 import { moneyOrNA, computeCost, defaultAssumptions, money } from "@/lib/cost";
 import { useStore } from "@/lib/store";
 import type { Unit } from "@/lib/types";
@@ -41,7 +42,7 @@ export function UnitCard({
         search={fromAI ? { fromAI: true, fromAISearch } : {}}
         className="block"
       >
-        <div className="relative"><img
+        <div className="relative"><SafeImage
           src={unit.photo}
           alt={`${unit.building} unit ${unit.unit}`}
           loading="lazy"

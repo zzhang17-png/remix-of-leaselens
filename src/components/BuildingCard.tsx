@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { SafeImage } from "../components/SafeImage";
 import { Heart } from "lucide-react";
 import { moneyOrNA } from "@/lib/cost";
 import { useStore } from "@/lib/store";
@@ -45,7 +46,7 @@ export function BuildingCard({
       className={cn("surface overflow-hidden transition-shadow", selected && "ring-2 ring-primary")}
     >
       <div className="relative">
-        <img
+        <SafeImage
           src={group.photo}
           alt={cover ? cover.alt : `${group.building} · photo not available`}
           loading="lazy"

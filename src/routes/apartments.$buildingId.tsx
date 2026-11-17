@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { SafeImage } from "@/components/SafeImage";
 import { Heart } from "lucide-react";
 import { units, REAL_DATA_ENABLED } from "@/lib/data";
 import { groupUnitsByBuilding } from "@/lib/real-data/grouping";
@@ -45,7 +46,7 @@ function BuildingPage() {
   return (
     <div className="space-y-6">
       <header className="surface overflow-hidden">
-        <img
+        <SafeImage
           src={group.photo}
           alt={`${group.building} · photo not available`}
           width={1280}

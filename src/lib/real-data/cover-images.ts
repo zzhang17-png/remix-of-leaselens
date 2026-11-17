@@ -9,6 +9,8 @@
  * Only buildings listed there as granted may appear in this map.
  */
 
+import { LOCAL_PHOTOS_ENABLED } from "./flags";
+
 export type CoverKind = "interior" | "exterior" | "rendering";
 
 export interface CoverImage {
@@ -93,8 +95,12 @@ export const COVER_IMAGES: Readonly<Record<string, CoverImage>> = {
   },
 };
 
-/** The cover for a building, or null when none is approved (the caller then uses the placeholder). */
+/**
+ * The cover for a building, or null (the caller then uses the neutral placeholder). Returns null for
+ * every building unless local photos are explicitly enabled, so the deployed app never references them.
+ */
 export function coverImageFor(buildingId: string): CoverImage | null {
+  if (!LOCAL_PHOTOS_ENABLED) return null;
   return Object.prototype.hasOwnProperty.call(COVER_IMAGES, buildingId)
     ? COVER_IMAGES[buildingId]!
     : null;
