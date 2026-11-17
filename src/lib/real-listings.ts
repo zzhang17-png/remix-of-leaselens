@@ -47,7 +47,7 @@ export function parseCsv(text: string): Record<string, string>[] {
   if (new Set(headers).size !== headers.length) throw new Error('CSV column names must be unique.');
   return rows.map((values, index) => {
     if (values.length !== headers.length) throw new Error(`Row ${index + 2} has ${values.length} fields; expected ${headers.length}.`);
-    return Object.fromEntries(headers.map((header, index) => [header, values[index].trim()]));
+    return Object.fromEntries(headers.map((header, index) => [header, (values[index] ?? '').trim()]));
   });
 }
 

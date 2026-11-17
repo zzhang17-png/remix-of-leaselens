@@ -5,6 +5,7 @@ const fixture = { id: 'test-only-1', name: 'Test Property', address: 'Test Addre
 describe('user-supplied real listing data', () => {
   it('imports CSV quoted addresses and leaves missing fees and facts unknown', () => {
     const [listing] = parseListingFile('id,name,address,rent,source_url,bedrooms\na,Test,"Address, City",2500,https://example.com/unit,\n', 'listings.csv');
+    if (!listing) throw new Error('Expected imported listing');
     expect(listing.address).toBe('Address, City');
     expect(listing.rent).toBe(2500);
     expect(listing.bedrooms).toBeUndefined();
@@ -25,6 +26,7 @@ describe('user-supplied real listing data', () => {
   });
   it('supports escaped quotes and line breaks in CSV fields', () => {
     const [listing] = parseListingFile('id,name,address,rent,source_url,notes\na,Test,Address,2500,https://example.com/unit,"Said ""hello""\nNext line"', 'data.csv');
+    if (!listing) throw new Error('Expected imported listing');
     expect(listing.notes).toBe('Said "hello"\nNext line');
   });
   it('opens an editable Gmail draft with exact Unicode content, not a send action', () => {
