@@ -1,6 +1,7 @@
 # Lease Lens AI discovery
 - [x] Verify and apply nine available building-cover uploads by exact ID; preserve rendering labels and existing listing facts.
-- [ ] Apply Sakura Crossing, Artisan on 2nd, Milano Lofts, Pegasus and STOA covers; blocked by five missing WebP uploads.
+- [x] Apply the newly supplied Sakura Crossing, Artisan on 2nd, Milano Lofts, Pegasus and STOA WebP covers; exact mappings and Discover/detail loading verified on desktop and mobile.
+- [x] Add the explicitly identified The Eden bedroom image to Discover and building details; all fifteen covers load, Alloy rendering labels remain intact, and 45 focused tests pass. Existing official-URL text overflows five detail pages slightly at 390px; cover images fit.
 - [x] Add a downloadable Gmail compose Chrome extension; package, download and compose URLs verified. Actual Gmail delivery and installed-browser execution remain unverified.
 - [x] Add CSV/JSON real-listing uploads with validation, source attribution and a separate listing directory; confirm import, filtering, persistence and mobile verified.
 - [ ] Import the user's actual listing data into apartment discovery; awaiting their listing file and field mapping.

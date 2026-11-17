@@ -5,6 +5,16 @@
   "decision": "Photos are shown only for buildings listed in grants, each with a recorded permission. Source links are kept in data/real-dtla/image-metadata.json. Every other building uses the neutral placeholder. No other image is downloaded, copied, stored or displayed. Renderings are labelled as renderings.",
   "grants": [
     {
+      "building_id": "dtla-the-eden",
+      "building": "The Eden",
+      "operator": "Greystar",
+      "file": "src/assets/buildings/dtla-the-eden.png.asset.json",
+      "kind": "interior",
+      "granted_by": "User explicitly supplied image.png for The Eden and requested its display on 2026-11-17",
+      "written_grant_on_file": false,
+      "scope": "User-authorized display in the existing LeaseLens demo; operator permission and public-use clearance remain unverified."
+    },
+    {
       "building_id": "dtla-717-olympic",
       "building": "717 Olympic",
       "operator": "Greystar",
@@ -157,7 +167,7 @@
         "Materials may be used solely for your personal, non-commercial use and not for resale or further distribution, retransmission. Any copy must include all copyright notices appearing on the original."
       ],
       "permission_granted": false,
-      "reason": "Terms allow personal, non-commercial use only. The project owner states permission was obtained for the 7 buildings in granted_buildings. The Eden has no image here and has no grant."
+      "reason": "Terms allow personal, non-commercial use only. The project owner states permission was obtained for the 7 buildings in granted_buildings. The Eden now has a user-supplied image explicitly assigned for demo display; this is not an operator grant or public-use clearance."
     },
     {
       "operator": "Equity Residential (Vivmark)",
@@ -212,7 +222,7 @@
     "Attach the written grant for each operator (who granted it, which images, date, scope) to this file, or to a file it links to. The grants above are recorded from the project owner's statement only, with written_grant_on_file set to false.",
     "Before any public or deployed release, confirm each grant in writing. Operator terms say non-commercial and personal use only.",
     "Alloy is a rendering. Keep the rendering label on it. Do not present it as a property photograph.",
-    "The Eden and Hikari have no image here and no grant. They keep the neutral placeholder.",
+    "The Eden now has an explicitly user-assigned upload; operator permission and public-use clearance remain unverified. Hikari has no image here and no grant and keeps the neutral placeholder.",
     "Windsor community photos are not imported. Their sources do not say which property they show."
   ]
 }

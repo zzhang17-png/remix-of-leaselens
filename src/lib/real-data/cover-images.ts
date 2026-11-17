@@ -1,7 +1,7 @@
 /**
  * Building cover images for real-data mode. Pure data and lookup only.
  *
- * Each entry is keyed by the pilot building_id, and each file was matched to that ID by filename
+ * Each entry is keyed by the pilot building_id, matched by filename or explicit user assignment
  * and checked visually. A building with no entry keeps the neutral placeholder. Lookups are by
  * building_id only, so a photo can never be shown for a different building.
  *
@@ -18,6 +18,12 @@ import tokyo from "@/assets/buildings/dtla-ava-little-tokyo.avif.asset.json";
 import circa from "@/assets/buildings/dtla-circa-la.jpeg.asset.json";
 import garey from "@/assets/buildings/dtla-garey-building.jpeg.asset.json";
 import thea from "@/assets/buildings/dtla-thea-at-metropolis.jpeg.asset.json";
+import artisan from "@/assets/buildings/dtla-artisan-on-2nd.webp.asset.json";
+import milano from "@/assets/buildings/dtla-milano-lofts.webp.asset.json";
+import pegasus from "@/assets/buildings/dtla-pegasus.webp.asset.json";
+import sakura from "@/assets/buildings/dtla-sakura-crossing.webp.asset.json";
+import stoa from "@/assets/buildings/dtla-stoa.webp.asset.json";
+import eden from "@/assets/buildings/dtla-the-eden.png.asset.json";
 
 export type CoverKind = "interior" | "exterior" | "rendering";
 
@@ -29,6 +35,36 @@ export interface CoverImage {
 }
 
 export const COVER_IMAGES: Readonly<Record<string, CoverImage>> = {
+  "dtla-the-eden": {
+    src: eden.url,
+    kind: "interior",
+    alt: "User-supplied sample bedroom interior for The Eden",
+  },
+  "dtla-artisan-on-2nd": {
+    src: artisan.url,
+    kind: "interior",
+    alt: "Sample unit interior at Artisan on 2nd Apartments",
+  },
+  "dtla-milano-lofts": {
+    src: milano.url,
+    kind: "interior",
+    alt: "Sample unit interior at Milano Lofts Apartments",
+  },
+  "dtla-pegasus": {
+    src: pegasus.url,
+    kind: "interior",
+    alt: "Sample unit interior at Pegasus Apartments",
+  },
+  "dtla-sakura-crossing": {
+    src: sakura.url,
+    kind: "interior",
+    alt: "Sample unit interior at Sakura Crossing Apartments",
+  },
+  "dtla-stoa": {
+    src: stoa.url,
+    kind: "interior",
+    alt: "Sample unit interior at STOA Apartments",
+  },
   "dtla-717-olympic": {
     src: olympic.url,
     kind: "interior",

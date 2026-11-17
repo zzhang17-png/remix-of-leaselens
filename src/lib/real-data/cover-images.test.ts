@@ -13,6 +13,12 @@ const expected = [
   ["dtla-thea-at-metropolis", "dtla-thea-at-metropolis.jpeg"],
   ["dtla-garey-building", "dtla-garey-building.jpeg"],
   ["dtla-circa-la", "dtla-circa-la.jpeg"],
+  ["dtla-artisan-on-2nd", "dtla-artisan-on-2nd.webp"],
+  ["dtla-milano-lofts", "dtla-milano-lofts.webp"],
+  ["dtla-pegasus", "dtla-pegasus.webp"],
+  ["dtla-sakura-crossing", "dtla-sakura-crossing.webp"],
+  ["dtla-stoa", "dtla-stoa.webp"],
+  ["dtla-the-eden", "dtla-the-eden.png"],
 ];
 
 describe("verified building cover mappings", () => {
@@ -24,7 +30,7 @@ describe("verified building cover mappings", () => {
     });
   }
 
-  for (const id of ["dtla-the-eden", "dtla-sakura-crossing", "dtla-artisan-on-2nd", "dtla-milano-lofts", "dtla-pegasus", "dtla-stoa", "unknown"]) {
+  for (const id of ["unknown"]) {
     it(`keeps ${id} on the placeholder without an available upload`, () => {
       expect(coverImageFor(id)).toBeNull();
     });
@@ -33,7 +39,7 @@ describe("verified building cover mappings", () => {
   it("maps only pilot buildings with recorded demo-use grants", () => {
     const ids = new Set(pilot.buildings.map((building) => building.building_id));
     const granted = new Set(permissions.grants.map((grant) => grant.building_id));
-    expect(Object.keys(COVER_IMAGES)).toHaveLength(9);
+    expect(Object.keys(COVER_IMAGES)).toHaveLength(15);
     for (const id of Object.keys(COVER_IMAGES)) {
       expect(ids.has(id)).toBe(true);
       expect(granted.has(id)).toBe(true);
