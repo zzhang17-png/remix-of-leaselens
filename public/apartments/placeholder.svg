@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="864" viewBox="0 0 1280 864" role="img" aria-label="Photo not available">
+  <rect width="1280" height="864" fill="#e5e7eb"/>
+  <g fill="none" stroke="#9ca3af" stroke-width="10" stroke-linejoin="round">
+    <path d="M520 430 L640 330 L760 430 V540 H520 Z"/>
+    <path d="M610 540 V470 H670 V540"/>
+  </g>
+  <text x="640" y="610" text-anchor="middle" font-family="system-ui, sans-serif" font-size="36" fill="#6b7280">Photo not available</text>
+  <text x="640" y="655" text-anchor="middle" font-family="system-ui, sans-serif" font-size="24" fill="#9ca3af">Photo pending permission from the property</text>
+</svg>
