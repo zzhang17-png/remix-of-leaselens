@@ -14,6 +14,54 @@ export type Database = {
   }
   public: {
     Tables: {
+      gmail_send_receipts: {
+        Row: {
+          body: string
+          created_at: string
+          error: string | null
+          gmail_message_id: string | null
+          gmail_thread_id: string | null
+          id: string
+          recipient: string
+          sent_at: string | null
+          status: string
+          subject: string
+          timestamp_source: string | null
+          unit_id: string
+          user_id: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          error?: string | null
+          gmail_message_id?: string | null
+          gmail_thread_id?: string | null
+          id: string
+          recipient: string
+          sent_at?: string | null
+          status?: string
+          subject: string
+          timestamp_source?: string | null
+          unit_id: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          error?: string | null
+          gmail_message_id?: string | null
+          gmail_thread_id?: string | null
+          id?: string
+          recipient?: string
+          sent_at?: string | null
+          status?: string
+          subject?: string
+          timestamp_source?: string | null
+          unit_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           display_name: string
