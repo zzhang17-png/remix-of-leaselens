@@ -1,4 +1,6 @@
 # Lease Lens AI discovery
+- [ ] Add verified Privacy & Data information to Profile with confirmed, scoped preference and chat deletion controls.
+- [ ] Verify cancellation, persistence, cross-tab deletion, signed-in preference clearing, and unchanged saved homes/cost settings; report service-retention limits.
 - [x] Add the AI Assistant label and exact confirmation notice beside both shared chat entry points; laptop/mobile checks passed with no cost or recommendation changes, and all 56 focused search/Q&A tests pass.
 - [x] Inspect preference/chat storage, external recipients and deletion behavior; verified guest persistence/reset and live profile schema/policies. Account sync execution, hosted telemetry/retention and provider deletion remain unverified; report these limits.
 - [x] Checked the Pegasus $1,955 option: parking inclusion/price and recurring fees are unrecorded; the $295 remaining allowance cannot establish full-monthly fit. Answer delivered; no live quote obtained.
