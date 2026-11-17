@@ -38,3 +38,4 @@
 - The MV3 Gmail companion opens editable Gmail compose URLs without inbox access or automatic delivery; keep it separate from simulated Mail and persist drafts with chrome.storage.local.
 - Keep values shared by route search validation and split route components in browser-safe library modules so generated route chunks can import them consistently.
 - Building covers use verified filename-to-building-ID mappings or explicit user assignments and committed Lovable Assets pointers; unavailable uploads retain placeholders and rendering labels stay visible on cards and details.
+- Keep location choices and address-reviewed building assignments in a pure shared module; Discover and search use the same predicate while Map consumes filtered Discover rows. Preserve raw source neighborhoods; uncertain areas stay region-wide only. Explicit onboarding/profile location updates initialize persisted Discover location, never other filters; AI refinements remain independent.

@@ -89,7 +89,7 @@ export function conversationalTurn(text: string, current: SearchCriteria, previo
   if (/total monthly|all.inclusive|(?:including|includes) (utilities|fees)|all.in|rent only|base.rent/.test(t)) { c.budgetBasis = /rent only|base.rent/.test(t) ? 'rent' : 'total'; p.budgetConfirmed = true; p.pending = 'none'; }
   if (/usc|campus/.test(t)) { c.location = 'Near USC'; c.lifestyle = [...new Set([...c.lifestyle.filter(x => !/USC/.test(x)), 'USC commute: estimate unavailable'])]; }
   else if (/dtla|downtown (?:los angeles|la)/.test(t)) c.location = 'Downtown LA';
-  for (const location of ['Echo Park', 'Westlake', 'Arts District', 'South Park', 'Little Tokyo', 'Historic Core']) if (t.includes(location.toLowerCase())) c.location = location;
+  for (const location of ['Echo Park', 'Westlake', 'Arts District', 'South Park', 'Little Tokyo', 'Financial District', 'Historic Core']) if (t.includes(location.toLowerCase())) c.location = location;
   if (!/usc|campus|^dtla$|^downtown (?:la|los angeles)$/i.test(c.location)) p.classroom = false;
   if (/studio/.test(t)) c.beds = 0;
   const beds = t.match(/\b(\d|one|two|three)[- ]?(?:bedrooms?|beds?|br)\b/); if (beds) c.beds = ({ one: 1, two: 2, three: 3 } as Record<string, number>)[beds[1] ?? ''] ?? Number(beds[1]);

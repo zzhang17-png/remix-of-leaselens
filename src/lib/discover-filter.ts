@@ -5,8 +5,10 @@
  */
 import { computeCost, defaultAssumptions } from "./cost";
 import type { CostAssumptions, Unit } from "./types";
+import { matchesLocation, locationChoice } from './locations';
 
 export interface DiscoverFilters {
+  location?: string;
   /** null = no maximum */
   maxPrice: number | null;
   priceBasis: "rent" | "total";
@@ -32,7 +34,8 @@ export function filterDiscoverUnits(
     const cost = computeCost(u.cost, costAssumptions[u.id] ?? defaultAssumptions);
     const price = f.priceBasis === "rent" ? u.cost.rent : cost.monthlyTotal;
     if (f.maxPrice !== null && price !== null && price > f.maxPrice) return false;
-    if (f.q && !`${u.building} ${u.unit} ${u.neighborhood}`.toLowerCase().includes(f.q.toLowerCase())) return false;
+    if (!matchesLocation(u, f.location ?? '')) return false;
+    if (f.q && (locationChoice(f.q) ? !matchesLocation(u, f.q) : !`${u.building} ${u.unit} ${u.neighborhood}`.toLowerCase().includes(f.q.toLowerCase()))) return false;
     if (f.beds !== "any" && String(u.beds) !== f.beds) return false;
     if (f.baths !== "any" && String(u.baths) !== f.baths) return false;
     if (u.sqft !== null && u.sqft < f.minSize) return false;

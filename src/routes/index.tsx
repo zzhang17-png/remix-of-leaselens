@@ -11,6 +11,7 @@ import { DemoMap } from "@/components/DemoMap";
 import { UnitCard } from "@/components/UnitCard";
 import { ApartmentSearchEntry } from "@/components/ApartmentSearchEntry";
 import { useWorkspace } from "@/components/ApartmentWorkspace";
+import { LOCATION_OPTIONS, DTLA_LOCATION } from '@/lib/locations';
 
 import { Button, Field, Input, Pill, Select } from "@/components/ui";
 
@@ -42,6 +43,7 @@ function Discover() {
   const { state } = useStore();
   const { discover, patchDiscover } = useWorkspace();
   const {
+    location,
     q,
     maxPrice,
     priceBasis,
@@ -76,7 +78,7 @@ function Discover() {
     // Unit-level eligibility first (pure, shared with tests). Buildings are grouped from these units.
     const filtered = filterDiscoverUnits(
       units,
-      { maxPrice, priceBasis, q, beds, baths, minSize, pets, parking, amenity, moveIn },
+      { location: REAL_DATA_ENABLED ? location : '', maxPrice, priceBasis, q, beds, baths, minSize, pets, parking, amenity, moveIn },
       state.costAssumptions,
     );
 
@@ -107,6 +109,7 @@ function Discover() {
       return score(b) - score(a);
     });
   }, [
+    location,
     q,
     maxPrice,
     priceBasis,
@@ -137,6 +140,7 @@ function Discover() {
   ].filter(Boolean) as { label: string; clear: () => void }[];
 
   const resetAll = () => {
+    patchDiscover({ location: DTLA_LOCATION });
     setQ("");
     setMaxPrice(DEFAULT_MAX_PRICE);
     setBeds("any");
@@ -158,6 +162,7 @@ function Discover() {
       <summary className="cursor-pointer text-sm font-medium">Filters & sorting · {results.length} homes</summary>
       <section aria-label="Apartment filters" className="pt-4">
         <div className="grid gap-3 md:grid-cols-4">
+          {REAL_DATA_ENABLED && <Field label="Neighborhood"><Select aria-label="Neighborhood" value={location} onChange={e => patchDiscover({ location: e.target.value, selected: null })}>{LOCATION_OPTIONS.map(area => <option key={area} value={area}>{area}</option>)}</Select></Field>}
           <Field label="Location or building">
             <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Historic Core…" />
           </Field>

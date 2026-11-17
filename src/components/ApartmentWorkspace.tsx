@@ -7,6 +7,9 @@ import { useStore } from "@/lib/store";
 import { defaultDiscoverState, type DiscoverState } from "@/lib/discover-state";
 import { VoiceDemo } from "./VoiceDemo";
 import { DesktopApartmentSearch } from "./DesktopApartmentSearch";
+import { useRenter } from './RenterProvider';
+import { onboardingLocation } from '@/lib/locations';
+import { REAL_DATA_ENABLED } from '@/lib/data';
 
 interface WorkspaceContext {
   chat: ReturnType<typeof useApartmentChat>;
@@ -25,10 +28,29 @@ export function useWorkspace() {
 
 export function ApartmentWorkspaceProvider({ children }: { children: ReactNode }) {
   const { state } = useStore();
+  const renter = useRenter();
   const { pathname } = useLocation();
   const [voice, setVoice] = useState(false);
   const [active, setActive] = useState(false);
   const [discover, setDiscover] = useState(defaultDiscoverState);
+  const locationRestored = useRef(false);
+  useEffect(() => {
+    if (!renter.ready || locationRestored.current || !REAL_DATA_ENABLED) return;
+    locationRestored.current = true;
+    let location = onboardingLocation(renter.preferences.location);
+    try { location = onboardingLocation(localStorage.getItem('lease-lens-discover-location-v1') ?? location); } catch { /* Keep the visit-local choice. */ }
+    setDiscover(s => ({ ...s, location }));
+  }, [renter.ready, renter.preferences.location]);
+  useEffect(() => {
+    if (!REAL_DATA_ENABLED) return;
+    const receive = (event: Event) => {
+      const location = onboardingLocation((event as CustomEvent<{ location?: string }>).detail?.location ?? '');
+      setDiscover(s => ({ ...s, location, selected: null }));
+      try { localStorage.setItem('lease-lens-discover-location-v1', location); } catch { /* Keep the visit-local choice. */ }
+    };
+    window.addEventListener('lease-preferences', receive);
+    return () => window.removeEventListener('lease-preferences', receive);
+  }, []);
   const ids = useRef(units.map((u) => u.id));
   const chat = useApartmentChat(() => ids.current);
   ids.current = searchApartments(
@@ -81,7 +103,12 @@ export function ApartmentWorkspaceProvider({ children }: { children: ReactNode }
         active,
         openVoice: () => setVoice(true),
         discover,
-        patchDiscover: (patch) => setDiscover((s) => ({ ...s, ...patch })),
+        patchDiscover: (patch) => {
+          if (patch.location !== undefined && REAL_DATA_ENABLED) {
+            try { localStorage.setItem('lease-lens-discover-location-v1', onboardingLocation(patch.location)); } catch { /* Keep the visit-local choice. */ }
+          }
+          setDiscover((s) => ({ ...s, ...patch }));
+        },
       }}
     >
       <div inert={visible || voice}>{children}</div>

@@ -1,4 +1,6 @@
 # Lease Lens AI discovery
+- [x] Normalize onboarding to five clean locations, verify address-based building areas, persist the chosen location and share location filtering across Discover, Search and Map without changing listing facts. Artisan on 2nd, STOA and THEA remain DTLA-only because boundaries are uncertain.
+- [x] Verify all five choices, Continue, persistence, neighborhood switching, typed Financial District search and DTLA's fifteen buildings in Preview; 80 focused tests pass. Nothing published.
 - [x] Verify and apply nine available building-cover uploads by exact ID; preserve rendering labels and existing listing facts.
 - [x] Apply the newly supplied Sakura Crossing, Artisan on 2nd, Milano Lofts, Pegasus and STOA WebP covers; exact mappings and Discover/detail loading verified on desktop and mobile.
 - [x] Add the explicitly identified The Eden bedroom image to Discover and building details; all fifteen covers load, Alloy rendering labels remain intact, and 45 focused tests pass. Existing official-URL text overflows five detail pages slightly at 390px; cover images fit.

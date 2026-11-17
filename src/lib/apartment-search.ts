@@ -2,6 +2,7 @@ import { z } from "zod";
 import { computeCost, defaultAssumptions, money } from "./cost";
 import { computeSun, scenarioFromUnit } from "./sun";
 import type { CostAssumptions, SunScenario, Unit } from "./types";
+import { matchesLocation } from './locations';
 
 export const criteriaSchema = z.object({
   location: z.string().max(200).default(""),
@@ -83,13 +84,7 @@ export function searchApartments(
     const unknowns = [...cost.unknowns.map((s) => `${s} unknown; total may increase`)];
     const reasons: string[] = [];
     const tradeoffs: string[] = [];
-    const location = criteria.location.toLowerCase().trim();
-    const genericLA = /^(dtla|downtown( los angeles| la)?|los angeles|la)$/i.test(location);
-    if (
-      location &&
-      !genericLA &&
-      !`${unit.building} ${unit.neighborhood} ${unit.unit}`.toLowerCase().includes(location)
-    )
+    if (!matchesLocation(unit, criteria.location))
       violations.push("Outside requested location");
     if (criteria.budget !== null && price > criteria.budget)
       violations.push(
