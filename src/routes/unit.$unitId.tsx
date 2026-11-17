@@ -17,6 +17,7 @@ import { useDemoTools } from "@/components/DemoToolsProvider";
 import { verificationStatus } from "@/lib/mock-tools";
 import { coverImageFor } from "@/lib/real-data/cover-images";
 import { furnitureStatus } from "@/lib/furniture-status";
+import { CalendarTourReview } from '@/components/CalendarTourReview';
 
 import { UNIT_SECTIONS as SECTIONS } from '@/lib/unit-sections';
 
@@ -387,38 +388,7 @@ function NeighborhoodSection({ unitId }: { unitId: string }) {
 }
 
 function TourDialog({ unitId, onClose }: { unitId: string; onClose: () => void }) {
-  const { planTour } = useStore();
-  const [date, setDate] = useState("");
-  const [time, setTime] = useState("11:00");
-  return (
-    <Dialog title="Plan a tour" onClose={onClose}>
-      <p className="mb-3 text-sm text-muted-foreground">
-        This records a plan in your own notes. It does not book anything with the property.
-      </p>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Date">
-          <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-        </Field>
-        <Field label="Time">
-          <Input type="time" value={time} onChange={(e) => setTime(e.target.value)} />
-        </Field>
-      </div>
-      <div className="mt-4 flex justify-end gap-2">
-        <Button variant="ghost" onClick={onClose}>
-          Cancel
-        </Button>
-        <Button
-          disabled={!date}
-          onClick={() => {
-            planTour(unitId, date, time);
-            onClose();
-          }}
-        >
-          Save tour plan
-        </Button>
-      </div>
-    </Dialog>
-  );
+  return <CalendarTourReview unitId={unitId} close={onClose}/>;
 }
 
 export function NotInterestedDialog({ unitId, onClose }: { unitId: string; onClose: () => void }) {

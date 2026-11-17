@@ -1,3 +1,10 @@
+# Phase 5 real Calendar tours
+- [x] Add editable tour review, Los Angeles time-zone validation, past-time acknowledgment and explicit creation through LeaseLens Demo Calendar only; no attendees or notifications.
+- [x] Persist duplicate-safe owner receipts with real event IDs/URLs and restore confirmed tours into canonical My Tours records.
+- [x] Verify the demo Calendar identity, database receipt schema, 74 Gmail/Calendar/tour tests and desktop/mobile review fields, warnings and guest protection; no event created during testing.
+- [ ] Verify actual confirmed event creation end-to-end; awaits the user's signed-in review and explicit confirmation. No matching requesting-user test account is available.
+- [ ] Make published site private; platform refused visibility change because individually named Invite-only testers must first be configured by the owner.
+
 # Phase 4 grounded Gmail reply analysis
 - [x] Add live AI sentence selection with strict structured output, reply-only evidence validation, four sections and explicit rule-based guidance.
 - [x] Add editable unverified corrections and explicitly confirmed browser-local summary saving; never mutate listings.

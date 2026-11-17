@@ -8,6 +8,7 @@ import { Button, Empty, Field, Input, Pill, Select, Textarea, Toggle } from "@/c
 import { Dialog } from "@/components/Shell";
 import { NotInterestedDialog } from "./unit.$unitId";
 import type { ChecklistStatus, SavedStatus } from "@/lib/types";
+import { safeCalendarUrl } from '@/lib/calendar-tour';
 
 export const Route = createFileRoute("/my-space")({
   head: () => ({
@@ -235,7 +236,7 @@ function ToursTab() {
           size="sm"
           disabled={!date}
           onClick={() => {
-            planTour(newUnit, date, "11:00");
+            demo.openAction('visit', newUnit, undefined, { id: crypto.randomUUID(), unitId: newUnit, date, time: '11:00', endTime: '', notes: '', status: 'Planned', title: 'Apartment Tour', type: 'Personal Apartment Tour', rating: null, checklist: [] });
             setDate("");
           }}
         >
@@ -282,6 +283,7 @@ function ToursTab() {
               </div>
             </div>
 
+            {demo.state.visits.find(v=>v.id===t.id)?.googleEventId && <div className="mt-3 space-y-1"><Pill tone="sage">Added to Google Calendar</Pill><p className="text-xs text-muted-foreground">Personal event · Leasing office has not confirmed an appointment.</p>{safeCalendarUrl(demo.state.visits.find(v=>v.id===t.id)?.googleEventUrl) && <a href={safeCalendarUrl(demo.state.visits.find(v=>v.id===t.id)?.googleEventUrl)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-primary">Open in Google Calendar ↗</a>}</div>}
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <span className="text-xs text-muted-foreground uppercase">Rating</span>
               {[1, 2, 3, 4, 5].map((n) => (

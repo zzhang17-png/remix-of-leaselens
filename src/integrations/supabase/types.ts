@@ -14,6 +14,45 @@ export type Database = {
   }
   public: {
     Tables: {
+      calendar_tour_receipts: {
+        Row: {
+          created_at: string
+          error: string | null
+          google_event_id: string | null
+          google_event_url: string | null
+          id: string
+          review: Json
+          status: string
+          unit_id: string
+          user_id: string
+          visit_id: string
+        }
+        Insert: {
+          created_at?: string
+          error?: string | null
+          google_event_id?: string | null
+          google_event_url?: string | null
+          id: string
+          review: Json
+          status?: string
+          unit_id: string
+          user_id: string
+          visit_id: string
+        }
+        Update: {
+          created_at?: string
+          error?: string | null
+          google_event_id?: string | null
+          google_event_url?: string | null
+          id?: string
+          review?: Json
+          status?: string
+          unit_id?: string
+          user_id?: string
+          visit_id?: string
+        }
+        Relationships: []
+      }
       gmail_send_receipts: {
         Row: {
           body: string

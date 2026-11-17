@@ -1,0 +1,28 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+const state = vi.hoisted(() => ({ rows: new Map<string, Record<string, unknown>>(), connected: true }));
+vi.mock('@tanstack/react-start', () => ({ createServerFn: () => {
+  let validate = (input: unknown) => input;
+  const builder = { middleware: () => builder, inputValidator: (fn: typeof validate) => { validate = fn; return builder; }, handler: (fn: (args: unknown) => unknown) => (args: { data: unknown }) => Promise.resolve().then(() => {
+    const filters: Record<string, string> = {}; const chain = { select: () => chain, eq: (k: string, v: string) => { filters[k] = v; return chain; }, maybeSingle: async () => ({ data: [...state.rows.values()].find(r => r['user_id'] === filters['user_id'] && r['visit_id'] === filters['visit_id']) ?? null }) };
+    return fn({ data: validate(args.data), context: { userId: 'owner', supabase: { from: () => chain } } });
+  }) }; return builder;
+} }));
+vi.mock('@/integrations/supabase/auth-middleware', () => ({ requireSupabaseAuth: {} }));
+vi.mock('./data', () => ({ units: [{ id: 'selected-apartment' }] }));
+vi.mock('./google-integration-status', () => ({ checkGoogleIdentity: async () => ({ connected: state.connected, error: 'Demo Calendar unavailable' }) }));
+vi.mock('@/integrations/supabase/client.server', () => ({ supabaseAdmin: { from: () => ({
+  insert: async (row: Record<string, unknown>) => { if ([...state.rows.values()].some(r => r['id'] === row['id'] || (r['user_id'] === row['user_id'] && r['visit_id'] === row['visit_id']))) return { error: { code: '23505' } }; state.rows.set(String(row['id']), { ...row, status: 'creating', google_event_id: null, google_event_url: null, error: null }); return { error: null }; },
+  update: (patch: Record<string, unknown>) => { let id = ''; const chain = { eq: (k: string, v: string) => { if (k === 'id') id = v; return chain; }, select: () => chain, single: async () => { const row = { ...state.rows.get(id), ...patch }; state.rows.set(id, row); return { data: row, error: null }; }, then: (resolve: (value: object) => unknown) => { state.rows.set(id, { ...state.rows.get(id), ...patch }); return Promise.resolve(resolve({ error: null })); } }; return chain; },
+}) } }));
+import { createCalendarTour } from './calendar-tour.functions';
+const input = { requestId: 'd3e79d54-9675-4ae7-8087-f626dbb72184', visitId: 'visit-one', unitId: 'selected-apartment', review: { title: 'Tour', apartment: 'Test apartment', address: '123 Test Street', date: '2027-01-10', startTime: '11:00', endTime: '12:00', timeZone: 'America/Los_Angeles', purpose: 'Verify fees', checklist: ['Check fees'], notes: '' }, confirmed: true as const, acknowledgePast: false };
+const eventId = 'lld3e79d5496754ae78087f626dbb72184';
+describe('Calendar creation safety with provider stubs', () => {
+  beforeEach(() => { state.rows.clear(); state.connected = true; vi.stubEnv('LOVABLE_API_KEY', 'test'); vi.stubEnv('GOOGLE_CALENDAR_API_KEY', 'demo'); });
+  it('stores returned event ID and URL and never creates twice', async () => { const request = vi.fn().mockResolvedValue(new Response(JSON.stringify({ id: eventId, htmlLink: 'https://www.google.com/calendar/event?eid=test' }))); vi.stubGlobal('fetch', request); const receipt = await createCalendarTour({ data: input }); expect(receipt.google_event_id).toBe(eventId); expect(receipt.google_event_url).toBe('https://www.google.com/calendar/event?eid=test'); await createCalendarTour({ data: input }); expect(request).toHaveBeenCalledTimes(1); expect(request.mock.calls[0]?.[0]).toContain('/primary/events?sendUpdates=none'); });
+  it('locks concurrent clicks and changed request IDs for the same visit', async () => { const request = vi.fn().mockResolvedValue(new Response(JSON.stringify({ id: eventId }))); vi.stubGlobal('fetch', request); await Promise.allSettled([createCalendarTour({ data: input }), createCalendarTour({ data: input })]); await createCalendarTour({ data: { ...input, requestId: '7ba3dd2c-9303-4adc-af14-8b6de54c531b' } }); expect(request).toHaveBeenCalledTimes(1); });
+  it('never shows success on rejection or ambiguous network failure', async () => { const request = vi.fn().mockRejectedValue(new Error('network')); vi.stubGlobal('fetch', request); await expect(createCalendarTour({ data: input })).rejects.toThrow('could not be confirmed'); expect(state.rows.get(input.requestId)?.['status']).toBe('unknown'); await expect(createCalendarTour({ data: input })).rejects.toThrow(); expect(request).toHaveBeenCalledTimes(1); });
+  it('reports honest Calendar permission errors', async () => { vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ error: { message: 'Insufficient scope' } }), { status: 403 }))); await expect(createCalendarTour({ data: input })).rejects.toThrow('403: Insufficient scope'); expect(state.rows.get(input.requestId)?.['status']).toBe('failed'); });
+  it('blocks unavailable Calendar before reserving or creating', async () => { state.connected = false; const request = vi.fn(); vi.stubGlobal('fetch', request); await expect(createCalendarTour({ data: input })).rejects.toThrow('unavailable'); expect(request).not.toHaveBeenCalled(); expect(state.rows.size).toBe(0); });
+  it('rejects unconfirmed requests before Calendar access', async () => { const request = vi.fn(); vi.stubGlobal('fetch', request); await expect(createCalendarTour({ data: { ...input, confirmed: false } })).rejects.toThrow(); expect(request).not.toHaveBeenCalled(); });
+});
