@@ -1,3 +1,9 @@
+# Phase 4 grounded Gmail reply analysis
+- [x] Add live AI sentence selection with strict structured output, reply-only evidence validation, four sections and explicit rule-based guidance.
+- [x] Add editable unverified corrections and explicitly confirmed browser-local summary saving; never mutate listings.
+- [x] Verify live model with synthetic text, all 39 Gmail tests, guest Mail protection and mobile rendering without overflow or runtime errors.
+- [ ] Verify actual real-reply analysis and saving end-to-end; blocked because no requesting-user account matches the safe test-session flow. The user must sign in to Preview or identify an approved test account.
+
 # Phase 3 Gmail replies
 - [x] Retrieve replies only through owner-scoped Phase 2 receipts and saved Gmail conversation IDs.
 - [x] Display original sender, time, subject and body with loading, empty and real error states; no AI analysis.
