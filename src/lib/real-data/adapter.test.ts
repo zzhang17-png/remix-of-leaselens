@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import pilot from "../../../data/real-dtla/pilot-buildings.json";
 import { realUnitsFromDataset, toMapPercent, unitsFromBuilding, type PilotDataset } from "./adapter";
+import { coverImageFor } from "./cover-images";
 import { computeCost } from "../cost";
 import { searchApartments, criteriaSchema } from "../apartment-search";
 import { personalizedSearch, emptyConversation } from "../conversation-engine";
@@ -77,10 +78,21 @@ describe("real DTLA adapter", () => {
     }
   });
 
-  it("uses the neutral placeholder photo and no fake demo photo", () => {
+  it("uses each building's approved cover, or the neutral placeholder when none is approved", () => {
     for (const u of units) {
-      expect(u.photo).toBe("/apartments/placeholder.svg");
+      const cover = coverImageFor(u.buildingId!);
+      expect(u.photo).toBe(cover ? cover.src : "/apartments/placeholder.svg");
       expect(u.photos).toEqual([]);
+    }
+  });
+
+  it("never gives two buildings the same photo file", () => {
+    const byPhoto = new Map<string, string>();
+    for (const u of units) {
+      if (!u.photo.startsWith("/apartments/real/")) continue;
+      const owner = byPhoto.get(u.photo);
+      if (owner) expect(owner).toBe(u.buildingId);
+      byPhoto.set(u.photo, u.buildingId!);
     }
   });
 

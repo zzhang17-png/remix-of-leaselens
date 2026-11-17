@@ -1,11 +1,155 @@
 {
-  "schema": "image-permissions-0.1",
+  "schema": "image-permissions-0.2",
   "checked": "2026-11-16",
-  "decision": "No property photo, interior, amenity, floor plan, or rendering was downloaded, copied, stored, or displayed. No image is hotlinked. Each image keeps its source page and URL in data/real-dtla/image-metadata.json. Buildings without a permitted image use a neutral placeholder.",
+  "updated": "2026-11-17",
+  "decision": "Photos are shown only for buildings listed in grants, each with a recorded permission. Source links are kept in data/real-dtla/image-metadata.json. Every other building uses the neutral placeholder. No other image is downloaded, copied, stored or displayed. Renderings are labelled as renderings.",
+  "grants": [
+    {
+      "building_id": "dtla-717-olympic",
+      "building": "717 Olympic",
+      "operator": "Greystar",
+      "file": "public/apartments/real/dtla-717-olympic.jpeg",
+      "kind": "interior",
+      "granted_by": "project owner, stated 2026-11-17",
+      "written_grant_on_file": false,
+      "scope": "LeaseLens demo, non-commercial university use"
+    },
+    {
+      "building_id": "dtla-aliso",
+      "building": "Aliso Apartments",
+      "operator": "Greystar",
+      "file": "public/apartments/real/dtla-aliso.jpeg",
+      "kind": "interior",
+      "granted_by": "project owner, stated 2026-11-17",
+      "written_grant_on_file": false,
+      "scope": "LeaseLens demo, non-commercial university use"
+    },
+    {
+      "building_id": "dtla-alloy",
+      "building": "Alloy",
+      "operator": "Greystar",
+      "file": "public/apartments/real/dtla-alloy.jpeg",
+      "kind": "rendering",
+      "granted_by": "project owner, stated 2026-11-17",
+      "written_grant_on_file": false,
+      "scope": "LeaseLens demo, non-commercial university use. Labelled as a rendering, not a property photograph."
+    },
+    {
+      "building_id": "dtla-amp-lofts",
+      "building": "AMP Lofts",
+      "operator": "Greystar",
+      "file": "public/apartments/real/dtla-amp-lofts.jpeg",
+      "kind": "interior",
+      "granted_by": "project owner, stated 2026-11-17",
+      "written_grant_on_file": false,
+      "scope": "LeaseLens demo, non-commercial university use"
+    },
+    {
+      "building_id": "dtla-circa-la",
+      "building": "Circa LA Apartments",
+      "operator": "Greystar",
+      "file": "public/apartments/real/dtla-circa-la.jpeg",
+      "kind": "interior",
+      "granted_by": "project owner, stated 2026-11-17",
+      "written_grant_on_file": false,
+      "scope": "LeaseLens demo, non-commercial university use"
+    },
+    {
+      "building_id": "dtla-garey-building",
+      "building": "Garey Building",
+      "operator": "Greystar",
+      "file": "public/apartments/real/dtla-garey-building.jpeg",
+      "kind": "interior",
+      "granted_by": "project owner, stated 2026-11-17",
+      "written_grant_on_file": false,
+      "scope": "LeaseLens demo, non-commercial university use"
+    },
+    {
+      "building_id": "dtla-thea-at-metropolis",
+      "building": "THEA at Metropolis",
+      "operator": "Greystar",
+      "file": "public/apartments/real/dtla-thea-at-metropolis.jpeg",
+      "kind": "interior",
+      "granted_by": "project owner, stated 2026-11-17",
+      "written_grant_on_file": false,
+      "scope": "LeaseLens demo, non-commercial university use"
+    },
+    {
+      "building_id": "dtla-artisan-on-2nd",
+      "building": "Artisan on 2nd Apartments",
+      "operator": "Equity Residential (Vivmark)",
+      "file": "public/apartments/real/dtla-artisan-on-2nd.webp",
+      "kind": "interior",
+      "granted_by": "project owner, stated 2026-11-17",
+      "written_grant_on_file": false,
+      "scope": "LeaseLens demo, non-commercial university use"
+    },
+    {
+      "building_id": "dtla-milano-lofts",
+      "building": "Milano Lofts Apartments",
+      "operator": "Equity Residential (Vivmark)",
+      "file": "public/apartments/real/dtla-milano-lofts.webp",
+      "kind": "interior",
+      "granted_by": "project owner, stated 2026-11-17",
+      "written_grant_on_file": false,
+      "scope": "LeaseLens demo, non-commercial university use"
+    },
+    {
+      "building_id": "dtla-pegasus",
+      "building": "Pegasus Apartments",
+      "operator": "Equity Residential (Vivmark)",
+      "file": "public/apartments/real/dtla-pegasus.webp",
+      "kind": "interior",
+      "granted_by": "project owner, stated 2026-11-17",
+      "written_grant_on_file": false,
+      "scope": "LeaseLens demo, non-commercial university use"
+    },
+    {
+      "building_id": "dtla-sakura-crossing",
+      "building": "Sakura Crossing Apartments",
+      "operator": "Equity Residential (Vivmark)",
+      "file": "public/apartments/real/dtla-sakura-crossing.webp",
+      "kind": "interior",
+      "granted_by": "project owner, stated 2026-11-17",
+      "written_grant_on_file": false,
+      "scope": "LeaseLens demo, non-commercial university use"
+    },
+    {
+      "building_id": "dtla-stoa",
+      "building": "STOA Apartments",
+      "operator": "Equity Residential (Vivmark)",
+      "file": "public/apartments/real/dtla-stoa.webp",
+      "kind": "interior",
+      "granted_by": "project owner, stated 2026-11-17",
+      "written_grant_on_file": false,
+      "scope": "LeaseLens demo, non-commercial university use"
+    },
+    {
+      "building_id": "dtla-ava-arts-district",
+      "building": "AVA Arts District",
+      "operator": "AvalonBay (Vivmark)",
+      "file": "public/apartments/real/dtla-ava-arts-district.avif",
+      "kind": "interior",
+      "granted_by": "project owner, stated 2026-11-17",
+      "written_grant_on_file": false,
+      "scope": "LeaseLens demo, non-commercial university use"
+    },
+    {
+      "building_id": "dtla-ava-little-tokyo",
+      "building": "AVA Little Tokyo",
+      "operator": "AvalonBay (Vivmark)",
+      "file": "public/apartments/real/dtla-ava-little-tokyo.avif",
+      "kind": "exterior",
+      "granted_by": "project owner, stated 2026-11-17",
+      "written_grant_on_file": false,
+      "scope": "LeaseLens demo, non-commercial university use"
+    }
+  ],
   "operators": [
     {
       "operator": "Greystar",
       "buildings": ["717 Olympic", "AMP Lofts", "Aliso Apartments", "Alloy", "The Eden", "THEA at Metropolis", "Garey Building", "Circa LA Apartments"],
+      "granted_buildings": ["717 Olympic", "AMP Lofts", "Aliso Apartments", "Alloy", "THEA at Metropolis", "Garey Building", "Circa LA Apartments"],
       "terms_url": "https://www.greystar.com/terms-of-use",
       "terms_read": true,
       "relevant_terms": [
@@ -13,11 +157,12 @@
         "Materials may be used solely for your personal, non-commercial use and not for resale or further distribution, retransmission. Any copy must include all copyright notices appearing on the original."
       ],
       "permission_granted": false,
-      "reason": "Personal use only. A public demo app redistributes the images, which the terms do not allow."
+      "reason": "Terms allow personal, non-commercial use only. The project owner states permission was obtained for the 7 buildings in granted_buildings. The Eden has no image here and has no grant."
     },
     {
       "operator": "Equity Residential (Vivmark)",
       "buildings": ["Hikari Apartments", "Sakura Crossing Apartments", "Artisan on 2nd Apartments", "Milano Lofts Apartments", "Pegasus Apartments", "STOA Apartments"],
+      "granted_buildings": ["Sakura Crossing Apartments", "Artisan on 2nd Apartments", "Milano Lofts Apartments", "Pegasus Apartments", "STOA Apartments"],
       "terms_url": "https://www.equityapartments.com/terms",
       "terms_read": true,
       "relevant_terms": [
@@ -26,11 +171,12 @@
         "Without prior written consent, you may not reproduce, distribute, publicly display, republish, download, store, or copy any Content for any commercial, competitive, or other purpose."
       ],
       "permission_granted": false,
-      "reason": "Republishing or publicly displaying the images requires prior written consent."
+      "reason": "Terms require prior written consent to republish or publicly display. The project owner states permission was obtained for the 5 buildings in granted_buildings. Hikari has no image here and has no grant. The written consent itself is not on file."
     },
     {
       "operator": "AvalonBay (Vivmark)",
       "buildings": ["AVA Arts District", "AVA Little Tokyo"],
+      "granted_buildings": ["AVA Arts District", "AVA Little Tokyo"],
       "terms_url": "https://vivmarkresidential.com/terms-of-use/",
       "terms_read": true,
       "relevant_terms": [
@@ -38,11 +184,12 @@
         "The license is limited and does not transfer any interest; it may be terminated at Vivmark's discretion."
       ],
       "permission_granted": false,
-      "reason": "Limited access license. No reuse grant."
+      "reason": "Terms grant only a limited access license. The project owner states permission was obtained for both buildings. The written grant itself is not on file."
     },
     {
       "operator": "Windsor Communities",
       "buildings": ["South Park by Windsor", "Olympic by Windsor", "Renaissance Tower by Windsor"],
+      "granted_buildings": [],
       "terms_url": "https://www.windsorcommunities.com/legal/",
       "terms_read": true,
       "relevant_terms": [
@@ -50,19 +197,22 @@
         "No copying, sale, or exploitation of material from the Services is permitted without prior written consent."
       ],
       "permission_granted": false,
-      "reason": "Explicit prohibition on copying without consent."
+      "reason": "Explicit prohibition on copying without consent. No Windsor image is imported."
     },
     {
       "operator": "Bozzuto, Holland Partner Group, Essex",
       "buildings": [],
+      "granted_buildings": [],
       "terms_read": false,
       "permission_granted": false,
       "reason": "No buildings in the qualifying set. Not reviewed."
     }
   ],
   "next_steps": [
-    "Request written permission from each operator to publish specific photos for a non-commercial university demo. Record the grant (who, what images, date, scope) in this file before any download.",
-    "Until permission is granted, keep the source links and show the neutral placeholder.",
-    "Renderings (Alloy, The Eden) and Windsor community photos are not property photos of the unit. Do not present them as such, even with permission."
+    "Attach the written grant for each operator (who granted it, which images, date, scope) to this file, or to a file it links to. The grants above are recorded from the project owner's statement only, with written_grant_on_file set to false.",
+    "Before any public or deployed release, confirm each grant in writing. Operator terms say non-commercial and personal use only.",
+    "Alloy is a rendering. Keep the rendering label on it. Do not present it as a property photograph.",
+    "The Eden and Hikari have no image here and no grant. They keep the neutral placeholder.",
+    "Windsor community photos are not imported. Their sources do not say which property they show."
   ]
 }

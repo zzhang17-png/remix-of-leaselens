@@ -4,6 +4,7 @@ import { moneyOrNA } from "@/lib/cost";
 import { useStore } from "@/lib/store";
 import type { Unit } from "@/lib/types";
 import type { BuildingGroup } from "@/lib/real-data/grouping";
+import { coverImageFor } from "@/lib/real-data/cover-images";
 import { bedLabel, bathLabel, buildingKeyOf, groupUnitsByBuilding } from "@/lib/real-data/grouping";
 import { Button, Pill } from "./ui";
 import { cn } from "@/lib/utils";
@@ -35,6 +36,7 @@ export function BuildingCard({
   const saved = isBuildingSaved(group.buildingId);
   const highlighted = matchedUnitIds ?? group.units.map((u) => u.id);
   const highlightedUnits = group.units.filter((u) => highlighted.includes(u.id));
+  const cover = coverImageFor(group.buildingId);
 
   return (
     <article
@@ -45,7 +47,7 @@ export function BuildingCard({
       <div className="relative">
         <img
           src={group.photo}
-          alt={`${group.building} · photo not available`}
+          alt={cover ? cover.alt : `${group.building} · photo not available`}
           loading="lazy"
           width={1280}
           height={864}
@@ -54,6 +56,11 @@ export function BuildingCard({
         <span className="absolute left-3 top-3 rounded-full bg-card/95 px-2 py-1 text-[10px] font-medium text-muted-foreground">
           Official listing
         </span>
+        {cover?.kind === "rendering" ? (
+          <span className="absolute right-3 top-3 rounded-full bg-concern/95 px-2 py-1 text-[10px] font-medium text-white">
+            Rendering, not a photo
+          </span>
+        ) : null}
       </div>
       <div className="space-y-3 p-4">
         {typeof score === "number" && (

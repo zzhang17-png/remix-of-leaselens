@@ -6,6 +6,7 @@ import { Button, Pill } from "./ui";
 import { cn } from "@/lib/utils";
 import type { Match } from "@/lib/apartment-search";
 import { CalendarPlus } from "lucide-react";
+import { coverImageFor } from "@/lib/real-data/cover-images";
 
 export function UnitCard({
   unit,
@@ -47,7 +48,7 @@ export function UnitCard({
           width={1280}
           height={864}
           className="aspect-[16/10] w-full object-cover"
-        /><span className="absolute left-3 top-3 rounded-full bg-card/95 px-2 py-1 text-[10px] font-medium text-muted-foreground">{unit.dataSource === "official" ? "Official listing" : "Demo Data"}</span></div>
+        /><span className="absolute left-3 top-3 rounded-full bg-card/95 px-2 py-1 text-[10px] font-medium text-muted-foreground">{unit.dataSource === "official" ? "Official listing" : "Demo Data"}</span>{coverImageFor(unit.buildingId ?? "")?.kind === "rendering" ? <span className="absolute right-3 top-3 rounded-full bg-concern/95 px-2 py-1 text-[10px] font-medium text-white">Rendering, not a photo</span> : null}</div>
       </Link>
       <div className="space-y-3 p-4">
         {match && (

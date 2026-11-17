@@ -9,6 +9,7 @@
  * - No commute time, review, POI, or sunlight value is generated.
  */
 import type { CostProfile, Orientation, SourceLabel, Unit } from "../types";
+import { coverImageFor } from "./cover-images";
 
 export interface PilotUnitListing {
   listing_ref?: string;
@@ -177,7 +178,7 @@ export function unitsFromBuilding(building: PilotBuilding): Unit[] {
       amenities,
       features: [],
       commuteMin: null,
-      photo: PHOTO_PLACEHOLDER,
+      photo: coverImageFor(building.building_id)?.src ?? PHOTO_PLACEHOLDER,
       mapX,
       mapY,
       latitude: building.coordinates.latitude,

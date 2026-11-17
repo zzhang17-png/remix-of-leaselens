@@ -14,6 +14,7 @@ import { Button, Field, Input, Pill, SourceTag, Textarea } from "@/components/ui
 import { cn } from "@/lib/utils";
 import { useDemoTools } from "@/components/DemoToolsProvider";
 import { verificationStatus } from "@/lib/mock-tools";
+import { coverImageFor } from "@/lib/real-data/cover-images";
 
 import { UNIT_SECTIONS as SECTIONS } from '@/lib/unit-sections';
 
@@ -80,11 +81,16 @@ function UnitPage() {
       <header className="unit-presentation surface overflow-hidden">
         <img
           src={unit.photo}
-          alt={`${unit.building} unit ${unit.unit}`}
+          alt={coverImageFor(unit.buildingId ?? "")?.alt ?? `${unit.building} unit ${unit.unit}`}
           width={1280}
           height={864}
           className="aspect-[4/3] w-full object-cover"
         />
+        {coverImageFor(unit.buildingId ?? "")?.kind === "rendering" ? (
+          <p className="px-4 pt-3 text-xs font-medium text-concern">
+            Computer rendering, not a property photograph.
+          </p>
+        ) : null}
         <div className="grid gap-4 p-4 lg:grid-cols-[minmax(0,1fr)_auto]">
           <div className="min-w-0">
             <h1 className="text-2xl font-semibold">
