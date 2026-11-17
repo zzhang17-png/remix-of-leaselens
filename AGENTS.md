@@ -42,3 +42,4 @@
 
 - Derive empty-search adjustment counts in the pure search-guidance module using existing eligibility rules; suggestions change one preference only when explicitly chosen.
 - Display furniture status through a shared explicit-status fallback to Not Specified; keep it separate from furniture evaluation and never derive it from photos.
+- Google status uses authenticated identity-only checks with the two named demo connection keys; reject other accounts and keep existing Mail/Calendar simulated to prevent unintended access or delivery.
