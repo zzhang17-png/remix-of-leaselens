@@ -22,7 +22,7 @@
 - Route scripted noise verification through the shared chat send path with typed tool output; voice and text share conversation and confirmed mock action state.
 
 - Calendar visits are the canonical tour records; adapt legacy tour consumers and import legacy storage once by stable ID to avoid disconnected or duplicate events.
-- Mail drafting and simulated replies remain local; real Gmail sends use authenticated confirmed server actions, immutable durable request IDs, owner-scoped receipts, and the named demo connection only. Never retry ambiguous delivery or convert mock replies into real evidence.
+- Drafts and mock replies stay local; Gmail uses confirmed authenticated actions, durable request IDs and owner receipts. Read only receipt threads via the demo connection; never retry ambiguous delivery or mix mock evidence.
 
 - Keep simulated reply evidence separate from listing facts and cost assumptions; deterministic analysis uses only message content and explicit local verification confirmation.
 

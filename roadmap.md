@@ -1,3 +1,8 @@
+# Phase 3 Gmail replies
+- [ ] Retrieve replies only through owner-scoped Phase 2 receipts and saved Gmail conversation IDs.
+- [ ] Display original sender, time, subject and body with loading, empty and real error states; no AI analysis.
+- [ ] Test thread isolation, reply parsing and Mail interaction; verify real receipt flow if available.
+
 # Phase 2 Gmail
 - [x] Add apartment-bound reviewed real Gmail sending and durable duplicate protection; controlled recipient only.
 - [x] Record real Gmail receipts in owner-scoped communication history; preserve simulated replies and Calendar.
