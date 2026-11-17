@@ -1,4 +1,10 @@
 import { useMemo, useState } from "react";
+import {
+  ILLUSTRATIVE_NOTICE,
+  illustrativeScenario,
+  illustrativeUnit,
+  type IllustrativeAssumptions,
+} from "@/lib/sun-illustrative";
 import { useStore } from "@/lib/store";
 import {
   SUN_DISCLAIMER,
@@ -45,34 +51,171 @@ function lightPolygon(wall: Orientation, drift: number, depth: number): string {
 }
 
 export function SunlightSim({ unit }: { unit: Unit }) {
-  const base = scenarioFromUnit(unit);
-  if (!base) {
-    const missing = missingSunlightFacts(unit);
+  const { setScenario } = useStore();
+  const listingBase = scenarioFromUnit(unit);
+  const [assumptions, setAssumptions] = useState<IllustrativeAssumptions | null>(null);
+
+  // Verified listing facts: the simulation runs on them, exactly as before.
+  if (listingBase) return <SunlightSimulation unit={unit} base={listingBase} />;
+
+  if (!assumptions) {
     return (
-      <section className="surface p-4 text-sm text-muted-foreground" aria-label="Sunlight not measured">
-        <h3 className="font-semibold text-foreground">Sunlight simulation unavailable</h3>
-        <p className="mt-1">
-          This simulation needs listing facts that the official site does not publish for this unit. No light estimate is shown
-          and nothing has been assumed.
-        </p>
-        {missing.length ? (
-          <>
-            <p className="mt-3 font-medium text-foreground">Missing from the official listing:</p>
-            <ul className="mt-1 list-disc space-y-1 pl-5">
-              {missing.map((m) => (
-                <li key={m}>{m}</li>
-              ))}
-            </ul>
-          </>
-        ) : null}
-        <p className="mt-3">Confirm these with the leasing office or during a visit to get a simulation.</p>
-      </section>
+      <SunlightUnavailable
+        unit={unit}
+        onRun={(a) => {
+          const scenario = illustrativeScenario(unit, a);
+          if (scenario) setScenario(unit.id, scenario);
+          setAssumptions(a);
+        }}
+      />
     );
   }
-  return <SunlightSimulation unit={unit} base={base} />;
+
+  const ill = illustrativeUnit(unit, assumptions);
+  const base = scenarioFromUnit(ill);
+  if (!base) return <SunlightUnavailable unit={unit} onRun={setAssumptions} />;
+  return (
+    <div className="space-y-4">
+      <IllustrativeNotice unit={unit} a={assumptions} onChange={() => setAssumptions(null)} />
+      <SunlightSimulation
+        key={`${assumptions.orientation}-${assumptions.obstructed}-${assumptions.assumedFloor ?? "listing"}`}
+        unit={ill}
+        base={base}
+        illustrative
+      />
+    </div>
+  );
 }
 
-function SunlightSimulation({ unit, base }: { unit: Unit; base: SunScenario }) {
+function SunlightUnavailable({
+  unit,
+  onRun,
+}: {
+  unit: Unit;
+  onRun: (a: IllustrativeAssumptions) => void;
+}) {
+  const missing = missingSunlightFacts(unit);
+  return (
+    <section className="surface p-4 text-sm text-muted-foreground" aria-label="Sunlight not measured">
+      <h3 className="font-semibold text-foreground">Sunlight simulation unavailable</h3>
+      <p className="mt-1">
+        This simulation needs listing facts that the official site does not publish for this unit. No light estimate is shown
+        and nothing has been assumed.
+      </p>
+      {missing.length ? (
+        <>
+          <p className="mt-3 font-medium text-foreground">Missing from the official listing:</p>
+          <ul className="mt-1 list-disc space-y-1 pl-5">
+            {missing.map((m) => (
+              <li key={m}>{m}</li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+      <IllustrativeForm unit={unit} onRun={onRun} />
+    </section>
+  );
+}
+
+function IllustrativeForm({ unit, onRun }: { unit: Unit; onRun: (a: IllustrativeAssumptions) => void }) {
+  const [wall, setWall] = useState<Orientation | "">("");
+  const [obstruction, setObstruction] = useState<"" | "none" | "blocked">("");
+  const [floorText, setFloorText] = useState("");
+  const needsFloor = unit.floor === null;
+  const floorNumber = Number(floorText);
+  const floorOk = !needsFloor || (Number.isInteger(floorNumber) && floorNumber >= 1 && floorNumber <= 80);
+  const ready = wall !== "" && obstruction !== "" && floorOk;
+
+  return (
+    <div className="mt-4 space-y-3 rounded-xl border border-border p-3 text-foreground">
+      <p className="font-semibold">Try an Illustrative Simulation</p>
+      <p className="text-xs text-muted-foreground">
+        Your answers are assumptions for this illustration only. They are not added to the listing and are not verified facts.
+      </p>
+      {needsFloor ? (
+        <Field label="Floor (your assumption)">
+          <Input
+            type="number"
+            min={1}
+            max={80}
+            value={floorText}
+            onChange={(e) => setFloorText(e.target.value)}
+            aria-label="Assumed floor"
+          />
+        </Field>
+      ) : (
+        <p className="text-sm">Floor {unit.floor} <span className="text-muted-foreground">(from listing)</span></p>
+      )}
+      <Field label="Which way do the main windows face? (assumed)">
+        <Select value={wall} onChange={(e) => setWall(e.target.value as Orientation | "")}>
+          <option value="">Choose a direction</option>
+          <option value="north">North</option>
+          <option value="east">East</option>
+          <option value="south">South</option>
+          <option value="west">West</option>
+        </Select>
+      </Field>
+      <Field label="Does a nearby building block low sun? (assumed)">
+        <Select value={obstruction} onChange={(e) => setObstruction(e.target.value as "" | "none" | "blocked")}>
+          <option value="">Choose one</option>
+          <option value="none">No</option>
+          <option value="blocked">Yes</option>
+        </Select>
+      </Field>
+      <Button
+        size="sm"
+        disabled={!ready}
+        onClick={() =>
+          onRun({
+            orientation: wall as Orientation,
+            obstructed: obstruction === "blocked",
+            assumedFloor: needsFloor ? floorNumber : null,
+          })
+        }
+      >
+        Try an Illustrative Simulation
+      </Button>
+    </div>
+  );
+}
+
+function IllustrativeNotice({
+  unit,
+  a,
+  onChange,
+}: {
+  unit: Unit;
+  a: IllustrativeAssumptions;
+  onChange: () => void;
+}) {
+  return (
+    <section role="note" aria-label="Illustrative simulation notice" className="rounded-xl bg-muted p-4 text-sm">
+      <p className="font-semibold text-foreground">{ILLUSTRATIVE_NOTICE}</p>
+      <p className="mt-2 text-muted-foreground">Inputs used (only the floor can come from the listing):</p>
+      <ul className="mt-1 list-disc space-y-0.5 pl-5">
+        <li>
+          Floor {unit.floor !== null ? `${unit.floor} (from listing)` : `${a.assumedFloor} (assumed by you)`}
+        </li>
+        <li>Windows face {a.orientation} (assumed by you)</li>
+        <li>Nearby building blocks low sun: {a.obstructed ? "yes" : "no"} (assumed by you)</li>
+        <li>Window layout: one main window (assumed)</li>
+      </ul>
+      <Button variant="outline" size="sm" className="mt-3" onClick={onChange}>
+        Change assumptions
+      </Button>
+    </section>
+  );
+}
+
+function SunlightSimulation({
+  unit,
+  base,
+  illustrative = false,
+}: {
+  unit: Unit;
+  base: SunScenario;
+  illustrative?: boolean;
+}) {
   const { state, setScenario, useScenarioInCompare, addObservation, removeObservation, addConcern } =
     useStore();
   const scenario = state.sunScenarios[unit.id] ?? base;
@@ -205,7 +348,13 @@ function SunlightSimulation({ unit, base }: { unit: Unit; base: SunScenario }) {
               <Pill tone="muted">{season.label}</Pill>
               <Pill tone="muted">Floor {scenario.floor}</Pill>
               <Pill tone="muted">{scenario.orientation} facing</Pill>
-              {scenario.custom ? <Pill tone="concern">Custom scenario</Pill> : <Pill tone="sage">Listing defaults</Pill>}
+              {illustrative ? (
+                <Pill tone="concern">Illustrative · assumed inputs</Pill>
+              ) : scenario.custom ? (
+                <Pill tone="concern">Custom scenario</Pill>
+              ) : (
+                <Pill tone="sage">Listing defaults</Pill>
+              )}
             </div>
             <p className="text-sm">
               {best ? describeSun(best.sun) : "No windows selected"}
@@ -293,8 +442,10 @@ function SunlightSimulation({ unit, base }: { unit: Unit; base: SunScenario }) {
             {editing ? (
               <div className="mt-3 space-y-3">
                 <p className="text-xs text-muted-foreground">
-                  Hypothetical changes. The listing says floor {unit.floor}, {unit.orientation}{" "}
-                  facing{unit.obstructed ? ", with a nearby building opposite" : ", no recorded obstruction"}.
+                  {illustrative
+                    ? "These are your assumptions for this illustration. Changing them does not change the listing."
+                    : <>Hypothetical changes. The listing says floor {unit.floor}, {unit.orientation}{" "}
+                      facing{unit.obstructed ? ", with a nearby building opposite" : ", no recorded obstruction"}.</>}
                 </p>
                 <Field label="Orientation">
                   <Select
@@ -329,16 +480,18 @@ function SunlightSimulation({ unit, base }: { unit: Unit; base: SunScenario }) {
 
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" size="sm" onClick={() => setScenario(unit.id, base)}>
-              Reset to listing
+              {illustrative ? "Reset to my assumptions" : "Reset to listing"}
             </Button>
-            <Button
-              size="sm"
-              variant="secondary"
-              disabled={!scenario.custom}
-              onClick={() => useScenarioInCompare(unit.id)}
-            >
-              Use This Scenario in Compare
-            </Button>
+            {illustrative ? null : (
+              <Button
+                size="sm"
+                variant="secondary"
+                disabled={!scenario.custom}
+                onClick={() => useScenarioInCompare(unit.id)}
+              >
+                Use This Scenario in Compare
+              </Button>
+            )}
             <Button size="sm" variant="danger" onClick={() => setConcernOpen(true)}>
               Save a Concern
             </Button>
