@@ -1,4 +1,6 @@
 # Lease Lens AI discovery
+- [x] Add the AI Assistant label and exact confirmation notice beside both shared chat entry points; laptop/mobile checks passed with no cost or recommendation changes, and all 56 focused search/Q&A tests pass.
+- [x] Inspect preference/chat storage, external recipients and deletion behavior; verified guest persistence/reset and live profile schema/policies. Account sync execution, hosted telemetry/retention and provider deletion remain unverified; report these limits.
 - [x] Checked the Pegasus $1,955 option: parking inclusion/price and recurring fees are unrecorded; the $295 remaining allowance cannot establish full-monthly fit. Answer delivered; no live quote obtained.
 - [x] Clarified the search prompt, exposed essential filters, standardized listing facts and verification labels, and verified follow-ups and empty-search recovery on desktop and mobile; 66 focused tests pass in their intended dataset modes. Eligibility rules unchanged.
 - [x] Normalize onboarding to five clean locations, verify address-based building areas, persist the chosen location and share location filtering across Discover, Search and Map without changing listing facts. Artisan on 2nd, STOA and THEA remain DTLA-only because boundaries are uncertain.
