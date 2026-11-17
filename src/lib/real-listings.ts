@@ -2,7 +2,9 @@ import { z } from 'zod';
 
 export const REAL_LISTINGS_KEY = 'lease-lens-real-listings-v1';
 const optionalNumber = z.preprocess(value => value === '' || value === null || value === undefined ? undefined : Number(value), z.number().finite().nonnegative().optional());
-const sourceUrl = z.string().url().refine(value => new URL(value).protocol === 'https:', 'Source URL must use HTTPS');
+const sourceUrl = z.string().url().refine(value => {
+  try { return new URL(value).protocol === 'https:'; } catch { return false; }
+}, 'Source URL must use HTTPS');
 export const realListingSchema = z.object({
   id: z.string().trim().min(1).max(120),
   name: z.string().trim().min(1).max(200),
