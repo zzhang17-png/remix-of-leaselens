@@ -1,4 +1,5 @@
 # Lease Lens AI discovery
+- [x] Fix shared Layout & Furniture missing-data crash; 66 official units and incomplete window cases pass regression tests, eight live units render, and furniture controls/tab switching work without runtime errors.
 - [x] Clarify the search prompt, expose essential filters, standardize match/uncertainty details, and add useful no-results refinements; typed needs, cheaper follow-ups, budget removal and mobile overflow verified without publishing.
 - [x] Normalize onboarding to five clean locations, verify address-based building areas, persist the chosen location and share location filtering across Discover, Search and Map without changing listing facts. Artisan on 2nd, STOA and THEA remain DTLA-only because boundaries are uncertain.
 - [x] Verify all five choices, Continue, persistence, neighborhood switching, typed Financial District search and DTLA's fifteen buildings in Preview; 80 focused tests pass. Nothing published.

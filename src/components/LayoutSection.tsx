@@ -32,19 +32,25 @@ export function LayoutSection({ unit }: { unit: Unit }) {
   const [upload, setUpload] = useState<string | null>(null);
   const [calibrated, setCalibrated] = useState(false);
   const [knownLength, setKnownLength] = useState("12");
-  const [preset, setPreset] = useState(PRESETS[0]!.name);
+  const [preset, setPreset] = useState("Queen bed");
   const [customW, setCustomW] = useState("");
   const [customH, setCustomH] = useState("");
-  const [activeWindow, setActiveWindow] = useState(unit.windows[0]!.id);
+  const windows = (Array.isArray(unit.windows) ? unit.windows : []).filter(
+    (window) => window && typeof window.id === "string" &&
+      ["north", "east", "south", "west"].includes(window.wall),
+  );
+  const [activeWindow, setActiveWindow] = useState(windows[0]?.id ?? "");
   const [dragId, setDragId] = useState<string | null>(null);
   const planRef = useRef<HTMLDivElement>(null);
 
-  const win = unit.windows.find((w) => w.id === activeWindow)!;
+  const win = windows.find((w) => w.id === activeWindow) ?? windows[0];
 
   const add = () => {
-    const p = PRESETS.find((x) => x.name === preset)!;
+    const p = PRESETS.find((x) => x.name === preset);
+    if (!p) return;
     const w = customW ? Number(customW) : p.w;
     const h = customH ? Number(customH) : p.h;
+    if (!Number.isFinite(w) || !Number.isFinite(h) || w <= 0 || h <= 0) return;
     setItems((s) => [
       ...s,
       { id: Math.random().toString(36).slice(2, 8), name: p.name, w, h, x: 2, y: 2, rot: 0 },
@@ -94,7 +100,7 @@ export function LayoutSection({ unit }: { unit: Unit }) {
       <div className="surface p-4">
         <h3 className="font-semibold">Dimensioned plan</h3>
         <p className="text-sm text-muted-foreground">
-          {unit.sqft} sq ft · approximately {PLAN_W} ft × {PLAN_H} ft overall (illustrative demo plan).
+          {unit.sqft == null ? "Square footage not specified" : `${unit.sqft} sq ft`} · approximately {PLAN_W} ft × {PLAN_H} ft overall (illustrative demo plan).
         </p>
         <svg viewBox="0 0 320 240" className="mt-3 w-full max-w-xl" role="img" aria-label="Dimensioned floor plan">
           <rect x="30" y="25" width="260" height="180" fill="var(--color-card)" stroke="var(--color-foreground)" strokeWidth="5" />
@@ -125,21 +131,22 @@ export function LayoutSection({ unit }: { unit: Unit }) {
       <div className="surface p-4">
         <h3 className="font-semibold">Window preview</h3>
         <div className="mt-2 flex flex-wrap gap-1.5">
-          {unit.windows.map((w) => (
+          {windows.map((w) => (
             <Button
               key={w.id}
               size="sm"
               variant={w.id === activeWindow ? "secondary" : "outline"}
               onClick={() => setActiveWindow(w.id)}
             >
-              {w.label}
+              {w.label || "Window"}
             </Button>
           ))}
         </div>
+        {win ? <>
         <div className="mt-3 overflow-hidden rounded-xl border border-border">
           <WindowView unit={unit} wall={win.wall} />
         </div>
-        <p className="mt-2 text-sm">{win.view}</p>
+        <p className="mt-2 text-sm">{win.view || "Window view information is not available for this unit."}</p>
         <div className="mt-2 flex flex-wrap gap-1.5">
           <Pill tone="muted">Illustration</Pill>
           <Pill tone="muted">Not a photo or street imagery</Pill>
@@ -149,6 +156,7 @@ export function LayoutSection({ unit }: { unit: Unit }) {
             Illustrative surroundings preview—not the actual view from this unit.
           </Disclaimer>
         </div>
+        </> : <p className="mt-2 text-sm text-muted-foreground">Window information is not available for this unit.</p>}
       </div>
 
       <div className="surface p-4">
