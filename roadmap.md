@@ -1,4 +1,6 @@
 # Lease Lens AI discovery
+- [x] Add independent AI Gateway privacy Q&A grounded in shared Profile facts, with question-only sending disclosure, transient answers and no attached renter records.
+- [x] Verify real model answers, explicit unverified-policy answers, source links, failure/retry, clearing and mobile rendering; browser storage is unchanged and 65 focused tests pass. Apartment chat and deletion controls remain separate.
 - [x] Add verified Privacy & Data information to Profile with confirmed, scoped preference and chat deletion controls; guest cancellation, persistence, cross-tab clears and saved-state preservation pass, along with 68 focused tests.
 - [ ] Verify successful signed-in preference clearing against a disposable account; temporary-account creation was declined. Signed-in failure handling is verified without changing account records. Service retention, backups, training use and external-copy deletion remain unverified.
 - [x] Add the AI Assistant label and exact confirmation notice beside both shared chat entry points; laptop/mobile checks passed with no cost or recommendation changes, and all 56 focused search/Q&A tests pass.

@@ -5,6 +5,8 @@ import { ShieldCheck, Trash2, LoaderCircle } from 'lucide-react';
 import { Button } from './ui';
 import { useRenter } from './RenterProvider';
 import { useWorkspace } from './ApartmentWorkspace';
+import { privacyFacts } from '@/lib/privacy-facts';
+import { PrivacyQuestions } from './PrivacyQuestions';
 
 type Action = 'preferences' | 'chat';
 
@@ -40,15 +42,9 @@ export function PrivacyDataSection() {
   return <section aria-labelledby="privacy-data-title" className="space-y-5 border-y border-border py-6">
     <h2 id="privacy-data-title" className="flex items-center gap-2 font-semibold"><ShieldCheck className="size-5 text-primary"/>Privacy &amp; Data</h2>
     <div className="space-y-4 text-sm leading-relaxed text-muted-foreground">
-      <div><h3 className="font-medium text-foreground">What is saved</h3><p>Search preferences, saved apartments, comparisons, chat messages and replies are saved in this browser. Chat results can also include preference, cost and sunlight snapshots. Notes, cost settings, simulated Mail and visit plans are saved separately.</p><p className="mt-2">Signed-in profiles also save your account ID, display name and Profile preferences in Lovable Cloud. Account sign-in information is handled by Lovable Cloud. Browser records are shared across this site’s tabs, not separated by account, and have no scheduled expiry.</p></div>
-      <div><h3 className="font-medium text-foreground">How it is used</h3><p>Preferences filter and rank homes. Chat history keeps follow-up context; saved apartments and comparisons keep your shortlist. Profile preferences can be restored when you sign in.</p></div>
-      <div><h3 className="font-medium text-foreground">Services &amp; property contact</h3><ul className="mt-1 list-disc space-y-2 pl-5">
-        <li><span className="font-medium text-foreground">Lovable Cloud:</span> receives account information and signed-in Profile preferences for account access and preference syncing.</li>
-        <li><span className="font-medium text-foreground">Current chat:</span> responses run in your browser. The chat does not call the external AI endpoint. A separate unused endpoint can send submitted messages and search context through Lovable AI Gateway to OpenAI if invoked.</li>
-        <li><span className="font-medium text-foreground">Google:</span> receives font requests. Opening a Gmail draft sends its recipient, subject and body to Gmail for review; it does not send the email automatically.</li>
-        <li><span className="font-medium text-foreground">Diagnostics:</span> when Lovable reporting is available, app errors, stack traces and page paths can be reported.</li>
-      </ul><p className="mt-3">The current app’s Mail, tours and verification actions are local simulations, not property-manager deliveries or bookings. Property contact through Gmail requires you to review and send the message yourself.</p></div>
+      {privacyFacts.filter(f => f.id !== 'privacy-ai').map(f => <div key={f.id} id={`privacy-${f.id}`} className="scroll-mt-20"><h3 className="font-medium text-foreground">{f.title}</h3><p>{f.text}</p></div>)}
     </div>
+    <div id="privacy-privacy-ai" className="scroll-mt-20"><PrivacyQuestions/></div>
     <div className="space-y-4 border-t border-border pt-4">
       <h3 className="text-sm font-medium">Remove saved information</h3>
       <div><Button variant="outline" className="h-auto min-h-10 whitespace-normal text-left" disabled={!renter.ready || !chat.ready || busy} onClick={() => { setError(''); setAction('preferences'); }}><Trash2 className="size-4 shrink-0"/>Clear search preferences</Button><p className="mt-2 text-xs leading-relaxed text-muted-foreground">{preferencesScope}</p></div>
