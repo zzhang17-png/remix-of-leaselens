@@ -86,7 +86,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </div>
           <div className="flex items-center gap-2">
             <span className="rounded-full border border-border bg-card px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
-              Demo data
+              {pathname === '/real-listings' ? 'User-supplied data' : pathname === '/gmail-extension' ? 'Gmail Companion' : 'Demo data'}
             </span>
             {renter.user ? <Link to="/profile" className="hidden">Account</Link> : <Link to="/auth" search={{mode:"login"}} className="hidden">Log In</Link>}
             <Button size="sm" className="hidden" variant="outline" onClick={() => setFeedbackOpen(true)}>

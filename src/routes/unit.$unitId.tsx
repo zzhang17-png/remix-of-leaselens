@@ -15,14 +15,7 @@ import { cn } from "@/lib/utils";
 import { useDemoTools } from "@/components/DemoToolsProvider";
 import { verificationStatus } from "@/lib/mock-tools";
 
-const SECTIONS = [
-  { key: "overview", label: "Overview" },
-  { key: "sunlight", label: "Sunlight" },
-  { key: "cost", label: "True Cost" },
-  { key: "layout", label: "Layout & Furniture" },
-  { key: "building", label: "Building & Reviews" },
-  { key: "neighborhood", label: "Neighborhood" },
-] as const;
+import { UNIT_SECTIONS as SECTIONS } from '@/lib/unit-sections';
 
 type SectionKey = (typeof SECTIONS)[number]["key"];
 

@@ -1,0 +1,9 @@
+{
+  "manifest_version": 3,
+  "name": "Lease Lens — Gmail Companion",
+  "version": "1.0.0",
+  "description": "Prepare leasing inquiries in Gmail using the current listing page. You review and send every email yourself.",
+  "permissions": ["activeTab", "storage"],
+  "action": { "default_popup": "popup.html", "default_icon": { "48": "icon48.png", "128": "icon128.png" } },
+  "icons": { "48": "icon48.png", "128": "icon128.png" }
+}

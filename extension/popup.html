@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lease Lens Gmail Companion</title><link rel="stylesheet" href="popup.css"></head>
+<body>
+  <header><img src="icon48.png" width="32" height="32" alt=""><div><strong>Lease Lens</strong><span>Gmail Companion</span></div></header>
+  <main>
+    <p id="listing" class="listing">Current listing</p>
+    <form id="compose">
+      <label>Recipient<input id="to" type="email" autocomplete="email" placeholder="Leasing agent’s email" required></label>
+      <label>Subject<input id="subject" maxlength="300" required></label>
+      <label>Message<textarea id="body" rows="9" maxlength="10000" required></textarea></label>
+      <button type="submit">Open draft in Gmail ↗</button>
+    </form>
+    <p id="status" role="status"></p>
+    <p class="disclosure">Nothing is sent automatically. Review and send in Gmail. This extension cannot read your inbox.</p>
+    <a href="https://sunlit-rentals-lens.lovable.app/real-listings" target="_blank" rel="noopener">Open Lease Lens</a>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>

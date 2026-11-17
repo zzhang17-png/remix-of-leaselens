@@ -34,3 +34,6 @@
 - Browser storage events synchronize the shared conversation, intentional Save/Compare and validated mock-tool state between tabs without echo persistence; local storage remains last-writer-wins for simultaneous edits.
 - Store unscheduled tour intent as canonical Calendar visits with empty date/time until the renter chooses them, so saved, detail and Calendar views share stable IDs without invented appointments.
 - Compare renders only the root store's normalized manual selection IDs in the existing matrix; never consume conversation recommendations, so AI refinements cannot change the user's shortlist.
+- Keep user-supplied listing uploads in a validated, browser-local directory separate from fictional inventory until source fields can support existing calculations; never fill missing facts with demo defaults.
+- The MV3 Gmail companion opens editable Gmail compose URLs without inbox access or automatic delivery; keep it separate from simulated Mail and persist drafts with chrome.storage.local.
+- Keep values shared by route search validation and split route components in browser-safe library modules so generated route chunks can import them consistently.
