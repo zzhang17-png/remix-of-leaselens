@@ -10,15 +10,12 @@
 <!-- LOVABLE:END -->
 
 - Keep apartment matching in a pure shared module; AI extracts criteria but deterministic rules own eligibility, costs, scores, and uncertainty.
-- Keep essential filters and inline follow-up input visible; empty-search adjustments are explicit user actions and never silently relax requirements.
 - Use the pure browser-local conversation engine for Ask Lease Lens; preserve the unused server Gateway endpoint without calling it from demo chat, so presentations need no paid integration.
 - Route informational apartment questions through the pure listing-answer module before preference extraction; derive summaries from shared listing records and retain the latest meaningful answer/search context through confirmations so questions cannot change eligibility or manual selections.
 - Keep chat state separate from existing saved-listing state, restored after hydration; share the conversation across discovery and comparison.
 - Keep manual Discover state and full-screen AI workspace state independent in a root provider so detail navigation preserves both; AI searches must never mutate manual filters or stored cost assumptions. Render message-bound recommendations through shared listing cards and use an explicit detail return marker.
 
 - Keep renter onboarding and account profiles in a root provider; public browsing stays guest-accessible and only owner-scoped profiles sync to Cloud.
-- Privacy deletion uses scoped root-provider actions and cross-tab state updates; account preference clears must read back successfully before reporting success, and chat clears retain current search settings.
-- Privacy Q&A uses shared public Profile facts and a question-only Gateway server function; keep its transient state separate from apartment chat and never attach renter records.
 - Store additional fictional inventory in a shared typed data module and render voice simulation through the existing text-chat send path; this avoids duplicate matching engines.
 - Keep mock mail, visits and verification progress in a hydration-restored root provider and pure shared state rules; confirmed local actions must never imply external delivery, bookings or verified listing facts.
 - Use a wide desktop shell with top navigation and responsive grids; retain compact mobile layouts and bottom navigation so laptop presentation does not constrain existing tools.

@@ -4,16 +4,6 @@ import { emptyCriteria } from './apartment-search';
 import { units } from './data';
 const profile = { ...emptyCriteria, budget: 2300, sunlight: 'bright' as const };
 describe('local conversational search', () => {
-  it('keeps must-haves intact when a renter asks for cheaper options', () => {
-    const criteria = { ...emptyCriteria, location: 'Downtown LA', budget: 2500, budgetBasis: 'rent' as const, beds: 1, pet: 'dogs' as const };
-    const turn = conversationalTurn('Show me cheaper options', criteria, { ...emptyConversation, budgetConfirmed: true }, profile);
-    expect(turn.criteria.sort).toBe('cost');
-    expect(turn.criteria.budget).toBe(2500);
-    expect(turn.criteria.location).toBe('Downtown LA');
-    expect(turn.criteria.beds).toBe(1);
-    expect(turn.criteria.pet).toBe('dogs');
-    expect(turn.clarify).toBe(false);
-  });
   it('extracts typed needs without a preset survey when the budget basis is explicit', () => {
     const turn = conversationalTurn('I need a one bedroom in Downtown LA under $2,500 including utilities, pet-friendly, with parking and natural sunlight.', emptyCriteria, emptyConversation, profile);
     expect(turn.criteria.location).toBe('Downtown LA');

@@ -10,7 +10,6 @@ import { DesktopApartmentSearch } from "./DesktopApartmentSearch";
 import { useRenter } from './RenterProvider';
 import { onboardingLocation } from '@/lib/locations';
 import { REAL_DATA_ENABLED } from '@/lib/data';
-import { PREFERENCES_CLEARED_EVENT } from '@/lib/privacy-data';
 
 interface WorkspaceContext {
   chat: ReturnType<typeof useApartmentChat>;
@@ -42,13 +41,6 @@ export function ApartmentWorkspaceProvider({ children }: { children: ReactNode }
     try { location = onboardingLocation(localStorage.getItem('lease-lens-discover-location-v1') ?? location); } catch { /* Keep the visit-local choice. */ }
     setDiscover(s => ({ ...s, location }));
   }, [renter.ready, renter.preferences.location]);
-  useEffect(() => {
-    const clear = () => setDiscover(defaultDiscoverState);
-    const receive = (event: StorageEvent) => { if (event.key === 'lease-lens-discover-location-v1' && event.newValue === null) clear(); };
-    window.addEventListener(PREFERENCES_CLEARED_EVENT, clear);
-    window.addEventListener('storage', receive);
-    return () => { window.removeEventListener(PREFERENCES_CLEARED_EVENT, clear); window.removeEventListener('storage', receive); };
-  }, []);
   useEffect(() => {
     if (!REAL_DATA_ENABLED) return;
     const receive = (event: Event) => {

@@ -22,7 +22,6 @@ export function BuildingCard({
   unknowns,
   score,
   matchedUnitIds,
-  alternativeReasons = [],
 }: {
   group: BuildingGroup;
   selected?: boolean;
@@ -33,7 +32,6 @@ export function BuildingCard({
   score?: number;
   /** unit IDs that matched, highlighted in the card */
   matchedUnitIds?: string[];
-  alternativeReasons?: string[];
 }) {
   const { isBuildingSaved, toggleSavedBuilding } = useStore();
   const saved = isBuildingSaved(group.buildingId);
@@ -68,7 +66,7 @@ export function BuildingCard({
       <div className="space-y-3 p-4">
         {typeof score === "number" && (
           <div className="flex items-center justify-between gap-2">
-            <Pill tone={alternativeReasons.length ? "concern" : "sage"}>{score}% Estimated {alternativeReasons.length ? "Alternative Fit" : "Match"}</Pill>
+            <Pill tone="sage">{score}% Estimated Match</Pill>
           </div>
         )}
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
@@ -93,15 +91,8 @@ export function BuildingCard({
         <p className="text-sm text-muted-foreground">
           {bedLabel(group.bedTypes)} · {bathLabel(group.bathTypes)} ·{" "}
           {highlightedUnits.length} {highlightedUnits.length === 1 ? "unit" : "units"}
-          {matchedUnitIds ? " matching" : " listed"}
+          {matchedUnitIds ? " matching" : " available"}
         </p>
-        <div className="flex flex-wrap gap-1.5" aria-label="Key amenities">
-          {group.representative.amenities.slice(0, 3).map(amenity => <Pill key={amenity} tone="muted">{amenity}</Pill>)}
-          {!group.representative.amenities.length && <span className="text-xs text-concern">Amenities not listed</span>}
-        </div>
-        {highlightedUnits.some(unit => /unknown|not listed/i.test(unit.petPolicy)) && <p className="text-xs text-concern">Pet policy needs confirmation.</p>}
-        {group.fromRent === null && <p className="text-xs text-concern">Rent needs confirmation.</p>}
-        {alternativeReasons.length > 0 && <div className="border-t border-border pt-3 text-sm text-concern"><p className="font-medium">Alternative · Not a full match</p><p>{alternativeReasons.join(' · ')}</p></div>}
 
         {highlightedUnits.length > 0 && matchedUnitIds ? (
           <ul className="space-y-1 text-sm" aria-label="Matching units">
@@ -118,10 +109,10 @@ export function BuildingCard({
 
         {reasons && reasons.length ? (
           <div className="space-y-2 border-t border-border pt-3 text-sm">
-            <p className="font-medium">{alternativeReasons.length ? 'Why consider this building' : 'Why this building matches'}</p>
+            <p className="font-medium">Why this building matches</p>
             <p className="text-muted-foreground">{reasons.join(" · ")}</p>
             {unknowns && unknowns.length ? (
-              <details open className="text-xs text-concern">
+              <details className="text-xs text-concern">
                 <summary className="cursor-pointer">{unknowns.length} things to verify</summary>
                 <ul className="mt-2 list-disc space-y-1 pl-4">
                   {unknowns.map((s) => (
@@ -172,7 +163,7 @@ export interface BuildingMatchInput {
 export function BuildingMatchCards({ matches }: { matches: BuildingMatchInput[] }) {
   const groups = groupUnitsByBuilding(matches.map((m) => m.unit));
   return (
-    <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
+    <>
       {groups.map((g) => {
         const ms = matches.filter((m) => buildingKeyOf(m.unit) === g.buildingId);
         const best = ms.reduce((a, b) => (b.score > a.score ? b : a));
@@ -185,10 +176,9 @@ export function BuildingMatchCards({ matches }: { matches: BuildingMatchInput[] 
             reasons={alternative ? ["Relevant alternative · not a full match", ...(best.alternativeReasons ?? [])] : best.reasons}
             unknowns={best.unknowns}
             matchedUnitIds={ms.map((m) => m.unit.id)}
-            alternativeReasons={best.alternativeReasons ?? []}
           />
         );
       })}
-    </div>
+    </>
   );
 }
