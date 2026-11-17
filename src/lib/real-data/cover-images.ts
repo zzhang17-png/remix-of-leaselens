@@ -9,99 +9,78 @@
  * Only buildings listed there as granted may appear in this map.
  */
 
-import { LOCAL_PHOTOS_ENABLED } from "./flags";
+import olympic from "@/assets/buildings/dtla-717-olympic.jpeg.asset.json";
+import aliso from "@/assets/buildings/dtla-aliso.jpeg.asset.json";
+import alloy from "@/assets/buildings/dtla-alloy.jpeg.asset.json";
+import amp from "@/assets/buildings/dtla-amp-lofts.jpeg.asset.json";
+import arts from "@/assets/buildings/dtla-ava-arts-district.avif.asset.json";
+import tokyo from "@/assets/buildings/dtla-ava-little-tokyo.avif.asset.json";
+import circa from "@/assets/buildings/dtla-circa-la.jpeg.asset.json";
+import garey from "@/assets/buildings/dtla-garey-building.jpeg.asset.json";
+import thea from "@/assets/buildings/dtla-thea-at-metropolis.jpeg.asset.json";
 
 export type CoverKind = "interior" | "exterior" | "rendering";
 
 export interface CoverImage {
-  /** path under public/, served by the app */
+  /** Verified uploaded image served through Lovable Assets. */
   src: string;
   kind: CoverKind;
   alt: string;
 }
 
-const dir = "/apartments/real";
-
 export const COVER_IMAGES: Readonly<Record<string, CoverImage>> = {
   "dtla-717-olympic": {
-    src: `${dir}/dtla-717-olympic.jpeg`,
+    src: olympic.url,
     kind: "interior",
     alt: "Sample unit interior at 717 Olympic",
   },
   "dtla-aliso": {
-    src: `${dir}/dtla-aliso.jpeg`,
+    src: aliso.url,
     kind: "interior",
     alt: "Sample unit interior at Aliso Apartments",
   },
   "dtla-alloy": {
-    src: `${dir}/dtla-alloy.jpeg`,
+    src: alloy.url,
     kind: "rendering",
     alt: "Computer rendering of a unit at Alloy, not a photograph",
   },
   "dtla-amp-lofts": {
-    src: `${dir}/dtla-amp-lofts.jpeg`,
+    src: amp.url,
     kind: "interior",
     alt: "Sample unit interior at AMP Lofts",
   },
-  "dtla-artisan-on-2nd": {
-    src: `${dir}/dtla-artisan-on-2nd.webp`,
-    kind: "interior",
-    alt: "Sample unit interior at Artisan on 2nd",
-  },
   "dtla-ava-arts-district": {
-    src: `${dir}/dtla-ava-arts-district.avif`,
+    src: arts.url,
     kind: "interior",
     alt: "Sample unit interior at AVA Arts District",
   },
   "dtla-ava-little-tokyo": {
-    src: `${dir}/dtla-ava-little-tokyo.avif`,
+    src: tokyo.url,
     kind: "exterior",
     alt: "Building exterior of AVA Little Tokyo",
   },
   "dtla-circa-la": {
-    src: `${dir}/dtla-circa-la.jpeg`,
+    src: circa.url,
     kind: "interior",
     alt: "Sample unit interior at Circa LA",
   },
   "dtla-garey-building": {
-    src: `${dir}/dtla-garey-building.jpeg`,
+    src: garey.url,
     kind: "interior",
     alt: "Sample unit interior at Garey Building",
   },
-  "dtla-milano-lofts": {
-    src: `${dir}/dtla-milano-lofts.webp`,
-    kind: "interior",
-    alt: "Sample unit interior at Milano Lofts",
-  },
-  "dtla-pegasus": {
-    src: `${dir}/dtla-pegasus.webp`,
-    kind: "interior",
-    alt: "Sample unit interior at Pegasus",
-  },
-  "dtla-sakura-crossing": {
-    src: `${dir}/dtla-sakura-crossing.webp`,
-    kind: "interior",
-    alt: "Sample unit interior at Sakura Crossing",
-  },
-  "dtla-stoa": {
-    src: `${dir}/dtla-stoa.webp`,
-    kind: "interior",
-    alt: "Sample unit interior at STOA",
-  },
   "dtla-thea-at-metropolis": {
-    src: `${dir}/dtla-thea-at-metropolis.jpeg`,
+    src: thea.url,
     kind: "interior",
     alt: "Sample unit interior at THEA at Metropolis",
   },
 };
 
 /**
- * The cover for a building, or null (the caller then uses the neutral placeholder). Returns null for
- * every building unless local photos are explicitly enabled, so the deployed app never references them.
+ * The verified cover for a building, or null when the upload is unavailable.
  */
 export function coverImageFor(buildingId: string): CoverImage | null {
-  if (!LOCAL_PHOTOS_ENABLED) return null;
   return Object.prototype.hasOwnProperty.call(COVER_IMAGES, buildingId)
-    ? COVER_IMAGES[buildingId]!
+    ? COVER_IMAGES[buildingId] ?? null
     : null;
 }

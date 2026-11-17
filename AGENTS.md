@@ -37,3 +37,4 @@
 - Keep user-supplied listing uploads in a validated, browser-local directory separate from fictional inventory until source fields can support existing calculations; never fill missing facts with demo defaults.
 - The MV3 Gmail companion opens editable Gmail compose URLs without inbox access or automatic delivery; keep it separate from simulated Mail and persist drafts with chrome.storage.local.
 - Keep values shared by route search validation and split route components in browser-safe library modules so generated route chunks can import them consistently.
+- Building covers use verified filename-to-building-ID mappings and committed Lovable Assets pointers; unavailable uploads retain placeholders and rendering labels stay visible on cards and details.

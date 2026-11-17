@@ -7,8 +7,19 @@ import { moneyOrNA } from "@/lib/cost";
 import { useStore } from "@/lib/store";
 import { Button, Pill, SourceTag } from "@/components/ui";
 import type { Unit } from "@/lib/types";
+import { coverImageFor } from "@/lib/real-data/cover-images";
 
 export const Route = createFileRoute("/apartments/$buildingId")({
+  head: ({ params }) => {
+    const building = units.find((unit) => unit.buildingId === params.buildingId)?.building ?? "Building not found";
+    const title = `${building} — Lease Lens`;
+    const description = `View ${building} building details and listed apartments on Lease Lens.`;
+    return { meta: [
+      { title }, { name: "description", content: description },
+      { property: "og:title", content: title }, { property: "og:description", content: description },
+      { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
+    ] };
+  },
   component: BuildingPage,
 });
 
@@ -40,19 +51,27 @@ function BuildingPage() {
   }
 
   const rep = group.representative;
+  const cover = coverImageFor(group.buildingId);
   const saved = isBuildingSaved(group.buildingId);
   const unitsSorted = [...group.units].sort(sortRent);
 
   return (
     <div className="space-y-6">
       <header className="surface overflow-hidden">
+        <div className="relative">
         <SafeImage
           src={group.photo}
-          alt={`${group.building} · photo not available`}
+          alt={cover?.alt ?? `${group.building} · photo not available`}
           width={1280}
           height={864}
           className="aspect-[16/7] w-full object-cover"
         />
+        {cover?.kind === "rendering" ? (
+          <span className="absolute right-3 top-3 rounded-full bg-concern/95 px-2 py-1 text-[10px] font-medium text-concern-foreground">
+            Rendering, not a photo
+          </span>
+        ) : null}
+        </div>
         <div className="grid gap-4 p-4 lg:grid-cols-[minmax(0,1fr)_auto]">
           <div className="min-w-0 space-y-1">
             <h1 className="text-2xl font-semibold">{group.building}</h1>
