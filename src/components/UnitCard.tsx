@@ -94,11 +94,11 @@ export function UnitCard({
           {unit.offer ? <Pill tone="sage">{unit.offer}</Pill> : null}
           <Pill tone="muted">{unit.availability}</Pill>
           {unit.petPolicy === "unknown" ? (
-            <Pill tone="concern">Pets: needs confirmation</Pill>
+            <Pill tone="concern">Pet policy needs confirmation.</Pill>
           ) : null}
         </div>
 
-        <p className="text-sm text-muted-foreground">{unit.features.join(" · ")}</p>
+        <p className="text-sm text-muted-foreground">{[...new Set([...unit.amenities, ...unit.features])].slice(0, 4).join(" · ") || "Amenities not listed"}</p>
         {alternativeReasons.length > 0 && <div className="border-y border-border py-2 text-xs text-concern"><p className="font-semibold">Relevant alternative · Not a full match</p><p className="mt-1">{alternativeReasons.join(" · ")}</p></div>}
         {fromAI && <p className="text-xs text-muted-foreground">Destination-specific commute: Estimate unavailable</p>}
 
@@ -112,7 +112,7 @@ export function UnitCard({
                 <span className="text-muted-foreground">{match.tradeoffs.join(" · ")}</span>
               </p>
             )}
-            <details className="text-xs text-concern">
+            <details open className="text-xs text-concern">
               <summary className="cursor-pointer">{match.unknowns.length} things to verify</summary>
               <ul className="mt-2 list-disc space-y-1 pl-4">
                 {match.unknowns.map((s) => (

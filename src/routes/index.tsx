@@ -158,11 +158,8 @@ function Discover() {
     <div className="space-y-6">
       <ApartmentSearchEntry />
       <h2 id="discover" className="text-xl font-semibold">Discover Apartments</h2>
-      <details className="discover-filters border-y border-border py-3">
-      <summary className="cursor-pointer text-sm font-medium">Filters & sorting · {results.length} homes</summary>
-      <section aria-label="Apartment filters" className="pt-4">
-        <div className="grid gap-3 md:grid-cols-4">
-          {REAL_DATA_ENABLED && <Field label="Neighborhood"><Select aria-label="Neighborhood" value={location} onChange={e => patchDiscover({ location: e.target.value, selected: null })}>{LOCATION_OPTIONS.map(area => <option key={area} value={area}>{area}</option>)}</Select></Field>}
+      <section aria-label="Essential apartment filters" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {REAL_DATA_ENABLED && <Field label="Location"><Select aria-label="Location" value={location} onChange={e => patchDiscover({ location: e.target.value, selected: null })}>{LOCATION_OPTIONS.map(area => <option key={area} value={area}>{area}</option>)}</Select></Field>}
           <Field label="Location or building">
             <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Historic Core…" />
           </Field>
@@ -208,9 +205,6 @@ function Discover() {
               <option value="rent">Base rent</option>
             </Select>
           </Field>
-          <Field label="Move in by">
-            <Input type="date" value={moveIn} onChange={(e) => setMoveIn(e.target.value)} />
-          </Field>
           <Field label="Bedrooms">
             <Select value={beds} onChange={(e) => setBeds(e.target.value)}>
               <option value="any">Any</option>
@@ -218,6 +212,21 @@ function Discover() {
               <option value="1">1</option>
               <option value="2">2</option>
             </Select>
+          </Field>
+          <Field label="Pets">
+            <Select value={pets} onChange={(e) => setPets(e.target.value)}>
+              <option value="any">Any</option>
+              <option value="allowed">Confirmed pet-friendly</option>
+            </Select>
+          </Field>
+
+      </section>
+      <details className="discover-filters border-y border-border py-3">
+      <summary className="cursor-pointer text-sm font-medium">More filters & sorting · {results.length} homes</summary>
+      <section aria-label="Apartment filters" className="pt-4">
+        <div className="grid gap-3 md:grid-cols-4">
+          <Field label="Move in by">
+            <Input type="date" value={moveIn} onChange={(e) => setMoveIn(e.target.value)} />
           </Field>
           <Field label="Bathrooms">
             <Select value={baths} onChange={(e) => setBaths(e.target.value)}>
@@ -243,12 +252,6 @@ function Discover() {
               {[...new Set(units.flatMap((u) => u.amenities))].map((a) => (
                 <option key={a}>{a}</option>
               ))}
-            </Select>
-          </Field>
-          <Field label="Pets">
-            <Select value={pets} onChange={(e) => setPets(e.target.value)}>
-              <option value="any">Any</option>
-              <option value="allowed">Confirmed pet-friendly</option>
             </Select>
           </Field>
           <Field label="Parking">
@@ -307,8 +310,17 @@ function Discover() {
             <div className="surface p-8 text-center">
               <p className="font-medium">No units match these filters</p>
               <p className="mt-1 text-sm text-muted-foreground">
-                Try raising the price ceiling, clearing the amenity filter, or allowing unconfirmed
-                pet policies.
+                No preferences have been changed. Try adjusting one of your current filters:
+              </p>
+              <div className="mt-4 flex flex-wrap justify-center gap-2">
+                {location !== DTLA_LOCATION && <Button variant="outline" size="sm" onClick={() => patchDiscover({ location: DTLA_LOCATION })}>Search all Downtown LA</Button>}
+                {maxPrice !== null && <Button variant="outline" size="sm" onClick={() => setMaxPrice(null)}>Remove budget ceiling</Button>}
+                {beds !== "any" && <Button variant="outline" size="sm" onClick={() => setBeds("any")}>Any bedrooms</Button>}
+                {pets !== "any" && <Button variant="outline" size="sm" onClick={() => setPets("any")}>Include unconfirmed pet policies</Button>}
+                {amenity !== "any" && <Button variant="outline" size="sm" onClick={() => setAmenity("any")}>Clear required amenity</Button>}
+              </div>
+              <p className="mt-3 text-xs text-muted-foreground">
+                Broader results may need confirmation; missing information is not a confirmed match.
               </p>
               <Button className="mt-4" size="sm" onClick={resetAll}>
                 Reset filters
@@ -322,6 +334,12 @@ function Discover() {
                   group={g}
                   selected={g.units.some((u) => u.id === selected)}
                   onSelect={() => setSelected(g.representative.id)}
+                  reasons={[
+                    `Listed in ${location}`,
+                    ...(maxPrice !== null ? [`Within $${maxPrice.toLocaleString('en-US')} on ${priceBasis === 'rent' ? 'listed base rent' : 'known monthly charges'}`] : []),
+                    ...(beds !== 'any' ? [beds === '0' ? 'Studio units' : `${beds}-bedroom units`] : []),
+                    ...(pets !== 'any' ? ['Confirmed pet-friendly policy'] : []),
+                  ]}
                 />
               ))}
             </div>

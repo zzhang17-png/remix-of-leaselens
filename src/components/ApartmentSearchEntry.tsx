@@ -12,11 +12,12 @@ export function ApartmentSearchEntry() {
   const { open, openVoice, chat } = useWorkspace();
   return (
     <section aria-label="AI apartment search" className="space-y-3 pb-2">
-      <h1 className="text-sm font-semibold">AI Apartment Search</h1>
+      <h1 className="text-xl font-semibold">Where do you want to live?</h1>
+      <p className="text-sm text-muted-foreground">Find a pet-friendly apartment near USC for under $2,500.</p>
       <PromptInput onSubmit={({ text }) => { if (text.trim()) open(text.trim()); }} className="rounded-lg bg-card shadow-card">
         <PromptInputTextarea
           aria-label="Open AI apartment search"
-          placeholder="Tell me what feels like home…"
+          placeholder="Enter a location, budget, and what matters to you…"
           className="min-h-20"
         />
         <PromptInputFooter className="justify-between">
