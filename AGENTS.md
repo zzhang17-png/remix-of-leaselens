@@ -17,6 +17,7 @@
 - Keep manual Discover state and full-screen AI workspace state independent in a root provider so detail navigation preserves both; AI searches must never mutate manual filters or stored cost assumptions. Render message-bound recommendations through shared listing cards and use an explicit detail return marker.
 
 - Keep renter onboarding and account profiles in a root provider; public browsing stays guest-accessible and only owner-scoped profiles sync to Cloud.
+- Privacy deletion uses scoped root-provider actions and cross-tab state updates; account preference clears must read back successfully before reporting success, and chat clears retain current search settings.
 - Store additional fictional inventory in a shared typed data module and render voice simulation through the existing text-chat send path; this avoids duplicate matching engines.
 - Keep mock mail, visits and verification progress in a hydration-restored root provider and pure shared state rules; confirmed local actions must never imply external delivery, bookings or verified listing facts.
 - Use a wide desktop shell with top navigation and responsive grids; retain compact mobile layouts and bottom navigation so laptop presentation does not constrain existing tools.

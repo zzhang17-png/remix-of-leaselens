@@ -7,8 +7,9 @@ import { isNoiseVerification } from './mock-tools';
 import { conversationSchema, emptyConversation, conversationalTurn, personalizedSearch, conversationalRecommendations, resolveTargets, type ConversationPreferences } from './conversation-engine';
 import { money } from './cost';
 import { answerApartmentQuestion } from './apartment-answers';
+import { CHAT_STORAGE_KEY, PREFERENCES_CLEARED_EVENT, withoutChatHistory, withoutSearchPreferences } from './privacy-data';
 
-const KEY = 'lease-lens-ai-search-v1';
+const KEY = CHAT_STORAGE_KEY;
 export function useApartmentChat(visibleIds: string[] | (() => string[]), comparisonMode = false) {
   const { state, toggleSave, isSaved, planTour } = useStore();
   const renter = useRenter();
@@ -27,15 +28,17 @@ export function useApartmentChat(visibleIds: string[] | (() => string[]), compar
   const remoteWrite = useRef(false);
   useEffect(() => {
     const receive = (event: StorageEvent) => {
-      if (event.key !== KEY || !event.newValue || abort.current) return;
+      if (event.key !== KEY || !event.newValue) return;
       try {
         const saved = JSON.parse(event.newValue);
         const c = criteriaSchema.safeParse(saved.criteria);
         const p = conversationSchema.safeParse(saved.preferences);
         if (!c.success || !p.success || !Array.isArray(saved.messages)) return;
+        abort.current?.abort(); failedRequest.current = null; setStatus('ready');
         remoteWrite.current = true;
         setCriteria(c.data); setPreferences(p.data);
-        setMessages(saved.messages.filter((m: UIMessage) => m && typeof m.id === 'string' && ['user', 'assistant'].includes(m.role) && Array.isArray(m.parts)));
+        const restored = saved.messages.filter((m: UIMessage) => m && typeof m.id === 'string' && ['user', 'assistant'].includes(m.role) && Array.isArray(m.parts));
+        messagesRef.current = restored; setMessages(restored);
         if (Array.isArray(saved.recommendationIds)) idsRef.current = saved.recommendationIds.filter((id: unknown) => typeof id === 'string');
       } catch { /* ignore invalid remote conversation */ }
     };
@@ -133,6 +136,18 @@ export function useApartmentChat(visibleIds: string[] | (() => string[]), compar
     void send(request.content);
   };
   const reset = () => { failedRequest.current = null; abort.current?.abort(); messagesRef.current = []; idsRef.current = []; setMessages([]); setCriteria(renter.preferences); setPreferences(emptyConversation); setError(''); setStatus('ready'); };
+  const clearHistory = () => {
+    const cleared = withoutChatHistory({ messages, criteria, preferences, recommendationIds: idsRef.current });
+    localStorage.setItem(KEY, JSON.stringify(cleared));
+    failedRequest.current = null; abort.current?.abort(); messagesRef.current = []; idsRef.current = [];
+    setMessages([]); setError(''); setStorageError(''); setStatus('ready');
+  };
+  const clearSearchPreferences = () => {
+    const cleared = withoutSearchPreferences({ messages: messagesRef.current, criteria, preferences, recommendationIds: idsRef.current });
+    localStorage.setItem(KEY, JSON.stringify(cleared));
+    failedRequest.current = null; abort.current?.abort(); setCriteria(cleared.criteria); setPreferences(cleared.preferences); setStatus('ready');
+  };
+  useEffect(() => { const receive = () => { failedRequest.current = null; abort.current?.abort(); setCriteria(emptyCriteria); setPreferences(emptyConversation); setStatus('ready'); }; window.addEventListener(PREFERENCES_CLEARED_EVENT, receive); return () => window.removeEventListener(PREFERENCES_CLEARED_EVENT, receive); }, []);
   const profileWelcome = `Hey! ${renter.preferences.budget !== null ? `Your profile budget is ${money(renter.preferences.budget)}/month. ` : ''}${renter.preferences.location ? `You prefer ${renter.preferences.location}. ` : ''}${renter.preferences.sunlight !== 'any' ? `I’ll keep your ${renter.preferences.sunlight} sunlight preference in mind. ` : ''}What would you like to find?`;
-  return { messages, criteria, setCriteria, preferences, setPreferences, profileWelcome, status, error, storageError, ready, send, retry, reset, textarea, stop: () => abort.current?.abort(), confirmLocal: (text: string) => { const m: UIMessage = { id: crypto.randomUUID(), role: 'assistant', parts: [{ type: 'text', text: `${text} This is a local demo action; nothing was sent or booked.` }] }; messagesRef.current = [...messagesRef.current, m]; setMessages(messagesRef.current); } };
+  return { messages, criteria, setCriteria, preferences, setPreferences, profileWelcome, status, error, storageError, ready, send, retry, reset, clearHistory, clearSearchPreferences, textarea, stop: () => abort.current?.abort(), confirmLocal: (text: string) => { const m: UIMessage = { id: crypto.randomUUID(), role: 'assistant', parts: [{ type: 'text', text: `${text} This is a local demo action; nothing was sent or booked.` }] }; messagesRef.current = [...messagesRef.current, m]; setMessages(messagesRef.current); } };
 }
