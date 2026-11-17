@@ -1,0 +1,2596 @@
+{
+  "schema_version": "pilot-0.3",
+  "status": "verified_pending_owner_review_not_integrated",
+  "scope": "Downtown Los Angeles (DTLA) buildings only",
+  "collected_at": "2026-11-16",
+  "method": {
+    "allowed_access": "Public official property pages and official search pages read via direct HTTP requests and delegated fetch. robots.txt checked for each domain. No logins, CAPTCHAs, or anti-bot bypass. Claude in Chrome was not available in this session.",
+    "limits": "JavaScript-rendered content (Greystar floor plans, Windsor floor-plan pages) is not in static HTML and is not used. Essex returned HTTP 429."
+  },
+  "inclusion_rule": {
+    "required": [
+      "official property URL",
+      "verified DTLA street address (official page)",
+      "coordinates from official page or search JSON",
+      "at least one price from the official source, labeled by type"
+    ],
+    "recorded_when_available": [
+      "floor-plan starting prices",
+      "unit-level rows",
+      "bed/bath/sqft",
+      "availability dates",
+      "amenities",
+      "pet and parking policies",
+      "fees"
+    ],
+    "note": "Availability dates are not required. A building with a price but no dates still passes, and the gap is listed under missing_fields."
+  },
+  "price_types": {
+    "floor_plan_starting_from": "Headline 'from' or 'starting at' for a floor-plan type. Not a price for any specific unit.",
+    "unit_listing_base_rent": "Base rent on a unit listing card (AvalonBay, Equity). Excludes fees per the page.",
+    "unit_total_monthly_leasing_price": "Greystar search JSON ec_price. Equals min_price (base rent) + required monthly fees on every record checked (see price_basis_check).",
+    "total_monthly_leasing_price_starting_at": "Windsor home-page label. Includes base rent and mandatory monthly costs.",
+    "income_restricted_listed_rent": "Restricted rent. Never presented as market-rate."
+  },
+  "summary": {
+    "candidates_examined": 31,
+    "passes_minimum": 20,
+    "by_status": {
+      "passes_featured_unit": 7,
+      "passes_featured_unit_stale_page_footer": 1,
+      "passes_floor_plan_starting": 3,
+      "passes_unit_rows": 9
+    },
+    "excluded_or_pending": 11,
+    "target": 20,
+    "shortfall": 0
+  },
+  "buildings": [
+    {
+      "building_id": "dtla-ava-arts-district",
+      "name": "AVA Arts District",
+      "status": "passes_unit_rows",
+      "official_website": "https://www.avaloncommunities.com/california/los-angeles-apartments/ava-arts-district/",
+      "address": {
+        "street": "1540 E. Industrial Street",
+        "city": "Los Angeles",
+        "state": "CA",
+        "zip": "90021",
+        "verification": "official_page_direct",
+        "evidence": "Raw HTML: '1540 E. Industrial Street • Los Angeles, CA 90021'."
+      },
+      "neighborhood": {
+        "value": "Arts District",
+        "verification": "official_page_delegated",
+        "conflict": "Zillow labels it Central City East; confirm plan-area boundary."
+      },
+      "coordinates": {
+        "latitude": 34.0357752,
+        "longitude": -118.238244,
+        "verification": "official_page_direct"
+      },
+      "floor_plan_starting_from": [
+        {
+          "type": "Studio",
+          "price": 2070,
+          "price_type": "floor_plan_starting_from",
+          "basis": "Base rent, excludes fees (page note)"
+        },
+        {
+          "type": "1 bedroom",
+          "price": 2690,
+          "price_type": "floor_plan_starting_from",
+          "basis": "Base rent, excludes fees (page note)"
+        },
+        {
+          "type": "2 bedroom",
+          "price": 3295,
+          "price_type": "floor_plan_starting_from",
+          "basis": "Base rent, excludes fees (page note)"
+        }
+      ],
+      "unit_listings": [
+        {
+          "listing_ref": "001-246",
+          "beds": 0,
+          "baths": 1,
+          "sqft": 417,
+          "base_rent": 2220,
+          "struck_price": 2070,
+          "lease_months": 15,
+          "available": "Nov 18, 2026",
+          "price_type": "unit_listing_base_rent",
+          "verification": "official_page_delegated"
+        },
+        {
+          "listing_ref": "001-238",
+          "beds": 0,
+          "baths": 1,
+          "sqft": 417,
+          "base_rent": 2220,
+          "struck_price": 2070,
+          "lease_months": 15,
+          "available": "Nov 18, 2026",
+          "price_type": "unit_listing_base_rent",
+          "verification": "official_page_delegated"
+        },
+        {
+          "listing_ref": "001-229",
+          "beds": 0,
+          "baths": 1,
+          "sqft": 421,
+          "base_rent": 2270,
+          "lease_months": 15,
+          "price_type": "unit_listing_base_rent",
+          "verification": "official_page_delegated"
+        },
+        {
+          "listing_ref": "001-758",
+          "beds": 0,
+          "baths": 1,
+          "sqft": 400,
+          "base_rent": 2420,
+          "lease_months": 14,
+          "price_type": "unit_listing_base_rent",
+          "verification": "official_page_delegated"
+        },
+        {
+          "listing_ref": "001-261",
+          "beds": 0,
+          "baths": 1,
+          "sqft": 607,
+          "base_rent": 2565,
+          "lease_months": 15,
+          "price_type": "unit_listing_base_rent",
+          "verification": "official_page_delegated"
+        },
+        {
+          "listing_ref": "001-235",
+          "beds": 1,
+          "baths": 1,
+          "sqft": 619,
+          "base_rent": 2690,
+          "lease_months": 15,
+          "price_type": "unit_listing_base_rent",
+          "verification": "official_page_delegated"
+        }
+      ],
+      "unit_listing_note": "Delegated reads disagree on visible cards (5 or 6). 18 available shown on page; subset captured.",
+      "availability": {
+        "value": "18 available shown",
+        "dates_shown": [
+          "Nov 18, 2026",
+          "Dec 22, 2026",
+          "Dec 25, 2026",
+          "Dec 30, 2026",
+          "Jan 2, 2027"
+        ],
+        "as_of": "2026-11-16"
+      },
+      "income_restricted_units": [],
+      "amenities": [
+        "Fitness center",
+        "Courtyard pool",
+        "Lounge areas",
+        "Rooftop terrace",
+        "Bike storage",
+        "Phone charging stations",
+        "Wi-Fi in common areas",
+        "Keyless entry (Latch)",
+        "Package acceptance",
+        "Washer/dryer"
+      ],
+      "parking_policy": {
+        "value": null,
+        "status": "not_found_on_official_page"
+      },
+      "pet_policy": {
+        "value": null,
+        "status": "not_found_on_official_page",
+        "partial": "'WAG The Pet Program' tile only"
+      },
+      "fees": {
+        "value": null,
+        "status": "not_found_on_official_page"
+      },
+      "units_total": 475,
+      "missing_fields": [
+        "parking_policy",
+        "pet_policy",
+        "fees",
+        "year_built",
+        "full unit inventory"
+      ],
+      "sources": [
+        "https://www.avaloncommunities.com/california/los-angeles-apartments/ava-arts-district/"
+      ],
+      "collected_at": "2026-11-16"
+    },
+    {
+      "building_id": "dtla-ava-little-tokyo",
+      "name": "AVA Little Tokyo",
+      "status": "passes_unit_rows",
+      "official_website": "https://www.avaloncommunities.com/california/los-angeles-apartments/ava-little-tokyo/",
+      "address": {
+        "street": "236 S. Los Angeles St",
+        "city": "Los Angeles",
+        "state": "CA",
+        "zip": "90012",
+        "verification": "official_page_direct",
+        "evidence": "Raw HTML: '236 S. Los Angeles St • Los Angeles, CA 90012'."
+      },
+      "neighborhood": {
+        "value": "Little Tokyo",
+        "verification": "official_page_delegated"
+      },
+      "coordinates": {
+        "latitude": 34.049123,
+        "longitude": -118.243615,
+        "verification": "official_page_direct"
+      },
+      "floor_plan_starting_from": [
+        {
+          "type": "1 bedroom",
+          "price": 2580,
+          "furnished_from": 3580,
+          "price_type": "floor_plan_starting_from",
+          "basis": "Base rent for new move-ins (page note)"
+        },
+        {
+          "type": "2 bedroom",
+          "price": 2880,
+          "furnished_from": 4080,
+          "price_type": "floor_plan_starting_from",
+          "basis": "Base rent for new move-ins (page note)"
+        },
+        {
+          "type": "3+ bedroom",
+          "price": 3817,
+          "furnished_from": 5329,
+          "price_type": "floor_plan_starting_from",
+          "basis": "Base rent for new move-ins (page note)"
+        }
+      ],
+      "unit_listings": [
+        {
+          "listing_ref": "00A-A518",
+          "beds": 1,
+          "baths": 1,
+          "sqft": 787,
+          "base_rent": 2580,
+          "lease_months": 9,
+          "available": "Nov 18, 2026",
+          "price_type": "unit_listing_base_rent",
+          "verification": "official_page_delegated"
+        },
+        {
+          "listing_ref": "00A-A517",
+          "beds": 1,
+          "baths": 1,
+          "sqft": 805,
+          "base_rent": 2595,
+          "lease_months": 6,
+          "available": "Dec 24, 2026",
+          "price_type": "unit_listing_base_rent",
+          "verification": "official_page_delegated"
+        },
+        {
+          "listing_ref": "00A-A604",
+          "beds": 1,
+          "baths": 1,
+          "sqft": 787,
+          "base_rent": 2670,
+          "lease_months": 9,
+          "available": "Jan 12, 2027",
+          "price_type": "unit_listing_base_rent",
+          "verification": "official_page_delegated"
+        },
+        {
+          "listing_ref": "00A-A507",
+          "beds": 1,
+          "baths": 1,
+          "sqft": 787,
+          "base_rent": 2695,
+          "lease_months": 9,
+          "available": "Dec 28, 2026",
+          "price_type": "unit_listing_base_rent",
+          "verification": "official_page_delegated"
+        },
+        {
+          "listing_ref": "00A-A602",
+          "beds": 1,
+          "baths": 1,
+          "sqft": 798,
+          "base_rent": 2855,
+          "lease_months": 7,
+          "available": "Feb 2, 2027",
+          "price_type": "unit_listing_base_rent",
+          "verification": "official_page_delegated"
+        },
+        {
+          "listing_ref": "00B-B306",
+          "beds": 2,
+          "baths": 2,
+          "sqft": 1104,
+          "base_rent": 2880,
+          "lease_months": 19,
+          "price_type": "unit_listing_base_rent",
+          "verification": "official_page_delegated"
+        }
+      ],
+      "unit_listing_note": "10 results on page; 6 cards captured. Date-to-card matching came from a delegated read.",
+      "availability": {
+        "value": "10 results",
+        "as_of": "2026-11-16"
+      },
+      "income_restricted_units": [],
+      "amenities": [
+        "6th-floor deck",
+        "Indoor lounge",
+        "Two-level fitness center",
+        "DIY spaces",
+        "Pool",
+        "In-unit washer/dryer",
+        "Balcony/patio",
+        "Controlled access"
+      ],
+      "parking_policy": {
+        "value": "Controlled-access underground parking and bike storage (marketing copy)",
+        "fees": null,
+        "status": "partial"
+      },
+      "pet_policy": {
+        "value": null,
+        "status": "not_found_on_official_page",
+        "partial": "'Pet-friendly community with WAG Pet Spa' (summary)"
+      },
+      "fees": {
+        "value": null,
+        "status": "not_found_on_official_page"
+      },
+      "missing_fields": [
+        "pet_fees_restrictions",
+        "parking_fees",
+        "fees",
+        "year_built"
+      ],
+      "sources": [
+        "https://www.avaloncommunities.com/california/los-angeles-apartments/ava-little-tokyo/"
+      ],
+      "collected_at": "2026-11-16",
+      "verification_notes": "Amenity items partly from a model summary of the truncated section (79% read)."
+    },
+    {
+      "building_id": "dtla-hikari",
+      "name": "Hikari Apartments",
+      "status": "passes_unit_rows",
+      "official_website": "https://www.equityapartments.com/los-angeles/little-tokyo/hikari-apartments",
+      "address": {
+        "street": "375 East 2nd Street",
+        "city": "Los Angeles",
+        "state": "CA",
+        "zip": "90012",
+        "verification": "official_page_direct",
+        "evidence": "Page <title>: '... - 375 East 2nd St'."
+      },
+      "neighborhood": {
+        "value": "Little Tokyo",
+        "verification": "official_page_direct"
+      },
+      "coordinates": {
+        "latitude": 34.0480558804067,
+        "longitude": -118.23987725057,
+        "verification": "official_page_direct"
+      },
+      "floor_plan_starting_from": [
+        {
+          "type": "Studio",
+          "price": 2007,
+          "price_type": "floor_plan_starting_from"
+        },
+        {
+          "type": "1 bedroom",
+          "price": 2519,
+          "price_type": "floor_plan_starting_from"
+        },
+        {
+          "type": "2 bedroom",
+          "price": 3106,
+          "price_type": "floor_plan_starting_from"
+        }
+      ],
+      "unit_listings": [
+        {
+          "beds": 0,
+          "baths": 1,
+          "sqft": 516,
+          "floor": "5",
+          "lease_months": 12,
+          "price": 2007,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "11/17/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/little-tokyo/hikari-apartments"
+        },
+        {
+          "beds": 1,
+          "baths": 1,
+          "sqft": 681,
+          "floor": "2",
+          "lease_months": 12,
+          "price": 2537,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "11/20/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/little-tokyo/hikari-apartments"
+        },
+        {
+          "beds": 1,
+          "baths": 1,
+          "sqft": 681,
+          "floor": "5",
+          "lease_months": 12,
+          "price": 2571,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "11/17/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/little-tokyo/hikari-apartments"
+        },
+        {
+          "beds": 2,
+          "baths": 2,
+          "sqft": 1109,
+          "floor": "5",
+          "lease_months": 12,
+          "price": 3106,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "12/3/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/little-tokyo/hikari-apartments"
+        },
+        {
+          "beds": 2,
+          "baths": 2,
+          "sqft": 1032,
+          "floor": "4",
+          "lease_months": 12,
+          "price": 3108,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "11/17/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/little-tokyo/hikari-apartments"
+        }
+      ],
+      "special": "Up to 1 month free on select homes (expiry not shown)",
+      "availability": {
+        "value": "5 unit tiles on page",
+        "as_of": "2026-11-16"
+      },
+      "income_restricted_units": [],
+      "income_restriction_program_text": "Page states 'Income Restricted Apartment Homes Available. Program Details'. Unit-level restriction status not identified; do not treat units as market-rate without confirmation.",
+      "amenities": [
+        "Washer and dryer in-home",
+        "Swimming pool",
+        "24-hour fitness center",
+        "Concierge service",
+        "Underground parking garage",
+        "Controlled access",
+        "Package service with 24-hour access",
+        "Downtown views",
+        "Walk-in closets",
+        "Central AC and heat",
+        "Furniture rental available"
+      ],
+      "parking_policy": {
+        "value": null,
+        "status": "not_found_on_official_page",
+        "partial": "Underground parking garage in amenities only"
+      },
+      "pet_policy": {
+        "value": null,
+        "status": "not_found_on_official_page",
+        "partial": "'Pet Friendly' label only"
+      },
+      "fees": {
+        "value": null,
+        "status": "not_found_on_official_page"
+      },
+      "missing_fields": [
+        "pet_policy",
+        "parking_fees",
+        "fees",
+        "year_built",
+        "income_restriction_unit_status"
+      ],
+      "sources": [
+        "https://www.equityapartments.com/los-angeles/little-tokyo/hikari-apartments"
+      ],
+      "collected_at": "2026-11-16"
+    },
+    {
+      "building_id": "dtla-sakura-crossing",
+      "name": "Sakura Crossing Apartments",
+      "status": "passes_unit_rows",
+      "official_website": "https://www.equityapartments.com/los-angeles/little-tokyo/sakura-crossing-apartments",
+      "address": {
+        "street": "235 South San Pedro Street",
+        "city": "Los Angeles",
+        "state": "CA",
+        "zip": "90012",
+        "verification": "official_page_direct",
+        "evidence": "Page <title>: '... - 235 South San Pedro St'."
+      },
+      "neighborhood": {
+        "value": "Little Tokyo",
+        "verification": "official_page_direct"
+      },
+      "coordinates": {
+        "latitude": 34.0483222577843,
+        "longitude": -118.242144873375,
+        "verification": "official_page_direct"
+      },
+      "floor_plan_starting_from": [
+        {
+          "type": "Studio",
+          "price": 1077,
+          "price_type": "income_restricted_starting_from",
+          "income_restricted": true
+        },
+        {
+          "type": "1 bedroom",
+          "price": 2283,
+          "price_type": "floor_plan_starting_from"
+        },
+        {
+          "type": "2 bedroom",
+          "price": 3005,
+          "price_type": "floor_plan_starting_from"
+        }
+      ],
+      "unit_listings": [
+        {
+          "beds": 0,
+          "baths": 1,
+          "sqft": 470,
+          "floor": null,
+          "lease_months": 12,
+          "price": 1077,
+          "price_type": "income_restricted_listed_rent",
+          "available": "11/21/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/little-tokyo/sakura-crossing-apartments",
+          "income_restricted": true,
+          "restriction_basis": "Delegated read: both $1,077 studios marked 'Income Restrictions Apply'; page has 'Income Restricted Apartment Homes Available'. Verify per unit."
+        },
+        {
+          "beds": 0,
+          "baths": 1,
+          "sqft": 470,
+          "floor": null,
+          "lease_months": 12,
+          "price": 1077,
+          "price_type": "income_restricted_listed_rent",
+          "available": "12/12/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/little-tokyo/sakura-crossing-apartments",
+          "income_restricted": true,
+          "restriction_basis": "Delegated read: both $1,077 studios marked 'Income Restrictions Apply'; page has 'Income Restricted Apartment Homes Available'. Verify per unit."
+        },
+        {
+          "beds": 0,
+          "baths": 1,
+          "sqft": 578,
+          "floor": "5",
+          "lease_months": 12,
+          "price": 1994,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "3/27/2027",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/little-tokyo/sakura-crossing-apartments"
+        },
+        {
+          "beds": 0,
+          "baths": 1,
+          "sqft": 578,
+          "floor": "4",
+          "lease_months": 12,
+          "price": 2023,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "11/17/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/little-tokyo/sakura-crossing-apartments"
+        },
+        {
+          "beds": 1,
+          "baths": 1,
+          "sqft": 644,
+          "floor": "2",
+          "lease_months": 12,
+          "price": 2283,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "11/17/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/little-tokyo/sakura-crossing-apartments"
+        },
+        {
+          "beds": 1,
+          "baths": 1,
+          "sqft": 772,
+          "floor": "5",
+          "lease_months": 12,
+          "price": 2395,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "11/17/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/little-tokyo/sakura-crossing-apartments"
+        },
+        {
+          "beds": 2,
+          "baths": 2,
+          "sqft": 1131,
+          "floor": "4",
+          "lease_months": 12,
+          "price": 3005,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "11/17/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/little-tokyo/sakura-crossing-apartments"
+        },
+        {
+          "beds": 2,
+          "baths": 2,
+          "sqft": 1141,
+          "floor": "5",
+          "lease_months": 12,
+          "price": 3062,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "11/21/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/little-tokyo/sakura-crossing-apartments"
+        },
+        {
+          "beds": 2,
+          "baths": 2,
+          "sqft": 1141,
+          "floor": "2",
+          "lease_months": 12,
+          "price": 3262,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "11/17/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/little-tokyo/sakura-crossing-apartments"
+        }
+      ],
+      "market_rate_note": "The $1,077 studio starting price is an income-restricted rent. It must not be presented as general market-rate pricing. Market-rate studios on the page start at $1,994.",
+      "availability": {
+        "value": "9 unit tiles on page",
+        "as_of": "2026-11-16"
+      },
+      "income_restricted_units": [
+        "studio, $1,077, 470 sq ft, available 11/21/2026",
+        "studio, $1,077, 470 sq ft, available 12/12/2026"
+      ],
+      "amenities": [
+        "Swimming pool and spa",
+        "24-hour fitness center",
+        "On-site dog run (500 sq ft)",
+        "Underground parking garage",
+        "Clubhouse with DTLA views",
+        "Theater room",
+        "Resident lounge",
+        "Concierge service",
+        "Rentable storage",
+        "Controlled access",
+        "In-home washer and dryer",
+        "Private balcony",
+        "Walk-in closets",
+        "Central AC and heat"
+      ],
+      "parking_policy": {
+        "value": null,
+        "status": "not_found_on_official_page",
+        "partial": "Underground parking garage in amenities only"
+      },
+      "pet_policy": {
+        "value": null,
+        "status": "not_found_on_official_page",
+        "partial": "'Pet Friendly' and on-site dog run only"
+      },
+      "fees": {
+        "value": null,
+        "status": "not_found_on_official_page"
+      },
+      "missing_fields": [
+        "pet_policy",
+        "parking_fees",
+        "fees",
+        "year_built"
+      ],
+      "sources": [
+        "https://www.equityapartments.com/los-angeles/little-tokyo/sakura-crossing-apartments"
+      ],
+      "collected_at": "2026-11-16"
+    },
+    {
+      "building_id": "dtla-artisan-on-2nd",
+      "name": "Artisan on 2nd Apartments",
+      "status": "passes_unit_rows",
+      "official_website": "https://www.equityapartments.com/los-angeles/arts-district/artisan-on-2nd-apartments",
+      "address": {
+        "street": "601 E. 2nd Street",
+        "city": "Los Angeles",
+        "state": "CA",
+        "zip": "90012",
+        "verification": "official_page_direct",
+        "evidence": "Page <title>: '... - 601 E. 2nd St.'."
+      },
+      "neighborhood": {
+        "value": "Arts District",
+        "verification": "official_page_direct",
+        "note": "Page says it sits at the juncture of Arts District and Little Tokyo."
+      },
+      "coordinates": {
+        "latitude": 34.0471611256254,
+        "longitude": -118.237063212632,
+        "verification": "official_page_direct"
+      },
+      "floor_plan_starting_from": [
+        {
+          "type": "1 bedroom",
+          "price": 2527,
+          "price_type": "floor_plan_starting_from"
+        },
+        {
+          "type": "2 bedroom",
+          "price": 3015,
+          "price_type": "floor_plan_starting_from"
+        }
+      ],
+      "unit_listings": [
+        {
+          "beds": 1,
+          "baths": 1,
+          "sqft": 901,
+          "floor": "3",
+          "lease_months": 12,
+          "price": 2527,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "12/4/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/arts-district/artisan-on-2nd-apartments"
+        },
+        {
+          "beds": 1,
+          "baths": 1,
+          "sqft": 923,
+          "floor": "1",
+          "lease_months": 12,
+          "price": 2553,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "12/5/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/arts-district/artisan-on-2nd-apartments"
+        },
+        {
+          "beds": 2,
+          "baths": 2,
+          "sqft": 1274,
+          "floor": "1",
+          "lease_months": 12,
+          "price": 3015,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "11/17/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/arts-district/artisan-on-2nd-apartments"
+        },
+        {
+          "beds": 2,
+          "baths": 2,
+          "sqft": 1274,
+          "floor": "1",
+          "lease_months": 12,
+          "price": 3106,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "12/1/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/arts-district/artisan-on-2nd-apartments"
+        },
+        {
+          "beds": 2,
+          "baths": 2,
+          "sqft": 1227,
+          "floor": "3",
+          "lease_months": 12,
+          "price": 3137,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "11/17/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/arts-district/artisan-on-2nd-apartments"
+        },
+        {
+          "beds": 2,
+          "baths": 2,
+          "sqft": 1218,
+          "floor": "3",
+          "lease_months": 12,
+          "price": 3150,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "11/17/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/arts-district/artisan-on-2nd-apartments"
+        }
+      ],
+      "availability": {
+        "value": "6 unit tiles on page",
+        "as_of": "2026-11-16"
+      },
+      "income_restricted_units": [],
+      "amenities": [
+        "Washer and dryer in-home",
+        "Newly renovated homes available",
+        "Pet friendly",
+        "24-hour fitness center",
+        "On-site dog run",
+        "Outdoor grilling area",
+        "Swimming pool and spa",
+        "Controlled access",
+        "Underground parking garage",
+        "Rentable storage",
+        "Rentable EV charging stations",
+        "Fireplace",
+        "20 ft ceilings in select homes",
+        "Walk-in closets"
+      ],
+      "parking_policy": {
+        "value": null,
+        "status": "not_found_on_official_page",
+        "partial": "Underground parking garage in amenities only"
+      },
+      "pet_policy": {
+        "value": null,
+        "status": "not_found_on_official_page",
+        "partial": "'Pet Friendly' and on-site dog run only"
+      },
+      "fees": {
+        "value": null,
+        "status": "not_found_on_official_page"
+      },
+      "missing_fields": [
+        "studio_pricing (none listed)",
+        "pet_policy",
+        "parking_fees",
+        "fees",
+        "year_built"
+      ],
+      "sources": [
+        "https://www.equityapartments.com/los-angeles/arts-district/artisan-on-2nd-apartments"
+      ],
+      "collected_at": "2026-11-16"
+    },
+    {
+      "building_id": "dtla-jia",
+      "name": "Jia Apartments",
+      "status": "passes_unit_rows",
+      "official_website": "https://www.equityapartments.com/los-angeles/chinatown/jia-apartments",
+      "address": {
+        "street": "639 N. Broadway",
+        "city": "Los Angeles",
+        "state": "CA",
+        "zip": "90012",
+        "verification": "official_page_direct",
+        "evidence": "Page <title> and body: '639 N. Broadway Los Angeles CA 90012'."
+      },
+      "neighborhood": {
+        "value": "Chinatown",
+        "verification": "official_page_direct",
+        "dtla_judgment": "Chinatown is a recognized Downtown LA neighborhood (your list). Planning-boundary check not performed."
+      },
+      "coordinates": {
+        "latitude": 34.05986,
+        "longitude": -118.239986,
+        "verification": "official_page_direct"
+      },
+      "floor_plan_starting_from": [
+        {
+          "type": "Studio",
+          "price": 1796,
+          "price_type": "floor_plan_starting_from"
+        },
+        {
+          "type": "1 bedroom",
+          "price": 2180,
+          "price_type": "floor_plan_starting_from"
+        },
+        {
+          "type": "2 bedroom",
+          "price": 3309,
+          "price_type": "floor_plan_starting_from"
+        }
+      ],
+      "unit_listings": [
+        {
+          "beds": 0,
+          "baths": 1,
+          "sqft": 653,
+          "floor": "2",
+          "lease_months": 12,
+          "price": 1807,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "12/4/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/chinatown/jia-apartments"
+        },
+        {
+          "beds": 0,
+          "baths": 1,
+          "sqft": 645,
+          "floor": "4",
+          "lease_months": 12,
+          "price": 1903,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "11/17/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/chinatown/jia-apartments"
+        },
+        {
+          "beds": 0,
+          "baths": 1,
+          "sqft": 652,
+          "floor": "3",
+          "lease_months": 12,
+          "price": 1904,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "12/23/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/chinatown/jia-apartments"
+        },
+        {
+          "beds": 1,
+          "baths": 1,
+          "sqft": 686,
+          "floor": "4",
+          "lease_months": 12,
+          "price": 2180,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "11/17/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/chinatown/jia-apartments"
+        },
+        {
+          "beds": 1,
+          "baths": 1,
+          "sqft": 700,
+          "floor": "5",
+          "lease_months": 12,
+          "price": 2222,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "11/17/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/chinatown/jia-apartments"
+        },
+        {
+          "beds": 1,
+          "baths": 1,
+          "sqft": 686,
+          "floor": "5",
+          "lease_months": 12,
+          "price": 2229,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "11/17/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/chinatown/jia-apartments"
+        },
+        {
+          "beds": 1,
+          "baths": 1,
+          "sqft": 712,
+          "floor": "5",
+          "lease_months": 12,
+          "price": 2298,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "11/17/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/chinatown/jia-apartments"
+        },
+        {
+          "beds": 2,
+          "baths": 2,
+          "sqft": 1113,
+          "floor": "5",
+          "lease_months": 12,
+          "price": 3309,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "11/17/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/chinatown/jia-apartments"
+        }
+      ],
+      "availability": {
+        "value": "8 unit tiles on page",
+        "as_of": "2026-11-16"
+      },
+      "income_restricted_units": [],
+      "amenities": null,
+      "parking_policy": {
+        "value": null,
+        "status": "not_extracted"
+      },
+      "pet_policy": {
+        "value": null,
+        "status": "not_extracted"
+      },
+      "fees": {
+        "value": null,
+        "status": "not_extracted"
+      },
+      "missing_fields": [
+        "amenities",
+        "parking_policy",
+        "pet_policy",
+        "fees",
+        "year_built"
+      ],
+      "sources": [
+        "https://www.equityapartments.com/los-angeles/chinatown/jia-apartments"
+      ],
+      "collected_at": "2026-11-16",
+      "extraction_note": "Unit tiles and headline prices read from raw HTML; amenity and policy text not yet extracted."
+    },
+    {
+      "building_id": "dtla-milano-lofts",
+      "name": "Milano Lofts Apartments",
+      "status": "passes_unit_rows",
+      "official_website": "https://www.equityapartments.com/los-angeles/financial-district/milano-lofts-apartments",
+      "address": {
+        "street": "609 S. Grand Ave",
+        "city": "Los Angeles",
+        "state": "CA",
+        "zip": "90017",
+        "verification": "official_page_direct",
+        "evidence": "Page <title> reads '... - 609 S. Grand Ave'."
+      },
+      "neighborhood": {
+        "value": "Financial District",
+        "verification": "official_page_direct"
+      },
+      "coordinates": {
+        "latitude": 34.048694,
+        "longitude": -118.255676,
+        "verification": "official_page_direct"
+      },
+      "floor_plan_starting_from": [
+        {
+          "type": "Studio",
+          "price": 1780,
+          "price_type": "floor_plan_starting_from",
+          "note": "Headline '$1,780+'. Unit tiles start at $1,985, so the headline and tile values conflict."
+        },
+        {
+          "type": "1 bedroom",
+          "status": "coming_soon"
+        },
+        {
+          "type": "2 bedroom",
+          "status": "coming_soon"
+        }
+      ],
+      "unit_listings": [
+        {
+          "beds": 0,
+          "baths": 1,
+          "sqft": 725,
+          "floor": "2",
+          "lease_months": 12,
+          "price": 1985,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "11/17/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/financial-district/milano-lofts-apartments"
+        },
+        {
+          "beds": 0,
+          "baths": 1,
+          "sqft": 800,
+          "floor": "4",
+          "lease_months": 12,
+          "price": 2065,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "12/3/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/financial-district/milano-lofts-apartments"
+        },
+        {
+          "beds": 0,
+          "baths": 1,
+          "sqft": 900,
+          "floor": "4",
+          "lease_months": 12,
+          "price": 2235,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "11/26/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/financial-district/milano-lofts-apartments"
+        },
+        {
+          "beds": 0,
+          "baths": 1,
+          "sqft": 900,
+          "floor": "8",
+          "lease_months": 12,
+          "price": 2275,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "11/17/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/financial-district/milano-lofts-apartments"
+        }
+      ],
+      "availability": {
+        "value": "4 unit tiles on page",
+        "as_of": "2026-11-16"
+      },
+      "income_restricted_units": [],
+      "amenities": null,
+      "parking_policy": {
+        "value": null,
+        "status": "not_extracted",
+        "partial": "Underground parking garage in page text"
+      },
+      "pet_policy": {
+        "value": null,
+        "status": "not_extracted",
+        "partial": "'Pet Friendly' label only"
+      },
+      "fees": {
+        "value": null,
+        "status": "not_extracted"
+      },
+      "missing_fields": [
+        "bed_bath_sqft_per_floor_plan_beyond_tiles",
+        "amenities",
+        "parking_policy",
+        "pet_policy",
+        "fees",
+        "year_built"
+      ],
+      "sources": [
+        "https://www.equityapartments.com/los-angeles/financial-district/milano-lofts-apartments"
+      ],
+      "collected_at": "2026-11-16",
+      "correction": "Earlier v0.2 recorded 1 bedroom $1,955+ and 2 bedroom $2,460+. Those values came from the nearby-properties block and are removed. The page shows both as 'Coming soon'."
+    },
+    {
+      "building_id": "dtla-pegasus",
+      "name": "Pegasus Apartments",
+      "status": "passes_unit_rows",
+      "official_website": "https://www.equityapartments.com/los-angeles/financial-district/pegasus-apartments",
+      "address": {
+        "street": "612 S. Flower Street",
+        "city": "Los Angeles",
+        "state": "CA",
+        "zip": "90017",
+        "verification": "official_page_direct",
+        "evidence": "Page <title> reads '... - 612 S. Flower Street'."
+      },
+      "neighborhood": {
+        "value": "Financial District",
+        "verification": "official_page_direct"
+      },
+      "coordinates": {
+        "latitude": 34.05001,
+        "longitude": -118.25763,
+        "verification": "official_page_direct"
+      },
+      "floor_plan_starting_from": [
+        {
+          "type": "Studio",
+          "price": 1819,
+          "price_type": "floor_plan_starting_from"
+        },
+        {
+          "type": "1 bedroom",
+          "price": 1955,
+          "price_type": "floor_plan_starting_from"
+        },
+        {
+          "type": "2 bedroom",
+          "price": 2460,
+          "price_type": "floor_plan_starting_from"
+        }
+      ],
+      "unit_listings": [
+        {
+          "beds": 0,
+          "baths": 1,
+          "sqft": 560,
+          "floor": "10",
+          "lease_months": 12,
+          "price": 1819,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "12/4/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/financial-district/pegasus-apartments"
+        },
+        {
+          "beds": 0,
+          "baths": 1,
+          "sqft": 461,
+          "floor": "13",
+          "lease_months": 12,
+          "price": 1845,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "11/17/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/financial-district/pegasus-apartments"
+        },
+        {
+          "beds": 0,
+          "baths": 1,
+          "sqft": 514,
+          "floor": "4",
+          "lease_months": 12,
+          "price": 1860,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "11/17/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/financial-district/pegasus-apartments"
+        },
+        {
+          "beds": 0,
+          "baths": 1,
+          "sqft": 562,
+          "floor": "3",
+          "lease_months": 12,
+          "price": 1995,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "12/31/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/financial-district/pegasus-apartments"
+        },
+        {
+          "beds": 0,
+          "baths": 1,
+          "sqft": 554,
+          "floor": "13",
+          "lease_months": 12,
+          "price": 1999,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "11/17/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/financial-district/pegasus-apartments"
+        },
+        {
+          "beds": 0,
+          "baths": 1,
+          "sqft": 562,
+          "floor": "6",
+          "lease_months": 12,
+          "price": 2063,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "12/10/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/financial-district/pegasus-apartments"
+        },
+        {
+          "beds": 1,
+          "baths": 1,
+          "sqft": 749,
+          "floor": "7",
+          "lease_months": 12,
+          "price": 1955,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "11/17/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/financial-district/pegasus-apartments"
+        },
+        {
+          "beds": 1,
+          "baths": 1,
+          "sqft": 737,
+          "floor": "6",
+          "lease_months": 12,
+          "price": 2020,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "11/17/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/financial-district/pegasus-apartments"
+        },
+        {
+          "beds": 1,
+          "baths": 1,
+          "sqft": 716,
+          "floor": "4",
+          "lease_months": 12,
+          "price": 2025,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "11/17/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/financial-district/pegasus-apartments"
+        },
+        {
+          "beds": 1,
+          "baths": 1,
+          "sqft": 740,
+          "floor": "8",
+          "lease_months": 12,
+          "price": 2040,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "11/17/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/financial-district/pegasus-apartments"
+        },
+        {
+          "beds": 1,
+          "baths": 1,
+          "sqft": 740,
+          "floor": "12",
+          "lease_months": 12,
+          "price": 2055,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "12/5/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/financial-district/pegasus-apartments"
+        },
+        {
+          "beds": 1,
+          "baths": 1,
+          "sqft": 760,
+          "floor": "13",
+          "lease_months": 12,
+          "price": 2090,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "12/9/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/financial-district/pegasus-apartments"
+        },
+        {
+          "beds": 1,
+          "baths": 1,
+          "sqft": 760,
+          "floor": "8",
+          "lease_months": 12,
+          "price": 2115,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "11/17/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/financial-district/pegasus-apartments"
+        },
+        {
+          "beds": 1,
+          "baths": 1,
+          "sqft": 756,
+          "floor": "8",
+          "lease_months": 12,
+          "price": 2115,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "11/17/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/financial-district/pegasus-apartments"
+        },
+        {
+          "beds": 2,
+          "baths": 1,
+          "sqft": 973,
+          "floor": "6",
+          "lease_months": 12,
+          "price": 2460,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "11/17/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/financial-district/pegasus-apartments"
+        },
+        {
+          "beds": 2,
+          "baths": 2,
+          "sqft": 1054,
+          "floor": "11",
+          "lease_months": 12,
+          "price": 2760,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "12/4/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/financial-district/pegasus-apartments"
+        },
+        {
+          "beds": 2,
+          "baths": 2,
+          "sqft": 1101,
+          "floor": "11",
+          "lease_months": 12,
+          "price": 2895,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "11/17/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/financial-district/pegasus-apartments"
+        },
+        {
+          "beds": 2,
+          "baths": 2,
+          "sqft": 1086,
+          "floor": "10",
+          "lease_months": 12,
+          "price": 2940,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "11/17/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/financial-district/pegasus-apartments"
+        },
+        {
+          "beds": 2,
+          "baths": 2,
+          "sqft": 1022,
+          "floor": "6",
+          "lease_months": 12,
+          "price": 2960,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "11/17/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/financial-district/pegasus-apartments"
+        },
+        {
+          "beds": 2,
+          "baths": 2,
+          "sqft": 1054,
+          "floor": "12",
+          "lease_months": 12,
+          "price": 3002,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "11/17/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/financial-district/pegasus-apartments"
+        }
+      ],
+      "availability": {
+        "value": "20 unit tiles on page",
+        "as_of": "2026-11-16"
+      },
+      "income_restricted_units": [],
+      "amenities": null,
+      "parking_policy": {
+        "value": null,
+        "status": "not_extracted",
+        "partial": "Underground parking garage in page text"
+      },
+      "pet_policy": {
+        "value": null,
+        "status": "not_extracted",
+        "partial": "'Pet Friendly' label only"
+      },
+      "fees": {
+        "value": null,
+        "status": "not_extracted"
+      },
+      "missing_fields": [
+        "amenities",
+        "parking_policy",
+        "pet_policy",
+        "fees",
+        "year_built"
+      ],
+      "sources": [
+        "https://www.equityapartments.com/los-angeles/financial-district/pegasus-apartments"
+      ],
+      "collected_at": "2026-11-16"
+    },
+    {
+      "building_id": "dtla-stoa",
+      "name": "STOA Apartments",
+      "status": "passes_unit_rows",
+      "official_website": "https://www.equityapartments.com/los-angeles/little-tokyo/stoa-apartments",
+      "address": {
+        "street": "222 S Main St",
+        "city": "Los Angeles",
+        "state": "CA",
+        "zip": "90012",
+        "verification": "official_page_direct",
+        "evidence": "Page <title> reads '... - 222 S Main St'."
+      },
+      "neighborhood": {
+        "value": "Little Tokyo",
+        "verification": "official_page_direct"
+      },
+      "coordinates": {
+        "latitude": 34.050228,
+        "longitude": -118.244661,
+        "verification": "official_page_direct"
+      },
+      "floor_plan_starting_from": [
+        {
+          "type": "Studio",
+          "price": 1950,
+          "price_type": "floor_plan_starting_from"
+        },
+        {
+          "type": "1 bedroom",
+          "price": 2555,
+          "price_type": "floor_plan_starting_from"
+        },
+        {
+          "type": "2 bedroom",
+          "price": 3150,
+          "price_type": "floor_plan_starting_from"
+        }
+      ],
+      "unit_listings": [
+        {
+          "beds": 0,
+          "baths": 1,
+          "sqft": 631,
+          "floor": "7 - Top Floor",
+          "lease_months": 12,
+          "price": 1950,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "11/17/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/little-tokyo/stoa-apartments"
+        },
+        {
+          "beds": 0,
+          "baths": 1,
+          "sqft": 631,
+          "floor": "3",
+          "lease_months": 12,
+          "price": 2075,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "11/27/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/little-tokyo/stoa-apartments"
+        },
+        {
+          "beds": 0,
+          "baths": 1,
+          "sqft": 483,
+          "floor": "7 - Top Floor",
+          "lease_months": 12,
+          "price": 2110,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "1/6/2027",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/little-tokyo/stoa-apartments"
+        },
+        {
+          "beds": 0,
+          "baths": 1,
+          "sqft": 686,
+          "floor": "4",
+          "lease_months": 12,
+          "price": 2223,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "11/17/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/little-tokyo/stoa-apartments"
+        },
+        {
+          "beds": 0,
+          "baths": 1,
+          "sqft": 686,
+          "floor": "5",
+          "lease_months": 12,
+          "price": 2233,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "11/17/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/little-tokyo/stoa-apartments"
+        },
+        {
+          "beds": 0,
+          "baths": 1,
+          "sqft": 708,
+          "floor": "6",
+          "lease_months": 12,
+          "price": 2243,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "11/17/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/little-tokyo/stoa-apartments"
+        },
+        {
+          "beds": 1,
+          "baths": 1,
+          "sqft": 743,
+          "floor": "6",
+          "lease_months": 12,
+          "price": 2555,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "11/17/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/little-tokyo/stoa-apartments"
+        },
+        {
+          "beds": 2,
+          "baths": 2,
+          "sqft": 1214,
+          "floor": "3",
+          "lease_months": 12,
+          "price": 3150,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "11/17/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/little-tokyo/stoa-apartments"
+        },
+        {
+          "beds": 2,
+          "baths": 2,
+          "sqft": 1214,
+          "floor": "6",
+          "lease_months": 12,
+          "price": 3205,
+          "price_type": "listed_rent_basis_not_stated_on_page",
+          "available": "11/17/2026",
+          "verification": "official_page_direct",
+          "source": "https://www.equityapartments.com/los-angeles/little-tokyo/stoa-apartments"
+        }
+      ],
+      "availability": {
+        "value": "9 unit tiles on page",
+        "as_of": "2026-11-16"
+      },
+      "income_restricted_units": [],
+      "amenities": null,
+      "parking_policy": {
+        "value": null,
+        "status": "not_extracted",
+        "partial": "Parking in page text"
+      },
+      "pet_policy": {
+        "value": null,
+        "status": "not_extracted",
+        "partial": "'Pet Friendly' label only"
+      },
+      "fees": {
+        "value": null,
+        "status": "not_extracted"
+      },
+      "missing_fields": [
+        "amenities",
+        "parking_policy",
+        "pet_policy",
+        "fees",
+        "year_built"
+      ],
+      "sources": [
+        "https://www.equityapartments.com/los-angeles/little-tokyo/stoa-apartments"
+      ],
+      "collected_at": "2026-11-16"
+    },
+    {
+      "building_id": "dtla-south-park-by-windsor",
+      "name": "South Park by Windsor",
+      "status": "passes_floor_plan_starting",
+      "official_website": "https://www.windsorcommunities.com/properties/south-park-by-windsor/",
+      "address": {
+        "street": "939 South Hill Street",
+        "city": "Los Angeles",
+        "state": "CA",
+        "zip": "90015",
+        "verification": "official_page_direct",
+        "evidence": "Official home page text: '939 South Hill Street Los Angeles, CA 90015'."
+      },
+      "neighborhood": {
+        "value": "South Park",
+        "verification": "official_page_direct"
+      },
+      "coordinates": {
+        "latitude": 34.0423217,
+        "longitude": -118.2582384,
+        "verification": "official_page_direct"
+      },
+      "floor_plan_starting_from": [
+        {
+          "type": "Studio",
+          "price": 1896,
+          "price_type": "total_monthly_leasing_price_starting_at",
+          "footnote": "*"
+        },
+        {
+          "type": "1 bedroom",
+          "price": 2120,
+          "price_type": "total_monthly_leasing_price_starting_at"
+        },
+        {
+          "type": "2 bedroom",
+          "price": 2983,
+          "price_type": "total_monthly_leasing_price_starting_at"
+        }
+      ],
+      "price_basis": "Total Monthly Leasing Price (base rent plus mandatory monthly costs), per the page.",
+      "unit_listings": [],
+      "unit_listing_note": "No unit-level rows in static HTML.",
+      "superseded_value": "Alt-text price $3,250 (1BR, 720 sq ft) from the first read. Not used; it conflicts with the labeled starting price.",
+      "sqft_range_all_plans": {
+        "min": 507,
+        "max": 2200,
+        "verification": "official_page_delegated"
+      },
+      "fees": {
+        "value": {
+          "application_fee": "$50 per applicant",
+          "holding_deposit": "$500 per unit, refundable if denied",
+          "security_deposit": "$500 per unit, refundable",
+          "pet_rent": "$75 per pet, monthly",
+          "reserved_garage": "$190 monthly",
+          "storage": "$100 per item, monthly"
+        },
+        "verification": "official_page_delegated",
+        "date_anomaly": "Fee footnote dated November 17, 2026, one day after collection."
+      },
+      "availability": {
+        "value": null,
+        "status": "not_found_on_official_page"
+      },
+      "income_restricted_units": [],
+      "amenities": [
+        "Gourmet kitchens with stainless steel appliances",
+        "Quartz countertops",
+        "Custom cabinetry",
+        "Floor-to-ceiling windows"
+      ],
+      "parking_policy": {
+        "value": null,
+        "status": "not_found_on_official_page",
+        "partial": "Reserved garage fees only"
+      },
+      "pet_policy": {
+        "value": null,
+        "status": "not_found_on_official_page",
+        "partial": "Pet rent $75 per approved pet"
+      },
+      "missing_fields": [
+        "unit_listings",
+        "availability",
+        "amenities_complete",
+        "parking_policy",
+        "pet_policy",
+        "year_built"
+      ],
+      "sources": [
+        "https://www.windsorcommunities.com/properties/south-park-by-windsor/",
+        "https://windsorcommunities.com/properties/south-park-by-windsor/floorplans/"
+      ],
+      "collected_at": "2026-11-16"
+    },
+    {
+      "building_id": "dtla-olympic-by-windsor",
+      "name": "Olympic by Windsor",
+      "status": "passes_floor_plan_starting",
+      "official_website": "https://www.windsorcommunities.com/properties/olympic-by-windsor/",
+      "address": {
+        "street": "936 S. Olive St",
+        "city": "Los Angeles",
+        "state": "CA",
+        "zip": "90015",
+        "verification": "official_page_direct",
+        "evidence": "Official home page text: '936 S. Olive St Los Angeles, CA 90015'."
+      },
+      "neighborhood": {
+        "value": "Downtown / South Park area (per Windsor 'Downtown' page title)",
+        "verification": "official_page_delegated"
+      },
+      "coordinates": {
+        "latitude": 34.042702,
+        "longitude": -118.258618,
+        "verification": "official_page_direct"
+      },
+      "floor_plan_starting_from": [
+        {
+          "type": "1 bedroom",
+          "price": 2165,
+          "price_type": "total_monthly_leasing_price_starting_at",
+          "footnote": "13"
+        },
+        {
+          "type": "2 bedroom",
+          "price": 3086,
+          "price_type": "total_monthly_leasing_price_starting_at",
+          "footnote": "13"
+        }
+      ],
+      "price_basis": "Total Monthly Leasing Price (base rent plus mandatory monthly costs), per the page.",
+      "unit_listings": [],
+      "income_restricted_units": [],
+      "availability": {
+        "value": null,
+        "status": "not_found_on_official_page"
+      },
+      "amenities": null,
+      "parking_policy": {
+        "value": null,
+        "status": "not_extracted"
+      },
+      "pet_policy": {
+        "value": null,
+        "status": "not_extracted"
+      },
+      "fees": {
+        "value": null,
+        "status": "not_extracted"
+      },
+      "missing_fields": [
+        "studio_pricing (not listed)",
+        "unit_listings",
+        "availability",
+        "amenities",
+        "parking_policy",
+        "pet_policy",
+        "fees",
+        "year_built"
+      ],
+      "sources": [
+        "https://www.windsorcommunities.com/properties/olympic-by-windsor/",
+        "https://windsorcommunities.com/properties/olympic-by-windsor/floorplans/"
+      ],
+      "collected_at": "2026-11-16"
+    },
+    {
+      "building_id": "dtla-renaissance-tower",
+      "name": "Renaissance Tower by Windsor",
+      "status": "passes_floor_plan_starting",
+      "official_website": "https://www.windsorcommunities.com/properties/renaissance-tower/",
+      "address": {
+        "street": "501 W. Olympic Boulevard",
+        "city": "Los Angeles",
+        "state": "CA",
+        "zip": "90015",
+        "verification": "official_page_direct",
+        "evidence": "Official home page text: 'Renaissance Tower 501 W. Olympic Boulevard Los Angeles, CA 90015'."
+      },
+      "neighborhood": {
+        "value": "Downtown (South Park area)",
+        "verification": "official_page_delegated"
+      },
+      "coordinates": {
+        "latitude": 34.0435542,
+        "longitude": -118.2609247,
+        "verification": "official_page_direct"
+      },
+      "floor_plan_starting_from": [
+        {
+          "type": "Studio",
+          "price": 1968,
+          "price_type": "total_monthly_leasing_price_starting_at"
+        },
+        {
+          "type": "1 bedroom",
+          "price": 1968,
+          "price_type": "total_monthly_leasing_price_starting_at"
+        },
+        {
+          "type": "2 bedroom",
+          "price": 2425,
+          "price_type": "total_monthly_leasing_price_starting_at"
+        }
+      ],
+      "price_basis": "Total Monthly Leasing Price, per the page.",
+      "unit_listings": [],
+      "income_restricted_units": [],
+      "availability": {
+        "value": null,
+        "status": "not_found_on_official_page"
+      },
+      "amenities": null,
+      "parking_policy": {
+        "value": null,
+        "status": "not_extracted"
+      },
+      "pet_policy": {
+        "value": null,
+        "status": "not_extracted"
+      },
+      "fees": {
+        "value": null,
+        "status": "not_extracted"
+      },
+      "missing_fields": [
+        "unit_listings",
+        "availability",
+        "sqft",
+        "amenities",
+        "parking_policy",
+        "pet_policy",
+        "fees",
+        "year_built"
+      ],
+      "sources": [
+        "https://www.windsorcommunities.com/properties/renaissance-tower/",
+        "https://www.windsorcommunities.com/properties/renaissance-tower/floorplans/"
+      ],
+      "collected_at": "2026-11-16",
+      "verification_notes": "Floor-plan page has no static unit data (JavaScript-rendered)."
+    },
+    {
+      "building_id": "dtla-717-olympic",
+      "name": "717 Olympic",
+      "status": "passes_featured_unit",
+      "official_website": "https://www.greystar.com/717-olympic-los-angeles-ca/p_17390",
+      "address": {
+        "street": "717 W Olympic Blvd",
+        "city": "Los Angeles",
+        "state": "CA",
+        "zip": "90015",
+        "verification": "official_page_direct",
+        "evidence": "Greystar property page static text and search JSON address match."
+      },
+      "neighborhood": {
+        "value": "South Park (Greystar 'South Park' search grouping)",
+        "verification": "official_page_direct"
+      },
+      "coordinates": {
+        "latitude": 34.0456541237,
+        "longitude": -118.2634079276,
+        "verification": "official_page_direct"
+      },
+      "floor_plan_starting_from": [
+        {
+          "type": "building_card_from",
+          "price": 2598,
+          "label": "12 month lease from",
+          "price_type": "total_monthly_leasing_price_from"
+        },
+        {
+          "type": "building_card_from",
+          "price": 2589,
+          "label": "Base rent from",
+          "price_type": "base_rent_from"
+        }
+      ],
+      "unit_listings": [
+        {
+          "unit_id": "1906",
+          "beds": 1,
+          "baths": null,
+          "total_monthly_price": 3645.98,
+          "base_rent": 3637.0,
+          "base_rent_max_reported": 3637.0,
+          "required_monthly_fees": 8.98,
+          "lease_months_min": "12",
+          "price_type": "unit_total_monthly_leasing_price",
+          "price_basis_check": "total - fees == base_rent",
+          "verification": "official_search_json"
+        }
+      ],
+      "unit_listing_note": "One featured unit per property in the official search JSON. Floor-plan starting prices and unit square footage are not in static HTML.",
+      "availability": {
+        "value": null,
+        "status": "not_in_official_search_json"
+      },
+      "income_restricted_units": [],
+      "amenities": null,
+      "parking_policy": {
+        "value": null,
+        "status": "not_found_on_official_page"
+      },
+      "pet_policy": {
+        "value": null,
+        "status": "not_found_on_official_page"
+      },
+      "fees": {
+        "value": {
+          "required_monthly_fees_on_unit": 8.98
+        },
+        "status": "partial"
+      },
+      "missing_fields": [
+        "floor_plan_starting_prices (type-level)",
+        "unit_square_footage",
+        "availability_dates",
+        "amenities",
+        "parking_policy",
+        "pet_policy",
+        "year_built"
+      ],
+      "sources": [
+        "https://www.greystar.com/717-olympic-los-angeles-ca/p_17390",
+        "https://www.greystar.com/s/los-angeles-metro/little-tokyo-arts-district",
+        "https://www.greystar.com/s/los-angeles-ca"
+      ],
+      "collected_at": "2026-11-16",
+      "verification_notes": "Property page verified: 717 W Olympic Blvd, Los Angeles, CA 90015, with coordinates. Card shows 'from' prices (building-level) and one featured 1BR unit."
+    },
+    {
+      "building_id": "dtla-amp-lofts",
+      "name": "AMP Lofts",
+      "status": "passes_featured_unit",
+      "official_website": "https://www.greystar.com/amp-lofts-los-angeles-ca/p_16121",
+      "address": {
+        "street": "695 S Santa Fe Ave",
+        "city": "Los Angeles",
+        "state": "CA",
+        "zip": "90021",
+        "verification": "official_page_direct",
+        "evidence": "Greystar property page static text and search JSON address match."
+      },
+      "neighborhood": {
+        "value": "Arts District (Greystar 'Little Tokyo Arts District' grouping)",
+        "verification": "official_page_direct"
+      },
+      "coordinates": {
+        "latitude": 34.0351532,
+        "longitude": -118.232613,
+        "verification": "official_page_direct"
+      },
+      "floor_plan_starting_from": [],
+      "unit_listings": [
+        {
+          "unit_id": "415",
+          "beds": 1,
+          "baths": null,
+          "total_monthly_price": 3719.39,
+          "base_rent": 3675.0,
+          "base_rent_max_reported": 3889.0,
+          "required_monthly_fees": 44.39,
+          "lease_months_min": "12",
+          "price_type": "unit_total_monthly_leasing_price",
+          "price_basis_check": "total - fees == base_rent",
+          "verification": "official_search_json"
+        }
+      ],
+      "unit_listing_note": "One featured unit per property in the official search JSON. Floor-plan starting prices and unit square footage are not in static HTML.",
+      "availability": {
+        "value": null,
+        "status": "not_in_official_search_json"
+      },
+      "income_restricted_units": [],
+      "amenities": null,
+      "parking_policy": {
+        "value": null,
+        "status": "not_found_on_official_page"
+      },
+      "pet_policy": {
+        "value": null,
+        "status": "not_found_on_official_page"
+      },
+      "fees": {
+        "value": {
+          "required_monthly_fees_on_unit": 44.39
+        },
+        "status": "partial"
+      },
+      "missing_fields": [
+        "floor_plan_starting_prices (type-level)",
+        "unit_square_footage",
+        "availability_dates",
+        "amenities",
+        "parking_policy",
+        "pet_policy",
+        "year_built"
+      ],
+      "sources": [
+        "https://www.greystar.com/amp-lofts-los-angeles-ca/p_16121",
+        "https://www.greystar.com/s/los-angeles-metro/little-tokyo-arts-district",
+        "https://www.greystar.com/s/los-angeles-ca"
+      ],
+      "collected_at": "2026-11-16"
+    },
+    {
+      "building_id": "dtla-aliso",
+      "name": "Aliso Apartments",
+      "status": "passes_featured_unit",
+      "official_website": "https://www.greystar.com/aliso-apartments-los-angeles-ca/p_20605",
+      "address": {
+        "street": "950 E 3rd St",
+        "city": "Los Angeles",
+        "state": "CA",
+        "zip": "90013",
+        "verification": "official_page_direct",
+        "evidence": "Greystar property page static text and search JSON address match."
+      },
+      "neighborhood": {
+        "value": "Little Tokyo / Arts District (Greystar grouping)",
+        "verification": "official_page_direct"
+      },
+      "coordinates": {
+        "latitude": 34.04594979,
+        "longitude": -118.2337181953,
+        "verification": "official_page_direct"
+      },
+      "floor_plan_starting_from": [],
+      "unit_listings": [
+        {
+          "unit_id": "4201",
+          "beds": 1,
+          "baths": null,
+          "total_monthly_price": 3135.18,
+          "base_rent": 3098.0,
+          "base_rent_max_reported": 3273.0,
+          "required_monthly_fees": 37.18,
+          "lease_months_min": "14",
+          "price_type": "unit_total_monthly_leasing_price",
+          "price_basis_check": "total - fees == base_rent",
+          "verification": "official_search_json"
+        }
+      ],
+      "unit_listing_note": "One featured unit per property in the official search JSON. Floor-plan starting prices and unit square footage are not in static HTML.",
+      "availability": {
+        "value": null,
+        "status": "not_in_official_search_json"
+      },
+      "income_restricted_units": [],
+      "amenities": null,
+      "parking_policy": {
+        "value": null,
+        "status": "not_found_on_official_page"
+      },
+      "pet_policy": {
+        "value": null,
+        "status": "not_found_on_official_page"
+      },
+      "fees": {
+        "value": {
+          "required_monthly_fees_on_unit": 37.18
+        },
+        "status": "partial"
+      },
+      "missing_fields": [
+        "floor_plan_starting_prices (type-level)",
+        "unit_square_footage",
+        "availability_dates",
+        "amenities",
+        "parking_policy",
+        "pet_policy",
+        "year_built"
+      ],
+      "sources": [
+        "https://www.greystar.com/aliso-apartments-los-angeles-ca/p_20605",
+        "https://www.greystar.com/s/los-angeles-metro/little-tokyo-arts-district",
+        "https://www.greystar.com/s/los-angeles-ca"
+      ],
+      "collected_at": "2026-11-16"
+    },
+    {
+      "building_id": "dtla-alloy",
+      "name": "Alloy",
+      "status": "passes_featured_unit",
+      "official_website": "https://www.greystar.com/alloy-los-angeles-ca/p_21517",
+      "address": {
+        "street": "525 S Santa Fe Ave",
+        "city": "Los Angeles",
+        "state": "CA",
+        "zip": "90013",
+        "verification": "official_page_direct",
+        "evidence": "Greystar property page static text and search JSON address match."
+      },
+      "neighborhood": {
+        "value": "Arts District (Greystar 'Little Tokyo Arts District' grouping)",
+        "verification": "official_page_direct"
+      },
+      "coordinates": {
+        "latitude": 34.0411486173,
+        "longitude": -118.2317359996,
+        "verification": "official_page_direct"
+      },
+      "floor_plan_starting_from": [],
+      "unit_listings": [
+        {
+          "unit_id": "2213",
+          "beds": 1,
+          "baths": null,
+          "total_monthly_price": 3508.39,
+          "base_rent": 3500.0,
+          "base_rent_max_reported": 3500.0,
+          "required_monthly_fees": 8.39,
+          "lease_months_min": "12",
+          "price_type": "unit_total_monthly_leasing_price",
+          "price_basis_check": "total - fees == base_rent",
+          "verification": "official_search_json"
+        }
+      ],
+      "unit_listing_note": "One featured unit per property in the official search JSON. Floor-plan starting prices and unit square footage are not in static HTML.",
+      "availability": {
+        "value": null,
+        "status": "not_in_official_search_json"
+      },
+      "income_restricted_units": [],
+      "amenities": null,
+      "parking_policy": {
+        "value": null,
+        "status": "not_found_on_official_page"
+      },
+      "pet_policy": {
+        "value": null,
+        "status": "not_found_on_official_page"
+      },
+      "fees": {
+        "value": {
+          "required_monthly_fees_on_unit": 8.39
+        },
+        "status": "partial"
+      },
+      "missing_fields": [
+        "floor_plan_starting_prices (type-level)",
+        "unit_square_footage",
+        "availability_dates",
+        "amenities",
+        "parking_policy",
+        "pet_policy",
+        "year_built"
+      ],
+      "sources": [
+        "https://www.greystar.com/alloy-los-angeles-ca/p_21517",
+        "https://www.greystar.com/s/los-angeles-metro/little-tokyo-arts-district",
+        "https://www.greystar.com/s/los-angeles-ca"
+      ],
+      "collected_at": "2026-11-16"
+    },
+    {
+      "building_id": "dtla-the-eden",
+      "name": "The Eden",
+      "status": "passes_featured_unit",
+      "official_website": "https://www.greystar.com/the-eden-los-angeles-ca/p_21550",
+      "address": {
+        "street": "1340 S Hill St",
+        "city": "Los Angeles",
+        "state": "CA",
+        "zip": "90015",
+        "verification": "official_page_direct",
+        "evidence": "Greystar property page static text and search JSON address match."
+      },
+      "neighborhood": {
+        "value": "South Park (Greystar grouping)",
+        "verification": "official_page_direct"
+      },
+      "coordinates": {
+        "latitude": 34.0397523278,
+        "longitude": -118.2628675131,
+        "verification": "official_page_direct"
+      },
+      "floor_plan_starting_from": [],
+      "unit_listings": [
+        {
+          "unit_id": "PH728",
+          "beds": 1,
+          "baths": null,
+          "total_monthly_price": 2644.48,
+          "base_rent": 2633.0,
+          "base_rent_max_reported": 3321.0,
+          "required_monthly_fees": 11.48,
+          "lease_months_min": "13",
+          "price_type": "unit_total_monthly_leasing_price",
+          "price_basis_check": "total - fees == base_rent",
+          "verification": "official_search_json"
+        }
+      ],
+      "unit_listing_note": "One featured unit per property in the official search JSON. Floor-plan starting prices and unit square footage are not in static HTML.",
+      "availability": {
+        "value": null,
+        "status": "not_in_official_search_json"
+      },
+      "income_restricted_units": [],
+      "amenities": null,
+      "parking_policy": {
+        "value": null,
+        "status": "not_found_on_official_page"
+      },
+      "pet_policy": {
+        "value": null,
+        "status": "not_found_on_official_page"
+      },
+      "fees": {
+        "value": {
+          "required_monthly_fees_on_unit": 11.48
+        },
+        "status": "partial"
+      },
+      "missing_fields": [
+        "floor_plan_starting_prices (type-level)",
+        "unit_square_footage",
+        "availability_dates",
+        "amenities",
+        "parking_policy",
+        "pet_policy",
+        "year_built"
+      ],
+      "sources": [
+        "https://www.greystar.com/the-eden-los-angeles-ca/p_21550",
+        "https://www.greystar.com/s/los-angeles-metro/little-tokyo-arts-district",
+        "https://www.greystar.com/s/los-angeles-ca"
+      ],
+      "collected_at": "2026-11-16"
+    },
+    {
+      "building_id": "dtla-thea-at-metropolis",
+      "name": "THEA at Metropolis",
+      "status": "passes_featured_unit",
+      "official_website": "https://www.greystar.com/thea-at-metropolis-los-angeles-ca/p_16443",
+      "address": {
+        "street": "1000 W 8th St",
+        "city": "Los Angeles",
+        "state": "CA",
+        "zip": "90017",
+        "verification": "official_page_direct",
+        "evidence": "Greystar property page static text and search JSON address match."
+      },
+      "neighborhood": {
+        "value": "Downtown / South Park (Greystar 'South Park' grouping)",
+        "verification": "official_page_direct"
+      },
+      "coordinates": {
+        "latitude": 34.04863,
+        "longitude": -118.26294,
+        "verification": "official_page_direct"
+      },
+      "floor_plan_starting_from": [],
+      "unit_listings": [
+        {
+          "unit_id": "3710",
+          "beds": 3,
+          "baths": null,
+          "total_monthly_price": 5962.0,
+          "base_rent": 5948.0,
+          "base_rent_max_reported": 5948.0,
+          "required_monthly_fees": 14.0,
+          "lease_months_min": "12",
+          "price_type": "unit_total_monthly_leasing_price",
+          "price_basis_check": "total - fees == base_rent",
+          "verification": "official_search_json"
+        }
+      ],
+      "unit_listing_note": "One featured unit per property in the official search JSON. Floor-plan starting prices and unit square footage are not in static HTML.",
+      "availability": {
+        "value": null,
+        "status": "not_in_official_search_json"
+      },
+      "income_restricted_units": [],
+      "amenities": null,
+      "parking_policy": {
+        "value": null,
+        "status": "not_found_on_official_page"
+      },
+      "pet_policy": {
+        "value": null,
+        "status": "not_found_on_official_page"
+      },
+      "fees": {
+        "value": {
+          "required_monthly_fees_on_unit": 14.0
+        },
+        "status": "partial"
+      },
+      "missing_fields": [
+        "floor_plan_starting_prices (type-level)",
+        "unit_square_footage",
+        "availability_dates",
+        "amenities",
+        "parking_policy",
+        "pet_policy",
+        "year_built"
+      ],
+      "sources": [
+        "https://www.greystar.com/thea-at-metropolis-los-angeles-ca/p_16443",
+        "https://www.greystar.com/s/los-angeles-metro/little-tokyo-arts-district",
+        "https://www.greystar.com/s/los-angeles-ca"
+      ],
+      "collected_at": "2026-11-16"
+    },
+    {
+      "building_id": "dtla-garey-building",
+      "name": "Garey Building",
+      "status": "passes_featured_unit",
+      "official_website": "https://www.greystar.com/properties/los-angeles-ca/garey-building/floorplans",
+      "address": {
+        "street": "905 E 2nd St",
+        "city": "Los Angeles",
+        "state": "CA",
+        "zip": "90012",
+        "verification": "official_page_direct",
+        "evidence": "Greystar property page static text and search JSON address match."
+      },
+      "neighborhood": {
+        "value": "Arts District (Greystar; page text)",
+        "verification": "official_page_direct"
+      },
+      "coordinates": {
+        "latitude": 34.0479283855,
+        "longitude": -118.2350144017,
+        "verification": "official_page_direct"
+      },
+      "floor_plan_starting_from": [],
+      "unit_listings": [
+        {
+          "unit_id": "342",
+          "beds": 1,
+          "baths": null,
+          "total_monthly_price": 2586.48,
+          "base_rent": 2578.0,
+          "base_rent_max_reported": 2742.0,
+          "required_monthly_fees": 8.48,
+          "lease_months_min": "14",
+          "price_type": "unit_total_monthly_leasing_price",
+          "price_basis_check": "total - fees == base_rent",
+          "verification": "official_search_json"
+        }
+      ],
+      "unit_listing_note": "One featured unit per property in the official search JSON. Floor-plan starting prices and unit square footage are not in static HTML.",
+      "availability": {
+        "value": null,
+        "status": "not_in_official_search_json"
+      },
+      "income_restricted_units": [],
+      "amenities": null,
+      "parking_policy": {
+        "value": null,
+        "status": "not_found_on_official_page"
+      },
+      "pet_policy": {
+        "value": null,
+        "status": "not_found_on_official_page"
+      },
+      "fees": {
+        "value": {
+          "required_monthly_fees_on_unit": 8.48
+        },
+        "status": "partial"
+      },
+      "missing_fields": [
+        "floor_plan_starting_prices (type-level)",
+        "unit_square_footage",
+        "availability_dates",
+        "amenities",
+        "parking_policy",
+        "pet_policy",
+        "year_built"
+      ],
+      "sources": [
+        "https://www.greystar.com/properties/los-angeles-ca/garey-building/floorplans",
+        "https://www.greystar.com/s/los-angeles-metro/little-tokyo-arts-district",
+        "https://www.greystar.com/s/los-angeles-ca"
+      ],
+      "collected_at": "2026-11-16",
+      "verification_notes": "Earlier v0.2 excluded it for having no prices. The official search JSON now gives a 1BR unit price, so it is included as partial. The address comes from a delegated page read plus the JSON address."
+    },
+    {
+      "building_id": "dtla-circa-la",
+      "name": "Circa LA Apartments",
+      "status": "passes_featured_unit_stale_page_footer",
+      "official_website": "https://www.greystar.com/circa-la-apartments-los-angeles-ca/p_15419",
+      "address": {
+        "street": "1200 S Figueroa",
+        "city": "Los Angeles",
+        "state": "CA",
+        "zip": "90015",
+        "verification": "official_page_direct",
+        "evidence": "Greystar property page static text and search JSON address match."
+      },
+      "neighborhood": {
+        "value": "South Park (Greystar page text)",
+        "verification": "official_page_direct"
+      },
+      "coordinates": {
+        "latitude": 34.0413857,
+        "longitude": -118.2664211,
+        "verification": "official_page_direct"
+      },
+      "floor_plan_starting_from": [],
+      "unit_listings": [
+        {
+          "unit_id": "E3511",
+          "beds": 3,
+          "baths": null,
+          "total_monthly_price": 14776.58,
+          "base_rent": 14726.0,
+          "base_rent_max_reported": 15920.0,
+          "required_monthly_fees": 50.58,
+          "lease_months_min": "14",
+          "price_type": "unit_total_monthly_leasing_price",
+          "price_basis_check": "total - fees == base_rent",
+          "verification": "official_search_json"
+        }
+      ],
+      "unit_listing_note": "One featured unit per property in the official search JSON. Floor-plan starting prices and unit square footage are not in static HTML.",
+      "availability": {
+        "value": null,
+        "status": "not_in_official_search_json"
+      },
+      "income_restricted_units": [],
+      "amenities": null,
+      "parking_policy": {
+        "value": null,
+        "status": "not_found_on_official_page"
+      },
+      "pet_policy": {
+        "value": null,
+        "status": "not_found_on_official_page"
+      },
+      "fees": {
+        "value": {
+          "required_monthly_fees_on_unit": 50.58
+        },
+        "status": "partial"
+      },
+      "missing_fields": [
+        "1BR and 2BR prices",
+        "floor_plan_starting_prices (type-level)",
+        "unit_square_footage",
+        "availability_dates",
+        "amenities",
+        "parking_policy",
+        "pet_policy",
+        "year_built"
+      ],
+      "sources": [
+        "https://www.greystar.com/circa-la-apartments-los-angeles-ca/p_15419",
+        "https://www.greystar.com/s/los-angeles-metro/little-tokyo-arts-district",
+        "https://www.greystar.com/s/los-angeles-ca"
+      ],
+      "collected_at": "2026-11-16",
+      "verification_notes": "Floor-plan page footer says 'current as of May 25, 2025'. The search JSON featured unit (3BR) is treated as more recent. Only 3BR price coverage; the page's own rent figures are absent."
+    }
+  ],
+  "excluded_or_pending": [
+    {
+      "name": "Mozaic at Union Station",
+      "official_website": "https://www.equityapartments.com/los-angeles/union-station/mozaic-at-union-station-apartments",
+      "address": "888 North Alameda Street, Los Angeles, CA 90012",
+      "status": "pending_excluded_dtla_boundary",
+      "reason": "Official page calls itself 'Downtown LA' and has unit tiles, but the address could not be confirmed inside the DTLA boundary. Planning sources place Union Station east of Alameda, in Central City North. Merged Downtown plan boundary map not found."
+    },
+    {
+      "name": "Park East",
+      "official_website": "https://www.greystar.com/park-east-los-angeles-ca/p_21118",
+      "address": "200 Mesnager Street, Los Angeles, CA 90012",
+      "status": "excluded_outside_dtla",
+      "reason": "Official page describes the area as 'Lincoln Heights and Chinatown'. Lincoln Heights is outside DTLA."
+    },
+    {
+      "name": "Be DTLA Apartments",
+      "official_website": "https://www.greystar.com/be-dtla-apartments-los-angeles-ca/p_16447",
+      "address": "1120 W 6th Street, Los Angeles, CA 90017",
+      "status": "excluded_westlake",
+      "reason": "Official page describes location as 'Westlake, CA'. Westlake is excluded by your rules, even though the same page mentions the Financial District."
+    },
+    {
+      "name": "The Griffin on Spring",
+      "official_website": null,
+      "address": "755 S Spring St, Los Angeles, CA 90014 (architect and third-party sources)",
+      "status": "pending_no_official_site",
+      "reason": "Holland Partner Group developer; no official leasing site located in search."
+    },
+    {
+      "name": "The Grace on Spring",
+      "official_website": null,
+      "address": "732 S Spring St, Los Angeles, CA 90014 (Zillow)",
+      "status": "pending_no_official_site",
+      "reason": "No official leasing site located. Phone number on architect site is not labeled as leasing."
+    },
+    {
+      "name": "Park Fifth",
+      "official_website": "https://bozzuto.com/apartments-for-rent/ca/los-angeles/park-fifth",
+      "address": null,
+      "status": "excluded_no_address",
+      "reason": "No street address on official page. No prices or availability either."
+    },
+    {
+      "name": "Trademark",
+      "official_website": "https://bozzuto.com/apartments-for-rent/ca/los-angeles/trademark",
+      "address": "'Trademark on Hill Street' only",
+      "status": "excluded_no_address",
+      "reason": "No street number or ZIP. No prices or availability."
+    },
+    {
+      "name": "South Park Lofts (Greystar URL)",
+      "official_website": "https://www.greystar.com/properties/los-angeles-ca/south-park-lofts",
+      "address": null,
+      "status": "excluded_wrong_page",
+      "reason": "URL returns a generic LA search page."
+    },
+    {
+      "name": "La Plaza Village (Greystar p_15596)",
+      "official_website": "https://www.greystar.com/la-plaza-village-apartments-los-angeles-ca/p_15596",
+      "address": null,
+      "status": "excluded_wrong_page",
+      "reason": "URL returns a generic LA search page with no property data."
+    },
+    {
+      "name": "Skye at Bunker Hill",
+      "official_website": "https://www.essexapartmenthomes.com/apartments/los-angeles/skye-at-bunker-hill/",
+      "address": "234 S Figueroa St (aggregator only)",
+      "status": "pending_rate_limited",
+      "reason": "Official domain returned HTTP 429. Not retried."
+    },
+    {
+      "name": "Lilian, Eastway, ARQ, Linea, Avana, Rise Koreatown, Silhouette, Ten310, The Alfred, The Chadwick, The Pearl on Wilshire, Vert, NoHo 14, The Charlie Mar Vista, 5420 Sunset, 7403 Living",
+      "official_website": "various Greystar",
+      "address": "outside DTLA ZIP or location",
+      "status": "excluded_outside_dtla",
+      "reason": "Addresses are outside DTLA (for example Koreatown, Mid-City, Westside, Hollywood, San Fernando Valley, Lincoln/Venice/Sepulveda areas)."
+    }
+  ]
+}
