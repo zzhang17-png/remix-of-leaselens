@@ -9,8 +9,6 @@ export type Orientation = "north" | "east" | "south" | "west";
 
 export type Unknown = "unknown";
 
-export type FurnitureStatus = "Furnished" | "Unfurnished" | "Partially Furnished" | "Not Specified";
-
 export interface CostProfile {
   /** null = not listed on the source */
   rent: number | null;
@@ -65,8 +63,6 @@ export interface Unit {
   baths: number | null;
   sqft: number | null;
   floor: number | null;
-  /** Explicit listing status only; omitted/null means not confirmed. Never infer from photos. */
-  furnitureStatus?: FurnitureStatus | null;
   /** null = not measured or not listed */
   orientation: Orientation | null;
   obstructed: boolean | null;

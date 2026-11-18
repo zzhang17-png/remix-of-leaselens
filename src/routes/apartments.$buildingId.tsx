@@ -8,7 +8,6 @@ import { useStore } from "@/lib/store";
 import { Button, Pill, SourceTag } from "@/components/ui";
 import type { Unit } from "@/lib/types";
 import { coverImageFor } from "@/lib/real-data/cover-images";
-import { furnitureStatus } from "@/lib/furniture-status";
 
 export const Route = createFileRoute("/apartments/$buildingId")({
   head: ({ params }) => {
@@ -153,7 +152,6 @@ function BuildingPage() {
                     <span className="block text-muted-foreground">
                       {u.beds === 0 ? "Studio" : `${u.beds} bed`} · {notListed(u.baths === null ? null : `${u.baths} bath`)} · {notListed(u.sqft === null ? null : `${u.sqft} sq ft`)}
                     </span>
-                    <span className="block text-sm text-muted-foreground">Furniture: {furnitureStatus(u)}</span>
                     <span className="block text-xs text-muted-foreground">{u.availability}</span>
                   </span>
                   <span className="text-right">

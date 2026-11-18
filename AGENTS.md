@@ -22,7 +22,7 @@
 - Route scripted noise verification through the shared chat send path with typed tool output; voice and text share conversation and confirmed mock action state.
 
 - Calendar visits are the canonical tour records; adapt legacy tour consumers and import legacy storage once by stable ID to avoid disconnected or duplicate events.
-- Drafts and mock replies stay local; Gmail uses confirmed authenticated actions, durable request IDs and owner receipts. Read only receipt threads via the demo connection; never retry ambiguous delivery or mix mock evidence.
+- Mail writing, sending, replies and analysis stay deterministic and local; message threads and related event activity share the mock root store so no external services or listing claims are introduced.
 
 - Keep simulated reply evidence separate from listing facts and cost assumptions; deterministic analysis uses only message content and explicit local verification confirmation.
 
@@ -39,7 +39,3 @@
 - Keep values shared by route search validation and split route components in browser-safe library modules so generated route chunks can import them consistently.
 - Building covers use verified filename-to-building-ID mappings or explicit user assignments and committed Lovable Assets pointers; unavailable uploads retain placeholders and rendering labels stay visible on cards and details.
 - Keep location choices and address-reviewed building assignments in a pure shared module; Discover and search use the same predicate while Map consumes filtered Discover rows. Preserve raw source neighborhoods; uncertain areas stay region-wide only. Explicit onboarding/profile location updates initialize persisted Discover location, never other filters; AI refinements remain independent.
-
-- Derive empty-search adjustment counts in the pure search-guidance module using existing eligibility rules; suggestions change one preference only when explicitly chosen.
-- Display furniture status through a shared explicit-status fallback to Not Specified; keep it separate from furniture evaluation and never derive it from photos.
-- Google status uses authenticated identity-only checks with the two named demo connection keys; reject other accounts and keep existing Mail/Calendar simulated to prevent unintended access or delivery.

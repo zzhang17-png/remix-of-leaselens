@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { units, REAL_DATA_ENABLED } from "@/lib/data";
 import { filterDiscoverUnits, REAL_PRICE_LIMITS } from "@/lib/discover-filter";
-import { discoverSuggestions, listingUncertainties } from "@/lib/search-guidance";
 import { DEFAULT_MAX_PRICE } from "@/lib/discover-state";
 import { BuildingCard } from "@/components/BuildingCard";
 import { groupUnitsByBuilding } from "@/lib/real-data/grouping";
@@ -154,19 +153,19 @@ function Discover() {
   };
 
   // Real-data mode: group eligible (already filtered) units by building. Mock mode is unchanged.
-  const activeFilters = { location: REAL_DATA_ENABLED ? location : '', maxPrice, priceBasis, q, beds, baths, minSize, pets, parking, amenity, moveIn };
-  const suggestions = results.length ? [] : discoverSuggestions(units, activeFilters, state.costAssumptions);
-  const matchReasons = [location && REAL_DATA_ENABLED ? `In ${location}` : '', beds !== 'any' ? `${beds === '0' ? 'Studio' : `${beds}-bedroom`} layout` : '', maxPrice !== null ? `Within $${maxPrice.toLocaleString('en-US')} on known ${priceBasis === 'rent' ? 'rent' : 'charges'}` : '', pets === 'allowed' ? 'Listed pet-friendly' : '', amenity !== 'any' ? amenity : ''].filter(Boolean);
   const buildingGroups = REAL_DATA_ENABLED ? groupUnitsByBuilding(results) : [];
   return (
     <div className="space-y-6">
       <ApartmentSearchEntry />
       <h2 id="discover" className="text-xl font-semibold">Discover Apartments</h2>
-      <section className="discover-filters border-y border-border py-3">
-      <h3 className="text-sm font-medium">Filters & sorting · {results.length} homes</h3>
+      <details className="discover-filters border-y border-border py-3">
+      <summary className="cursor-pointer text-sm font-medium">Filters & sorting · {results.length} homes</summary>
       <section aria-label="Apartment filters" className="pt-4">
         <div className="grid gap-3 md:grid-cols-4">
-          {REAL_DATA_ENABLED && <Field label="Location"><Select aria-label="Location" value={location} onChange={e => patchDiscover({ location: e.target.value, selected: null })}>{LOCATION_OPTIONS.map(area => <option key={area} value={area}>{area}</option>)}</Select></Field>}
+          {REAL_DATA_ENABLED && <Field label="Neighborhood"><Select aria-label="Neighborhood" value={location} onChange={e => patchDiscover({ location: e.target.value, selected: null })}>{LOCATION_OPTIONS.map(area => <option key={area} value={area}>{area}</option>)}</Select></Field>}
+          <Field label="Location or building">
+            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Historic Core…" />
+          </Field>
           {REAL_DATA_ENABLED ? (
             <Field
               label={`Max ${priceBasis === "rent" ? "base rent" : "monthly total"}`}
@@ -200,25 +199,6 @@ function Discover() {
               />
             </Field>
           )}
-          <Field label="Bedrooms">
-            <Select value={beds} onChange={(e) => setBeds(e.target.value)}>
-              <option value="any">Any</option>
-              <option value="0">Studio</option>
-              <option value="1">1</option>
-              <option value="2">2</option>
-            </Select>
-          </Field>
-          <Field label="Pets">
-            <Select value={pets} onChange={(e) => setPets(e.target.value)}>
-              <option value="any">Any</option>
-              <option value="allowed">Confirmed pet-friendly</option>
-            </Select>
-          </Field>
-        </div>
-        <details className="mt-3"><summary className="cursor-pointer text-sm font-medium">More filters & sorting</summary><div className="mt-3 grid gap-3 md:grid-cols-4">
-          <Field label="Location or building" >
-            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Historic Core…" />
-          </Field>
           <Field label="Price basis" hint="Totals exclude concessions">
             <Select
               value={priceBasis}
@@ -230,6 +210,14 @@ function Discover() {
           </Field>
           <Field label="Move in by">
             <Input type="date" value={moveIn} onChange={(e) => setMoveIn(e.target.value)} />
+          </Field>
+          <Field label="Bedrooms">
+            <Select value={beds} onChange={(e) => setBeds(e.target.value)}>
+              <option value="any">Any</option>
+              <option value="0">Studio</option>
+              <option value="1">1</option>
+              <option value="2">2</option>
+            </Select>
           </Field>
           <Field label="Bathrooms">
             <Select value={baths} onChange={(e) => setBaths(e.target.value)}>
@@ -257,6 +245,12 @@ function Discover() {
               ))}
             </Select>
           </Field>
+          <Field label="Pets">
+            <Select value={pets} onChange={(e) => setPets(e.target.value)}>
+              <option value="any">Any</option>
+              <option value="allowed">Confirmed pet-friendly</option>
+            </Select>
+          </Field>
           <Field label="Parking">
             <Select value={parking} onChange={(e) => setParking(e.target.value)}>
               <option value="any">Any</option>
@@ -271,7 +265,6 @@ function Discover() {
             </Select>
           </Field>
         </div>
-        </details>
 
         <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
           <div className="flex min-w-0 flex-wrap items-center gap-1.5">
@@ -289,7 +282,7 @@ function Discover() {
           </Button>
         </div>
       </section>
-      </section>
+      </details>
 
       <div className="flex gap-2">
         <Button
@@ -311,13 +304,12 @@ function Discover() {
       <div aria-label="Apartment results" className="grid gap-5">
         <div className={view === "map" ? "hidden" : ""}>
           {results.length === 0 ? (
-            <div className="border-y border-border py-8">
+            <div className="surface p-8 text-center">
               <p className="font-medium">No units match these filters</p>
               <p className="mt-1 text-sm text-muted-foreground">
-                No requirements were changed. Try adjusting one preference below; all other filters stay in place.
+                Try raising the price ceiling, clearing the amenity filter, or allowing unconfirmed
+                pet policies.
               </p>
-              <div className="mt-4 flex flex-wrap gap-2">{suggestions.map(suggestion => <Button key={suggestion.label} variant="outline" size="sm" className="h-auto whitespace-normal py-2" onClick={() => patchDiscover({ ...suggestion.patch, selected: null })}>{suggestion.label} · {suggestion.count} homes</Button>)}</div>
-              {!suggestions.length && <p className="mt-3 text-sm text-concern">Several preferences may conflict. Review location, budget, bedrooms, pets and required amenities together.</p>}
               <Button className="mt-4" size="sm" onClick={resetAll}>
                 Reset filters
               </Button>
@@ -328,8 +320,6 @@ function Discover() {
                 <BuildingCard
                   key={g.buildingId}
                   group={g}
-                  reasons={matchReasons.length ? matchReasons : ['Matches your current browsing filters']}
-                  unknowns={[...new Set(g.units.flatMap(listingUncertainties))]}
                   selected={g.units.some((u) => u.id === selected)}
                   onSelect={() => setSelected(g.representative.id)}
                 />

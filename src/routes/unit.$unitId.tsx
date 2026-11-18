@@ -16,8 +16,6 @@ import { cn } from "@/lib/utils";
 import { useDemoTools } from "@/components/DemoToolsProvider";
 import { verificationStatus } from "@/lib/mock-tools";
 import { coverImageFor } from "@/lib/real-data/cover-images";
-import { furnitureStatus } from "@/lib/furniture-status";
-import { CalendarTourReview } from '@/components/CalendarTourReview';
 
 import { UNIT_SECTIONS as SECTIONS } from '@/lib/unit-sections';
 
@@ -105,7 +103,6 @@ function UnitPage() {
               {unit.beds} bd · {unit.baths} ba · <span className="tnum">{unit.sqft}</span> sq ft ·
               floor {unit.floor} · {unit.orientation} facing
             </p>
-            <p className="mt-2 text-sm">Furniture: {furnitureStatus(unit)}</p>
             <div className="mt-2 flex flex-wrap gap-1.5"><Pill tone="sage">Demo Data</Pill>
               <Pill tone="muted">{unit.availability}</Pill>
               {unit.offer ? <Pill tone="sage">{unit.offer}</Pill> : null}
@@ -141,7 +138,7 @@ function UnitPage() {
                 {state.compare.includes(unit.id) ? "In Compare" : "Add to Compare"}
               </Button>
               <Button size="sm" onClick={() => setTourOpen(true)}>
-                Review and Schedule Tour
+                Plan a Tour
               </Button>
               <Button size="sm" variant="outline" onClick={() => demo.openAction("email",unit.id)}><Mail className="size-4"/>Draft Email</Button>
               <Button size="sm" variant="ghost" onClick={() => setNotInterested(true)}>
@@ -388,7 +385,38 @@ function NeighborhoodSection({ unitId }: { unitId: string }) {
 }
 
 function TourDialog({ unitId, onClose }: { unitId: string; onClose: () => void }) {
-  return <CalendarTourReview unitId={unitId} close={onClose}/>;
+  const { planTour } = useStore();
+  const [date, setDate] = useState("");
+  const [time, setTime] = useState("11:00");
+  return (
+    <Dialog title="Plan a tour" onClose={onClose}>
+      <p className="mb-3 text-sm text-muted-foreground">
+        This records a plan in your own notes. It does not book anything with the property.
+      </p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field label="Date">
+          <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+        </Field>
+        <Field label="Time">
+          <Input type="time" value={time} onChange={(e) => setTime(e.target.value)} />
+        </Field>
+      </div>
+      <div className="mt-4 flex justify-end gap-2">
+        <Button variant="ghost" onClick={onClose}>
+          Cancel
+        </Button>
+        <Button
+          disabled={!date}
+          onClick={() => {
+            planTour(unitId, date, time);
+            onClose();
+          }}
+        >
+          Save tour plan
+        </Button>
+      </div>
+    </Dialog>
+  );
 }
 
 export function NotInterestedDialog({ unitId, onClose }: { unitId: string; onClose: () => void }) {

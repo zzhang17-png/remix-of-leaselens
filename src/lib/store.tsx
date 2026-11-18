@@ -26,7 +26,6 @@ import type {
 import { useDemoTools } from "@/components/DemoToolsProvider";
 import { asTour, addVisit, updateVisit, logActivity } from "./mock-tools";
 import { normalizeCompareIds, toggleCompareId } from "./compare-selection";
-import { clearedStoredPreferences } from './privacy-data';
 
 const KEY = "lease-lens-v1";
 
@@ -156,7 +155,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [state, hydrated]);
 
   const update = useCallback((fn: (s: State) => State) => setState(fn), []);
-  useEffect(() => { const clear = () => setState(s => clearedStoredPreferences(s)); window.addEventListener('lease-clear-preferences', clear); return () => window.removeEventListener('lease-clear-preferences', clear); }, []);
 
   const toast = useCallback((message: string, undo?: () => void) => {
     const id = ++toastId.current;
