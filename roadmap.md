@@ -1,3 +1,11 @@
+# Current requested fixes
+- [x] Reuse Review and Schedule Tour on apartment details and below real reply summaries; source-backed dates/times and unanswered-question checklists prefill review, while missing year, duration and time remain empty and relative dates/time zones require confirmation.
+- [x] Check the real named Calendar status beside confirmation; disable unavailable creation, retain real receipt links and date/time, and preserve existing in-app tour overview. No automatic test event.
+- [x] Verify browser/account/Google/OpenAI storage and sharing; add Profile Privacy & Data with confirmed preference and chat deletion, exact scope, success/error states and external-copy limitations.
+- [x] Pass 84 focused regressions and verify guest privacy cancellation/deletion, no mobile overflow, empty unspecified tour time and disabled unchecked connection with no runtime errors.
+- [ ] Verify signed-in profile preference deletion and real Gmail-to-Calendar creation end-to-end; requesting user must sign in or approve a named test account, and manually confirm event creation.
+- [ ] Restrict published site to private; visibility change was refused until the owner configures individually named Invite-only testers. Provider retention/training/backup deletion remain unverified.
+
 # Phase 5 real Calendar tours
 - [x] Add editable tour review, Los Angeles time-zone validation, past-time acknowledgment and explicit creation through LeaseLens Demo Calendar only; no attendees or notifications.
 - [x] Persist duplicate-safe owner receipts with real event IDs/URLs and restore confirmed tours into canonical My Tours records.

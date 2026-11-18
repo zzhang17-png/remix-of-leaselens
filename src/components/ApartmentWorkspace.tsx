@@ -53,6 +53,7 @@ export function ApartmentWorkspaceProvider({ children }: { children: ReactNode }
   }, []);
   const ids = useRef(units.map((u) => u.id));
   const chat = useApartmentChat(() => ids.current);
+  useEffect(() => { const clear = () => { setDiscover(defaultDiscoverState); try { localStorage.removeItem('lease-lens-discover-location-v1'); } catch { /* Browser storage failure is reported by the privacy action. */ } }; window.addEventListener('lease-clear-preferences', clear); return () => window.removeEventListener('lease-clear-preferences', clear); }, []);
   ids.current = searchApartments(
     units,
     chat.criteria,

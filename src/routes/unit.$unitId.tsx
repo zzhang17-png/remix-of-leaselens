@@ -141,7 +141,7 @@ function UnitPage() {
                 {state.compare.includes(unit.id) ? "In Compare" : "Add to Compare"}
               </Button>
               <Button size="sm" onClick={() => setTourOpen(true)}>
-                Plan a Tour
+                Review and Schedule Tour
               </Button>
               <Button size="sm" variant="outline" onClick={() => demo.openAction("email",unit.id)}><Mail className="size-4"/>Draft Email</Button>
               <Button size="sm" variant="ghost" onClick={() => setNotInterested(true)}>

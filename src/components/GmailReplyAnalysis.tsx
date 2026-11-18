@@ -6,8 +6,9 @@ import { analyzeGmailReply } from '@/lib/gmail-analysis.functions';
 import { confirmedLocalSummary, recommendedReplyStep, validateSavedAnalysis, type ReplyAnalysis } from '@/lib/gmail-analysis';
 import { useRenter } from './RenterProvider';
 import { Button, Pill, Textarea } from './ui';
+import { ReplyTourAction } from './ReplyTourAction';
 
-export function GmailReplyAnalysis({ receiptId, reply }: { receiptId: string; reply: GmailReply }) {
+export function GmailReplyAnalysis({ receiptId, reply, unitId, sentQuestions }: { receiptId: string; reply: GmailReply; unitId: string; sentQuestions: string[] }) {
   const { user } = useRenter(); const analyze = useServerFn(analyzeGmailReply); const pending = useRef(false);
   const [analysis, setAnalysis] = useState<ReplyAnalysis | null>(null); const [loading, setLoading] = useState(false);
   const [error, setError] = useState(''); const [editing, setEditing] = useState(false); const [confirming, setConfirming] = useState(false); const [saved, setSaved] = useState(false);
@@ -53,5 +54,6 @@ export function GmailReplyAnalysis({ receiptId, reply }: { receiptId: string; re
       <div className="flex flex-wrap gap-2"><Button variant="outline" onClick={() => { setEditing(!editing); setConfirming(false); }}><Pencil className="size-4" />{editing ? 'Done correcting' : 'Correct summary'}</Button><Button variant="outline" disabled={saved || editing} onClick={() => setConfirming(true)}><Save className="size-4" />{saved ? 'Saved in this browser' : 'Review saving'}</Button></div>
       {confirming && <div className="space-y-3 border-l-2 border-primary pl-3"><p className="text-sm">Save this reviewed summary in this browser? Statements remain Property-provided or unverified. No apartment record will be updated.</p><div className="flex flex-wrap gap-2"><Button onClick={save}>Confirm and save summary</Button><Button variant="ghost" onClick={() => setConfirming(false)}>Cancel</Button></div></div>}
     </div>}
+    <ReplyTourAction unitId={unitId} reply={reply} questions={analysis?.unanswered ?? sentQuestions}/>
   </section>;
 }
