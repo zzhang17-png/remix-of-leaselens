@@ -1,4 +1,6 @@
 # Current requested fixes
+- [x] Fix reply-summary sentence reconstruction, demo provenance, bullet-question coverage and unverified noise; 91 regressions pass and live-model replay of the failed request extracts all four fee amounts, pet permission, utilities, full tour range and evening advice with source quotes. Gmail/Calendar unchanged.
+- [ ] Regenerate the visible current Gmail-thread summary; requesting-user session mint failed because no account matches, so the user must sign in and analyze the reply again. The replay used captured reply text only, not a fresh thread read or saved summary.
 - [x] Reuse Review and Schedule Tour on apartment details and below real reply summaries; source-backed dates/times and unanswered-question checklists prefill review, while missing year, duration and time remain empty and relative dates/time zones require confirmation.
 - [x] Check the real named Calendar status beside confirmation; disable unavailable creation, retain real receipt links and date/time, and preserve existing in-app tour overview. No automatic test event.
 - [x] Verify browser/account/Google/OpenAI storage and sharing; add Profile Privacy & Data with confirmed preference and chat deletion, exact scope, success/error states and external-copy limitations.

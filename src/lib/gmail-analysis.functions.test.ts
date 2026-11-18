@@ -44,4 +44,13 @@ describe('Gmail analysis source isolation', () => {
     await expect(analyzeGmailReply({ data: input })).rejects.toThrow('No information was saved');
     expect(state.generate).toHaveBeenCalledTimes(1);
   });
+  it('passes complete demo reply sentences and sent bullet requests to the live model', async () => {
+    state.receipt = { status: 'sent', body: 'Please confirm:\n• Pets policy\n• Nighttime noise conditions' };
+    state.retrieve.mockResolvedValue({ error: null, replies: [{ id: 'reply-1', body: 'Demo only. Pets are allowed with a $500 deposit and $50 in\nmonthly pet rent.\n\nBest,\nOffice' }] });
+    await analyzeGmailReply({ data: input });
+    const request = state.generate.mock.calls[0]?.[0];
+    expect(JSON.parse(request.input)).toEqual({ outputFormat: 'JSON', replySentences: [{ id: 0, sentence: 'Demo only.' }, { id: 1, sentence: 'Pets are allowed with a $500 deposit and $50 in monthly pet rent.' }], questions: [{ id: 0, question: 'Pets policy' }, { id: 1, question: 'Nighttime noise conditions' }] });
+    expect(request.instructions).toContain('Demo-provided — not independently verified');
+    expect(request.instructions).toContain('A demo disclaimer changes provenance ONLY');
+  });
 });
