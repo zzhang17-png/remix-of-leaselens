@@ -1,4 +1,6 @@
 # Lease Lens AI discovery
+- [x] Add standalone Leasing Insights with illustrative property switching and the requested analytics sections, preserving all renter tools.
+- [x] Verify navigation, all three mock property switches and laptop/mobile dashboard layout; five tests pass, no page errors or horizontal overflow. Not published.
 - [x] Normalize onboarding to five clean locations, verify address-based building areas, persist the chosen location and share location filtering across Discover, Search and Map without changing listing facts. Artisan on 2nd, STOA and THEA remain DTLA-only because boundaries are uncertain.
 - [x] Verify all five choices, Continue, persistence, neighborhood switching, typed Financial District search and DTLA's fifteen buildings in Preview; 80 focused tests pass. Nothing published.
 - [x] Verify and apply nine available building-cover uploads by exact ID; preserve rendering labels and existing listing facts.

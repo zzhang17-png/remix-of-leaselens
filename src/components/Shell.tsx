@@ -82,9 +82,11 @@ export function Shell({ children }: { children: ReactNode }) {
               <Link to="/demo-mail" className="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground data-[status=active]:bg-secondary data-[status=active]:text-secondary-foreground">Mail</Link>
               <Link to="/demo-calendar" className="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground data-[status=active]:bg-secondary data-[status=active]:text-secondary-foreground">Calendar</Link>
               <details className="relative"><summary className="cursor-pointer px-3 py-2 text-sm font-medium text-muted-foreground">More</summary><div className="absolute right-0 top-full z-40 grid w-48 gap-1 rounded-lg border border-border bg-card p-2 shadow-[var(--shadow-float)]"><Link to="/my-space" className="px-3 py-2 text-sm">My Space</Link><Link to="/community" className="px-3 py-2 text-sm">Community</Link><Link to="/verification" className="px-3 py-2 text-sm">Verification</Link><Link to="/problem" className="px-3 py-2 text-sm">The Problem</Link></div></details>
+              <Link to="/leasing-insights" className="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground data-[status=active]:bg-secondary data-[status=active]:text-secondary-foreground">Leasing Insights</Link>
             </nav>
           </div>
           <div className="flex items-center gap-2">
+            <Link to="/leasing-insights" className="rounded-lg px-2 py-2 text-xs font-medium text-muted-foreground data-[status=active]:bg-secondary data-[status=active]:text-secondary-foreground xl:hidden">Leasing Insights</Link>
             <span className="rounded-full border border-border bg-card px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
               {pathname === '/real-listings' ? 'User-supplied data' : pathname === '/gmail-extension' ? 'Gmail Companion' : 'Demo data'}
             </span>

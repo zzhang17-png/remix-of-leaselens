@@ -17,6 +17,7 @@ import { Route as CompareRouteImport } from './routes/compare'
 import { Route as DemoCalendarRouteImport } from './routes/demo-calendar'
 import { Route as DemoMailRouteImport } from './routes/demo-mail'
 import { Route as GmailExtensionRouteImport } from './routes/gmail-extension'
+import { Route as LeasingInsightsRouteImport } from './routes/leasing-insights'
 import { Route as MySpaceRouteImport } from './routes/my-space'
 import { Route as ProblemRouteImport } from './routes/problem'
 import { Route as ProfileRouteImport } from './routes/profile'
@@ -66,6 +67,11 @@ const DemoMailRoute = DemoMailRouteImport.update({
 const GmailExtensionRoute = GmailExtensionRouteImport.update({
   id: '/gmail-extension',
   path: '/gmail-extension',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LeasingInsightsRoute = LeasingInsightsRouteImport.update({
+  id: '/leasing-insights',
+  path: '/leasing-insights',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MySpaceRoute = MySpaceRouteImport.update({
@@ -128,6 +134,7 @@ export interface FileRoutesByFullPath {
   '/demo-calendar': typeof DemoCalendarRoute
   '/demo-mail': typeof DemoMailRoute
   '/gmail-extension': typeof GmailExtensionRoute
+  '/leasing-insights': typeof LeasingInsightsRoute
   '/my-space': typeof MySpaceRoute
   '/problem': typeof ProblemRoute
   '/profile': typeof ProfileRoute
@@ -148,6 +155,7 @@ export interface FileRoutesByTo {
   '/demo-calendar': typeof DemoCalendarRoute
   '/demo-mail': typeof DemoMailRoute
   '/gmail-extension': typeof GmailExtensionRoute
+  '/leasing-insights': typeof LeasingInsightsRoute
   '/my-space': typeof MySpaceRoute
   '/problem': typeof ProblemRoute
   '/profile': typeof ProfileRoute
@@ -169,6 +177,7 @@ export interface FileRoutesById {
   '/demo-calendar': typeof DemoCalendarRoute
   '/demo-mail': typeof DemoMailRoute
   '/gmail-extension': typeof GmailExtensionRoute
+  '/leasing-insights': typeof LeasingInsightsRoute
   '/my-space': typeof MySpaceRoute
   '/problem': typeof ProblemRoute
   '/profile': typeof ProfileRoute
@@ -191,6 +200,7 @@ export interface FileRouteTypes {
     | '/demo-calendar'
     | '/demo-mail'
     | '/gmail-extension'
+    | '/leasing-insights'
     | '/my-space'
     | '/problem'
     | '/profile'
@@ -211,6 +221,7 @@ export interface FileRouteTypes {
     | '/demo-calendar'
     | '/demo-mail'
     | '/gmail-extension'
+    | '/leasing-insights'
     | '/my-space'
     | '/problem'
     | '/profile'
@@ -231,6 +242,7 @@ export interface FileRouteTypes {
     | '/demo-calendar'
     | '/demo-mail'
     | '/gmail-extension'
+    | '/leasing-insights'
     | '/my-space'
     | '/problem'
     | '/profile'
@@ -252,6 +264,7 @@ export interface RootRouteChildren {
   DemoCalendarRoute: typeof DemoCalendarRoute
   DemoMailRoute: typeof DemoMailRoute
   GmailExtensionRoute: typeof GmailExtensionRoute
+  LeasingInsightsRoute: typeof LeasingInsightsRoute
   MySpaceRoute: typeof MySpaceRoute
   ProblemRoute: typeof ProblemRoute
   ProfileRoute: typeof ProfileRoute
@@ -320,6 +333,13 @@ declare module '@tanstack/react-router' {
       path: '/gmail-extension'
       fullPath: '/gmail-extension'
       preLoaderRoute: typeof GmailExtensionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/leasing-insights': {
+      id: '/leasing-insights'
+      path: '/leasing-insights'
+      fullPath: '/leasing-insights'
+      preLoaderRoute: typeof LeasingInsightsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/my-space': {
@@ -404,6 +424,7 @@ const rootRouteChildren: RootRouteChildren = {
   DemoCalendarRoute: DemoCalendarRoute,
   DemoMailRoute: DemoMailRoute,
   GmailExtensionRoute: GmailExtensionRoute,
+  LeasingInsightsRoute: LeasingInsightsRoute,
   MySpaceRoute: MySpaceRoute,
   ProblemRoute: ProblemRoute,
   ProfileRoute: ProfileRoute,
