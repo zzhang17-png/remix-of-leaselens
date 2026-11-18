@@ -5,13 +5,13 @@ import { units } from './data';
 
 describe('preference status', () => {
   it('labels unknown pet policy as needing confirmation, never confirmed', () => {
-    const unit = { ...units[0], petPolicy: 'unknown' };
+    const unit = { ...units[0]!, petPolicy: 'unknown' };
     const s = preferenceStatus(unit, { ...emptyCriteria, pet: 'pet-friendly' });
     expect(s.needsConfirmation).toContain('Pet policy needs confirmation');
     expect(s.confirmed.some(x => x.startsWith('Pets'))).toBe(false);
   });
   it('marks over-budget as unmet', () => {
-    expect(preferenceStatus(units[0], { ...emptyCriteria, budget: 100 }).unmet.length).toBe(1);
+    expect(preferenceStatus(units[0]!, { ...emptyCriteria, budget: 100 }).unmet.length).toBe(1);
   });
   it('suggests a budget increase when budget alone blocks results', () => {
     const adj = zeroMatchAdjustments(units, { ...emptyCriteria, budget: 100 });
