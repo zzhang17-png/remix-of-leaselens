@@ -1,3 +1,4 @@
+import type React from "react";
 import { Link } from "@tanstack/react-router";
 import { SafeImage } from "../components/SafeImage";
 import { Heart } from "lucide-react";
@@ -160,7 +161,7 @@ export interface BuildingMatchInput {
  * Real-data mode: AI matches grouped by building, one card per building. The card highlights the
  * matching units and explains the best match. Alternatives stay labeled as not full matches.
  */
-export function BuildingMatchCards({ matches }: { matches: BuildingMatchInput[] }) {
+export function BuildingMatchCards({ matches, renderStatus }: { matches: BuildingMatchInput[]; renderStatus?: (unit: Unit) => React.ReactNode }) {
   const groups = groupUnitsByBuilding(matches.map((m) => m.unit));
   return (
     <>
@@ -169,14 +170,13 @@ export function BuildingMatchCards({ matches }: { matches: BuildingMatchInput[] 
         const best = ms.reduce((a, b) => (b.score > a.score ? b : a));
         const alternative = (best.alternativeReasons ?? []).length > 0;
         return (
-          <BuildingCard
-            key={g.buildingId}
+          <div key={g.buildingId} className="space-y-2"><BuildingCard
             group={g}
             score={best.score}
             reasons={alternative ? ["Relevant alternative · not a full match", ...(best.alternativeReasons ?? [])] : best.reasons}
             unknowns={best.unknowns}
             matchedUnitIds={ms.map((m) => m.unit.id)}
-          />
+          />{renderStatus?.(best.unit)}</div>
         );
       })}
     </>
