@@ -4,7 +4,7 @@ export const TOPICS = ['Price', 'Availability', 'Fees', 'Conditions', 'Pets', 'P
 export const analysisRequestSchema = z.object({ receiptId: z.string().uuid(), replyId: z.string().regex(/^[a-zA-Z0-9_-]{1,200}$/), consent: z.literal(true) }).strict();
 export const extractionSchema = z.object({
   details: z.array(z.object({ sentenceId: z.number().int().nonnegative(), topic: z.enum(TOPICS), confidence: z.enum(['high', 'uncertain']), category: z.enum(['confirmed', 'fees']) }).strict()).max(80),
-  answers: z.array(z.object({ questionId: z.number().int().nonnegative(), sentenceIds: z.array(z.number().int().nonnegative()).min(1).max(80) }).strict()).max(80),
+  answers: z.array(z.object({ questionId: z.number().int().nonnegative(), sentenceIds: z.array(z.number().int().nonnegative()).max(80) }).strict()).max(80),
 }).strict();
 export const extractionJsonSchema = {
   type: 'object', additionalProperties: false, required: ['details', 'answers'], properties: {
@@ -16,8 +16,8 @@ export const extractionJsonSchema = {
     } } },
   },
 };
-export type ReplyDetail = { sentenceId: number; topic: typeof TOPICS[number]; category: 'confirmed' | 'fees'; confidence: 'high' | 'uncertain'; evidence: string };
-export type ReplyAnalysis = { version: 2; details: ReplyDetail[]; unanswered: string[]; questions: string[]; sourceBody: string; correction: string; generatedAt: string };
+export type ReplyDetail = { sentenceId: number; topic: typeof TOPICS[number]; category: 'confirmed' | 'fees'; confidence: 'high' | 'uncertain'; evidence: string; claim?: string | undefined; sourceLabel?: string | undefined };
+export type ReplyAnalysis = { version: 2; method?: 'live' | 'fallback' | undefined; fallbackReason?: string | undefined; details: ReplyDetail[]; unanswered: string[]; questions: string[]; sourceBody: string; correction: string; generatedAt: string };
 
 // Quoted history is not a new statement by the reply author.
 export function replySentences(body: string): string[] {
@@ -57,17 +57,18 @@ export function groundExtraction(raw: unknown, sourceBody: string, questions: st
   });
   // Without any confident evidence, nothing may be marked answered.
   const confident = new Set(details.filter(d => d.confidence === 'high' && !details.some(other => other.sentenceId === d.sentenceId && other.confidence === 'uncertain')).map(d => d.sentenceId));
-  const answered = new Set(extraction.answers.filter(a => questions[a.questionId] && a.sentenceIds.every(id => confident.has(id))).map(a => a.questionId));
+  const answered = new Set(extraction.answers.filter(a => questions[a.questionId] && a.sentenceIds.length > 0 && a.sentenceIds.every(id => confident.has(id))).map(a => a.questionId));
   return { version: 2, details, unanswered: questions.filter((_, i) => !answered.has(i)), questions, sourceBody, correction: '', generatedAt };
 }
 export const savedAnalysisSchema = z.object({
   version: z.literal(2),
-  details: z.array(z.object({ sentenceId: z.number().int().nonnegative(), topic: z.enum(TOPICS), category: z.enum(['confirmed', 'fees']), confidence: z.enum(['high', 'uncertain']), evidence: z.string() }).strict()).max(80),
+  method: z.enum(['live', 'fallback']).optional(), fallbackReason: z.string().optional(),
+  details: z.array(z.object({ sentenceId: z.number().int().nonnegative(), topic: z.enum(TOPICS), category: z.enum(['confirmed', 'fees']), confidence: z.enum(['high', 'uncertain']), evidence: z.string(), claim: z.string().optional(), sourceLabel: z.string().optional() }).strict()).max(80),
   unanswered: z.array(z.string()).max(80), questions: z.array(z.string()).max(80), sourceBody: z.string().max(50000), correction: z.string().max(4000), generatedAt: z.string(),
 }).strict();
 export function validateSavedAnalysis(value: unknown, body: string): ReplyAnalysis {
   const parsed = savedAnalysisSchema.parse(value); const sentences = replySentences(body);
-  if (parsed.sourceBody !== body || parsed.details.some(d => sentences[d.sentenceId] !== d.evidence) || parsed.unanswered.some(q => !parsed.questions.includes(q))) throw new Error('Summary evidence does not match this reply.');
+  if (parsed.sourceBody !== body || parsed.details.some(d => sentences[d.sentenceId] !== d.evidence.replace(/\s+/g, ' ').trim() || (parsed.method && (!body.includes(d.evidence) || !d.claim || !d.evidence.includes(d.claim) || d.sourceLabel !== replySourceLabel(body)))) || parsed.unanswered.some(q => !parsed.questions.includes(q))) throw new Error('Summary evidence does not match this reply.');
   return parsed;
 }
 export function confirmedLocalSummary(value: unknown, body: string, confirmed: boolean): ReplyAnalysis {

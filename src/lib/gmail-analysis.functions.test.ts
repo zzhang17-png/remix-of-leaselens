@@ -18,7 +18,7 @@ describe('Gmail analysis source isolation', () => {
     vi.clearAllMocks(); vi.stubEnv('LOVABLE_API_KEY', 'test'); vi.stubEnv('GOOGLE_MAIL_API_KEY', 'demo');
     state.receipt = { status: 'sent', body: 'What is rent?' };
     state.retrieve.mockResolvedValue({ error: null, replies: [{ id: 'reply-1', body: 'Rent is $2,400.' }] });
-    state.generate.mockResolvedValue({ status: 'completed', error: null, output: [{ type: 'message', content: [{ type: 'output_text', text: JSON.stringify({ details: [{ sentenceId: 0, topic: 'Price', confidence: 'high', category: 'confirmed' }], answers: [{ questionId: 0, sentenceIds: [0] }] }) }] }] });
+    state.generate.mockResolvedValue({ status: 'completed', error: null, output: [{ type: 'message', content: [{ type: 'output_text', text: JSON.stringify({ details: [{ sentenceId: 0, topic: 'Price', confidence: 'high', category: 'confirmed', claim: 'Rent is $2,400.', evidence: 'Rent is $2,400.', sourceLabel: 'Property-provided — not independently verified' }], answers: [{ questionId: 0, sentenceIds: [0] }] }) }] }] });
   });
   it('checks owner-scoped sent receipts before calling either Gmail or AI', async () => {
     state.receipt = null;
@@ -39,9 +39,12 @@ describe('Gmail analysis source isolation', () => {
     expect(JSON.parse(state.generate.mock.calls[0]?.[0].input)).toEqual({ outputFormat: 'JSON', replySentences: [{ id: 0, sentence: 'Rent is $2,400.' }], questions: [{ id: 0, question: 'What is rent?' }] });
     expect(result.analysis.details[0]?.evidence).toBe('Rent is $2,400.');
   });
-  it('does not substitute simulated analysis when the real model fails', async () => {
+  it('returns explicitly labeled reply-only fallback, never simulated facts, when the real model fails', async () => {
     state.generate.mockRejectedValue(new Error('provider failed'));
-    await expect(analyzeGmailReply({ data: input })).rejects.toThrow('No information was saved');
+    const result = await analyzeGmailReply({ data: input });
+    expect(result.analysis.method).toBe('fallback');
+    expect(result.analysis.details[0]?.evidence).toBe('Rent is $2,400.');
+    expect(result.analysis.unanswered).toEqual(['What is rent?']);
     expect(state.generate).toHaveBeenCalledTimes(1);
   });
   it('passes complete demo reply sentences and sent bullet requests to the live model', async () => {
@@ -49,7 +52,7 @@ describe('Gmail analysis source isolation', () => {
     state.retrieve.mockResolvedValue({ error: null, replies: [{ id: 'reply-1', body: 'Demo only. Pets are allowed with a $500 deposit and $50 in\nmonthly pet rent.\n\nBest,\nOffice' }] });
     await analyzeGmailReply({ data: input });
     const request = state.generate.mock.calls[0]?.[0];
-    expect(JSON.parse(request.input)).toEqual({ outputFormat: 'JSON', replySentences: [{ id: 0, sentence: 'Demo only.' }, { id: 1, sentence: 'Pets are allowed with a $500 deposit and $50 in monthly pet rent.' }], questions: [{ id: 0, question: 'Pets policy' }, { id: 1, question: 'Nighttime noise conditions' }] });
+    expect(JSON.parse(request.input)).toEqual({ outputFormat: 'JSON', replySentences: [{ id: 0, sentence: 'Demo only.' }, { id: 1, sentence: 'Pets are allowed with a $500 deposit and $50 in\nmonthly pet rent.' }], questions: [{ id: 0, question: 'Pets policy' }, { id: 1, question: 'Nighttime noise conditions' }] });
     expect(request.instructions).toContain('Demo-provided — not independently verified');
     expect(request.instructions).toContain('A demo disclaimer changes provenance ONLY');
   });

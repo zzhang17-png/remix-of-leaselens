@@ -1,4 +1,5 @@
 # Current requested fixes
+- [x] Diagnose actual live rejection: answers[3].sentenceIds was empty, violating the old min(1) and rejecting nine valid details. Exact-quote live claims and labeled conservative fallback pass 95 tests; captured reply regenerated with both levels, no automatic saving. Visible thread awaits user sign-in.
 - [x] Fix reply-summary sentence reconstruction, demo provenance, bullet-question coverage and unverified noise; 91 regressions pass and live-model replay of the failed request extracts all four fee amounts, pet permission, utilities, full tour range and evening advice with source quotes. Gmail/Calendar unchanged.
 - [ ] Regenerate the visible current Gmail-thread summary; requesting-user session mint failed because no account matches, so the user must sign in and analyze the reply again. The replay used captured reply text only, not a fresh thread read or saved summary.
 - [x] Reuse Review and Schedule Tour on apartment details and below real reply summaries; source-backed dates/times and unanswered-question checklists prefill review, while missing year, duration and time remain empty and relative dates/time zones require confirmation.
