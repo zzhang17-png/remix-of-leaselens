@@ -1,4 +1,5 @@
 # Lease Lens AI discovery
+- [x] Simplify Discover search controls; verify all three character-by-character backspacing cycles, focus/reduced motion, 24px gap, mobile fit and Enter/Search results. All 65 focused tests pass with demo suites using their mock-data mode.
 - [x] Recover scoped Profile privacy controls; verified cancellation, signed-in temporary renter account readback, preserved shortlist/costs and persisted chat clearing.
 - [x] Recover grounded privacy-question AI independently of apartment chat; verified live sourced answer and tested request isolation and failure handling.
 - [x] Recover explicit furniture status on unit and building details; verified desktop/mobile and retained the newer missing-window fix. Privacy/furniture, Google and regression suites passed.

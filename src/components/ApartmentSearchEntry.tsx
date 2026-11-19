@@ -1,5 +1,6 @@
-import { ArrowRight, Search } from "lucide-react";
-import { useState } from "react";
+import { Search } from "lucide-react";
+import { useEffect, useState } from "react";
+import { INITIAL_PLACEHOLDER_FRAME, SEARCH_EXAMPLES, STATIC_SEARCH_PLACEHOLDER, nextPlaceholderFrame, placeholderDelay } from "@/lib/search-placeholder";
 import { useWorkspace } from "./ApartmentWorkspace";
 import { EssentialFilters, essentialsToText, type Essentials } from "./EssentialFilters";
 import { Button, Pill } from "./ui";
@@ -7,19 +8,31 @@ import { Button, Pill } from "./ui";
 export function ApartmentSearchEntry() {
   const { open, chat } = useWorkspace();
   const [draft, setDraft] = useState("");
-  const [filters, setFilters] = useState<Essentials>({ location: "", budget: null, beds: null, pet: "any" });
+  const [filters, setFilters] = useState<Omit<Essentials, 'location'>>({ budget: null, beds: null, pet: "any" });
+  const [focused, setFocused] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(true);
+  const [frame, setFrame] = useState(INITIAL_PLACEHOLDER_FRAME);
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => setReducedMotion(media.matches);
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+  const animate = !focused && !draft && !reducedMotion;
+  useEffect(() => {
+    if (!animate) return;
+    const timer = window.setTimeout(() => setFrame(nextPlaceholderFrame(frame)), placeholderDelay(frame));
+    return () => window.clearTimeout(timer);
+  }, [animate, frame]);
   const submit = (text: string) => {
-    const extra = essentialsToText(filters);
+    const extra = essentialsToText({ ...filters, location: '' });
     const query = [text.trim(), extra && (text.trim() ? `Also: ${extra}.` : `Find a ${extra}.`)].filter(Boolean).join(" ");
     if (query) open(query);
   };
-  const example = "Find a pet-friendly apartment near USC for under $2,500.";
   return (
-    <section aria-label="AI apartment search" className="space-y-3 pb-2">
-      <div><h1 className="text-2xl font-semibold">Where do you want to live?</h1>
-      <p className="mt-1 text-sm text-muted-foreground">Describe your needs in your own words — for example, “{example}”</p></div>
-      <EssentialFilters value={filters} onChange={setFilters} />
-      <div className="space-y-2">
+    <section aria-label="AI apartment search" className="space-y-3">
+      <h1 className="text-2xl font-semibold">Where do you want to live?</h1>
         <form
           className="flex w-full min-w-0 items-center gap-2"
           onSubmit={(event) => {
@@ -35,7 +48,9 @@ export function ApartmentSearchEntry() {
               aria-label="Open AI apartment search"
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
-              placeholder="Try “pet-friendly near USC under $2,500”"
+              onFocus={() => setFocused(true)}
+              onBlur={() => setFocused(false)}
+              placeholder={animate ? (SEARCH_EXAMPLES[frame.example] ?? SEARCH_EXAMPLES[0]).slice(0, frame.length) : STATIC_SEARCH_PLACEHOLDER}
               className="h-[52px] w-full min-w-0 rounded-xl border border-input bg-card pl-11 pr-3 text-sm text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-ring"
             />
           </div>
@@ -49,28 +64,7 @@ export function ApartmentSearchEntry() {
             Search
           </Button>
         </form>
-        <div><Pill tone="sage">Demo Data</Pill></div>
-      </div>
-      <div className="flex gap-1 overflow-x-auto pb-1">
-        {[
-          example,
-          "Find a sunny 1-bedroom under $2,500.",
-          "I need a pet-friendly apartment with parking.",
-          "Help me find the lowest actual monthly cost.",
-          "Which apartment is the best fit for me?",
-        ].map((prompt) => (
-          <Button
-            key={prompt}
-            size="sm"
-            variant="ghost"
-            className="h-auto max-w-56 shrink-0 whitespace-normal py-2 text-left text-xs"
-            onClick={() => open(prompt)}
-          >
-            <ArrowRight className="size-3 shrink-0" />
-            {prompt}
-          </Button>
-        ))}
-      </div>
+      <EssentialFilters showLocation={false} value={{ ...filters, location: '' }} onChange={({ budget, beds, pet }) => setFilters({ budget, beds, pet })} trailing={<div className="pb-1"><Pill tone="sage">Demo Data</Pill></div>} />
     </section>
   );
 }

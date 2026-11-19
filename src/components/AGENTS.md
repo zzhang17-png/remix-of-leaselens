@@ -1,3 +1,4 @@
 - Keep Profile privacy removal scoped through root state owners and pure clearing helpers; preserve shortlist, simulations, notes and communication receipts.
 - Keep privacy-question AI isolated from apartment chat and use the same public facts shown on Profile, without renter records.
 - Resolve explicit furniture status through its shared helper; missing values remain Not Specified and simulations or images never establish inclusion.
+- Keep Discover placeholder animation presentation-only through a pure timed sequence; its entry filters exclude location so a removed dropdown cannot append hidden criteria.
