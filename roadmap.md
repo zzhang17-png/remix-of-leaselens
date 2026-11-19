@@ -1,3 +1,8 @@
+# Restore input-driven search
+- [x] Fix short standalone queries inheriting stale criteria, new input hidden by pending questions, unrelated zero-result fallbacks, and ignored two-digit bedroom counts. Explicit follow-ups and classroom behavior remain preserved.
+- [x] Clarify current budget/nearby controls and keep core search usable independently of Places; superseded optional lookups cannot replace new results. Fee explanation appears only after total-cost selection, nearby preferences are removable, and unknown policies remain unconfirmed.
+- [x] All four requested searches verified signed-in through the UI, including exact $3,500, correct bedroom/pet/location values and matching unit rows; Discover submission, filter edits, fee explanation, reload, mobile fit, empty results and nearby removal pass without runtime errors. Passed 72 real-inventory and 21 demo-mode tests; compilation clean. Live Places remains unverified on an authorized deployed origin; no live Maps calls or publishing.
+
 # Whole Foods lookup debugging
 - [x] Reproduce missing distances: budget clarification skips Places entirely and persists null destination evidence; no provider error appeared in available logs.
 - [x] Resolve Places independently of clarification, retain evidence on cards, handle incomplete provider coordinates and preserve meaningful request errors.

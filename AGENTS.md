@@ -52,3 +52,4 @@
 - Search views share root conversation criteria and message-bound results; publish housing candidates before bounded Places resolution, validate chain place identities, and stage priority edits until explicit apply so missing destinations never hide housing results.
 - Search card distance summaries use shared coordinate assessments; named-address businesses require the same identity validation as chains, and search pet evidence reuses the unit policy helper to prevent unsupported confirmations.
 - Resolve destination evidence independently of conversational clarification and include it in every result snapshot; budget questions must not erase calculated distances.
+- Short standalone queries reset search criteria; explicit edits preserve them. Core results stay editable during optional Places lookups, stale replies cannot overwrite new input, and empty ordinary searches never relax constraints automatically.

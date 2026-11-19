@@ -1,12 +1,12 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { ArrowLeft, RotateCcw, SlidersHorizontal } from 'lucide-react';
+import { ArrowLeft, RotateCcw, SlidersHorizontal, X } from 'lucide-react';
 import { LeaseLensLogo } from './LeaseLensLogo';
 import { useWorkspace } from './ApartmentWorkspace';
 import { useStore } from '@/lib/store';
 import { units } from '@/lib/data';
 import { chatRecommendations } from '@/lib/chat-recommendations';
-import { mustHaveGaps, requiredCriteria } from '@/lib/search-priorities';
+import { mustHaveGaps, requiredCriteria, removePreference } from '@/lib/search-priorities';
 import { Button, Field, Select, Pill } from './ui';
 import { ApartmentConversation } from './ApartmentConversation';
 import { AgentActions } from './DemoToolsProvider';
@@ -78,10 +78,10 @@ export function DesktopApartmentSearch({ onClose }: { onClose?: () => void; onVo
         </section>
         <section aria-label="Search preferences summary" className="space-y-3 border-y border-border py-3 text-sm">
           <EssentialFilters disabled={busy} value={{ location: c.location, budget: c.budget, beds: c.beds, pet: c.pet }} onChange={value => updateCriteria({ ...c, ...value, confirmedPetsOnly: false })}/>
-          <div className="flex flex-wrap items-end gap-3"><Field label="Budget type"><Select aria-label="Budget type" value={chat.preferences.budgetConfirmed ? c.budgetBasis : 'unconfirmed'} onChange={e => { if (e.target.value === 'unconfirmed') return; chat.setPreferences({ ...chat.preferences, budgetConfirmed: true, pending: 'none' }); updateCriteria({ ...c, budgetBasis: e.target.value === 'rent' ? 'rent' : 'total' }); }}><option value="unconfirmed">Needs confirmation</option><option value="rent">Base rent only</option><option value="total">Estimated total monthly cost</option></Select></Field><Button variant="outline" size="sm" disabled={busy} aria-expanded={editingPlaces} onClick={() => setEditingPlaces(!editingPlaces)}>Nearby places · {destinationRequests(c.proximity).length} · Edit</Button></div>
+          <div className="flex flex-wrap items-end gap-3"><Field label="Budget type"><Select aria-label="Budget type" value={chat.preferences.budgetConfirmed ? c.budgetBasis : 'unconfirmed'} onChange={e => { if (e.target.value === 'unconfirmed') return; chat.setPreferences({ ...chat.preferences, budgetConfirmed: true, pending: 'none' }); updateCriteria({ ...c, budgetBasis: e.target.value === 'rent' ? 'rent' : 'total' }); }}><option value="unconfirmed">Choose what your budget includes</option><option value="rent">Base rent only</option><option value="total">Estimated total monthly cost</option></Select></Field>{destinationRequests(c.proximity).map((request, index) => <div key={request.destination} className="flex items-center gap-1"><Button variant="outline" size="sm" disabled={busy} aria-expanded={editingPlaces} onClick={() => setEditingPlaces(!editingPlaces)} className="h-auto whitespace-normal text-left">Near {request.destination} · Edit</Button><Button variant="ghost" size="sm" disabled={busy} aria-label={`Remove nearby ${request.destination}`} title={`Remove nearby ${request.destination}`} onClick={() => updateCriteria(removePreference(c, index === 0 ? 'proximity' : `destination:${request.destination}`))}><X className="size-4"/></Button></div>)}</div>
           {c.proximity && <p>Nearby places: {destinationRequests(c.proximity).map(r => r.destination).join(' · ')}</p>}
-          {c.budget !== null && c.budgetBasis === 'total' && <p className="text-xs text-muted-foreground">Includes listed recurring fees and utility/insurance estimates. Missing costs remain unconfirmed; totals may increase.</p>}
-          {unresolvedPlace && <p role="status" className="text-xs text-muted-foreground">{unresolvedPlace.message} Housing results remain visible.</p>}
+          {c.budget !== null && chat.preferences.budgetConfirmed && c.budgetBasis === 'total' && <p className="text-xs text-muted-foreground">Includes listed recurring fees and utility/insurance estimates. Missing costs remain unconfirmed; totals may increase.</p>}
+          {unresolvedPlace && <p role="status" className="text-xs text-muted-foreground">{unresolvedPlace.destination} distance unavailable. Housing results are unchanged.</p>}
         </section>
         {destinationRequests(c.proximity).filter(() => editingPlaces).map(request => { const index = destinationRequests(c.proximity).findIndex(r => r.destination === request.destination); return <ProximitySearchSummary key={request.destination} request={request} resolution={destinationResolution(proximityResolution, request.destination)} disabled={busy} onChange={rule => updateCriteria({ ...c, proximity: joinDestinations(destinationRequests(c.proximity).map((r, i) => i === index ? rule : r)) })} onRemove={() => updateCriteria({ ...c, proximity: joinDestinations(destinationRequests(c.proximity).filter((_, i) => i !== index)) })} onChoose={place => updateCriteria({ ...c, proximity: joinDestinations(destinationRequests(c.proximity).map((r, i) => i === index ? { ...r, destination: `${place.name} at ${place.address}`, kind: 'specific' } : r)) })} onClarify={value => updateCriteria({ ...c, proximity: joinDestinations(destinationRequests(c.proximity).map((r, i) => i === index ? { ...r, destination: value, kind: 'auto' } : r)) })} onRetry={() => void send('Refresh recommendations using my updated preferences')}/>; })}
         {(chat.error || chat.storageError) && <p role="alert" className="text-sm text-concern">{chat.error || chat.storageError}{chat.error && <Button variant="ghost" size="sm" onClick={chat.retry}><RotateCcw className="size-4"/>Retry</Button>}</p>}

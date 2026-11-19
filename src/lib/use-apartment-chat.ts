@@ -83,7 +83,8 @@ export function useApartmentChat(visibleIds: string[] | (() => string[]), compar
     return () => window.removeEventListener('lease-preferences', receive);
   }, []);
   const send = useCallback(async (content: string) => {
-    if (!content.trim() || abort.current) return;
+    if (!content.trim()) return;
+    abort.current?.abort();
     const controller = new AbortController(); abort.current = controller;
     setError(''); setStatus('submitted');
     const user: UIMessage = { id: crypto.randomUUID(), role: 'user', parts: [{ type: 'text', text: content }] };
@@ -115,6 +116,9 @@ export function useApartmentChat(visibleIds: string[] | (() => string[]), compar
       const provisionalTool: UIMessage['parts'][number] = { type: 'dynamic-tool', toolName: 'search_apartments', toolCallId: id, state: 'output-available', input: turn.criteria, output: { matchedIds: provisional.map(m => m.unit.id), criteria: turn.criteria, personalization: turn.preferences, assumptions: state.costAssumptions, scenarios: state.sunScenarios, proximityResolution: null } };
       messagesRef.current = [...history, { id, role: 'assistant', parts: [{ type: 'text', text: turn.text }, ...(turn.clarify ? [{ type: 'data-question' as const, data: turn.preferences.pending }] : []), provisionalTool] }];
       setMessages(messagesRef.current);
+      // Core results and controls are ready; optional Places evidence may arrive later.
+      idsRef.current = provisional.map(m => m.unit.id);
+      setStatus('ready');
       let proximityResolution: ProximityResolution | null = null;
       // Budget/priority clarification does not block independent place evidence.
       if (turn.criteria.proximity) {
@@ -150,6 +154,7 @@ export function useApartmentChat(visibleIds: string[] | (() => string[]), compar
         const [first, ...additional] = resolutions;
         proximityResolution = first ? { ...first, ...(additional.length ? { additional } : {}) } : null;
       }
+      if (controller.signal.aborted) return;
       let parts: UIMessage['parts'] = [{ type: 'text', text: turn.text }];
       if (turn.clarify) {
         const recommendations = conversationalRecommendations(units, turn.criteria, turn.preferences, state.costAssumptions, state.sunScenarios, proximityResolution);
@@ -187,8 +192,8 @@ export function useApartmentChat(visibleIds: string[] | (() => string[]), compar
       }
       const reply: UIMessage = { id, role: 'assistant', parts };
       messagesRef.current = [...history, reply]; setMessages(messagesRef.current); failedRequest.current = null;
-    } catch (failure) { setError(failure instanceof Error ? failure.message : 'The local assistant could not finish. Your conversation is preserved.'); }
-    finally { abort.current = null; setStatus('ready'); }
+    } catch (failure) { if (!controller.signal.aborted) setError(failure instanceof Error ? failure.message : 'The local assistant could not finish. Your conversation is preserved.'); }
+    finally { if (abort.current === controller) { abort.current = null; setStatus('ready'); } }
   }, [criteria, preferences, renter.preferences, state, visibleIds, comparisonMode, toggleSave, isSaved, planTour, lookupProximity]);
   const retry = () => {
     const request = failedRequest.current;

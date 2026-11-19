@@ -14,11 +14,12 @@ export function EssentialFilters({ value, onChange, disabled, showLocation = tru
         {!LOCATION_OPTIONS.includes(value.location as never) && value.location && <option value={value.location}>{value.location}</option>}
         {LOCATION_OPTIONS.map(l => <option key={l} value={l}>{l}</option>)}
       </select></label>}
-    <label className="grid gap-1 text-xs font-medium text-muted-foreground">Max budget
-      <input aria-label="Max budget" type="number" min={0} step={50} placeholder="No max" className={`${cls} w-28`} value={value.budget ?? ''} onChange={e => onChange({ ...value, budget: e.target.value ? Number(e.target.value) : null })}/></label>
+    <label className="grid gap-1 text-xs font-medium text-muted-foreground">Monthly budget ($)
+      <input aria-label="Monthly budget ($)" type="number" min={0} step={50} placeholder="No max" className={`${cls} w-28`} value={value.budget ?? ''} onChange={e => onChange({ ...value, budget: e.target.value ? Number(e.target.value) : null })}/></label>
     <label className="grid gap-1 text-xs font-medium text-muted-foreground">Bedrooms
       <select aria-label="Bedrooms" className={cls} value={value.beds === null ? 'any' : String(value.beds)} onChange={e => onChange({ ...value, beds: e.target.value === 'any' ? null : Number(e.target.value) })}>
         <option value="any">Any</option><option value="0">Studio</option><option value="1">1</option><option value="2">2</option><option value="3">3</option>
+        {value.beds !== null && value.beds > 3 && <option value={String(value.beds)}>{value.beds}</option>}
       </select></label>
     <label className="grid gap-1 text-xs font-medium text-muted-foreground">Pets
       <select aria-label="Pets" className={cls} value={value.pet} onChange={e => onChange({ ...value, pet: e.target.value as Essentials['pet'] })}>

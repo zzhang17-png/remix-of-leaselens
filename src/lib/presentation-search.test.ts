@@ -47,12 +47,38 @@ it('uses exact dynamic named-chain identities without substituting a similar bus
   const found = resolvePlacesPayload({ places: ['Blue Bottle Coffee', 'Coffee near Blue Bottle', 'Blue Bottle Parking'].map((name, i) => ({ id: String(i), displayName: { text: name }, formattedAddress: 'Provider fixture', location: { latitude: 34.045, longitude: -118.25 } })) }, { request: { destination: 'Blue Bottle Coffee', radiusMi: 1, mode: 'near' }, location: '' });
   expect(found.branches.map(b => b.name)).toEqual(['Blue Bottle Coffee']);
 });
-it('keeps unknown pet policies unconfirmed and labels zero-match alternatives', () => {
+it('keeps unknown pet policies unconfirmed and returns no unrelated zero-match alternatives', () => {
   const unit = units[0]; if (!unit) throw new Error('Missing fixture');
   expect(mustHaveGaps({ ...unit, petPolicy: 'Unknown' }, { ...emptyCriteria, pet: 'pet-friendly' }).find(g => g.key === 'pet')?.status).toBe('unknown');
   const alternatives = conversationalRecommendations(units, { ...emptyCriteria, beds: 10, budget: 1 }, emptyConversation);
-  expect(alternatives.length).toBeGreaterThan(0);
-  expect(alternatives.every(m => m.alternativeReasons.includes('Bedroom count does not match'))).toBe(true);
+  expect(alternatives).toEqual([]);
+});
+it.each([['2 bedroom', 2, 'any'], ['studio', 0, 'any'], ['pet-friendly', null, 'pet-friendly']] as const)('replaces stale criteria with the short search %s', (text, beds, pet) => {
+  const stale = { ...previous, budget: 500, beds: 3, pet: 'dogs' as const, location: 'Little Tokyo', parking: true };
+  const turn = conversationalTurn(text, stale, { ...emptyConversation, pending: 'budget', budgetConfirmed: false, quietRequired: true }, emptyCriteria);
+  expect(turn.criteria).toEqual({ ...emptyCriteria, beds, pet });
+  expect(turn.preferences.pending).toBe('none');
+  expect(turn.preferences.quietRequired).toBe(false);
+  const results = conversationalRecommendations(units, turn.criteria, turn.preferences);
+  expect(results.length).toBeGreaterThan(0);
+  if (beds !== null) expect(results.every(m => m.unit.beds === beds)).toBe(true);
+  expect(results.every(m => m.alternativeReasons.length === 0)).toBe(true);
+});
+it('keeps the entered $3,500 two-bedroom DTLA pet-friendly request through budget selection and cheaper follow-up', () => {
+  const turn = conversationalTurn('Find a pet-friendly, two-bedroom apartment in Downtown Los Angeles under $3,500 per month.', previous, emptyConversation, emptyCriteria);
+  expect(turn.criteria).toEqual({ ...emptyCriteria, location: 'Downtown LA', beds: 2, budget: 3500, pet: 'pet-friendly' });
+  const rent = conversationalTurn('Base rent only', turn.criteria, turn.preferences, emptyCriteria);
+  const cheaper = conversationalTurn('Show me cheaper options', rent.criteria, rent.preferences, emptyCriteria);
+  expect(cheaper.criteria).toEqual({ ...rent.criteria, sort: 'cost' });
+  const results = conversationalRecommendations(units, cheaper.criteria, cheaper.preferences);
+  expect(results.length).toBeGreaterThan(0);
+  expect(results.every(m => m.unit.beds === 2 && m.cost.rent <= 3500 && m.alternativeReasons.length === 0)).toBe(true);
+});
+it('retains an unavailable ten-bedroom requirement instead of ignoring it and returning unrelated homes', () => {
+  const turn = conversationalTurn('Find a 10 bedroom apartment under $3,500 base rent only', emptyCriteria, emptyConversation, emptyCriteria);
+  expect(turn.criteria.beds).toBe(10);
+  expect(turn.criteria.budget).toBe(3500);
+  expect(conversationalRecommendations(units, turn.criteria, turn.preferences)).toEqual([]);
 });
 it('removes preferences explicitly and preserves the next destination priority', () => {
   const c = { ...previous, importance: { proximity: 'must' as const, 'destination:park': 'high' as const } };

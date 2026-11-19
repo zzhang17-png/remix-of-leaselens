@@ -39,9 +39,6 @@ export function ProximitySearchSummary({ request, resolution, disabled, onChange
         </Select>
       </label>
     </div>
-    {status === 'resolved' && resolution && resolution.branches.length > 1 && <label className="block text-xs font-medium">Branch
-      <Select aria-label={`Choose branch for ${request.destination}`} value="any" disabled={disabled} onChange={event => { const place = resolution.branches.find(p => p.id === event.target.value); if (place) onChoose(place); }} className="mt-1 w-full"><option value="any">Any matching location · nearest to each apartment</option>{resolution.branches.map(place => <option key={place.id} value={place.id}>{place.name} — {place.address}</option>)}</Select>
-    </label>}
     {status === 'ambiguous' && resolution && <div className="flex flex-wrap gap-2">{resolution.candidates.map(place => <Button key={place.id} variant="outline" size="sm" disabled={disabled} onClick={() => onChoose(place)} className="h-auto flex-col items-start whitespace-normal py-2 text-left">{place.name}<span className="block text-xs font-normal">{place.address}</span></Button>)}<Button variant="outline" size="sm" disabled={disabled} onClick={() => onChange({ ...request, kind: 'multiple' })}>Any matching location</Button></div>}
     {status === 'failed' && <Button variant="outline" size="sm" disabled={disabled} onClick={onRetry}><RotateCcw className="size-4" />Retry place lookup</Button>}
   </section>;

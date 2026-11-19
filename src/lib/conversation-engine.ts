@@ -129,7 +129,7 @@ export function conversationalTurn(text: string, current: SearchCriteria, previo
   if (c.proximity && !c.location) c.location = 'Downtown LA';
   if (!/usc|campus|^dtla$|^downtown (?:la|los angeles)$/i.test(c.location)) p.classroom = false;
   if (/studio/.test(apartmentText)) c.beds = 0;
-  const beds = apartmentText.match(/\b(\d|one|two|three)[- ]?(?:bedrooms?|beds?|br)\b/); if (beds) c.beds = ({ one: 1, two: 2, three: 3 } as Record<string, number>)[beds[1] ?? ''] ?? Number(beds[1]);
+  const beds = apartmentText.match(/\b(\d{1,2}|one|two|three)[- ]?(?:bedrooms?|beds?|br)\b/); if (beds) c.beds = ({ one: 1, two: 2, three: 3 } as Record<string, number>)[beds[1] ?? ''] ?? Number(beds[1]);
   if (/any (bedroom|size)|open to studios/.test(t)) c.beds = null;
   if (/sunlight|natural light|sunny|bright/.test(t)) { c.sunlight = /afternoon/.test(t) ? 'afternoon' : /morning/.test(t) ? 'morning' : 'bright'; c.priorities = [...new Set([...c.priorities, 'light' as const])]; }
   if (/sunlight.*(more|over|than|first)|more.*sunlight|prioritize sunlight/.test(t)) { p.lightFirst = true; c.sort = 'relevance'; acknowledgement = 'Sunlight now leads your ranking. Your budget and other requirements stay unchanged; destination-specific commute estimates remain unavailable.'; }
@@ -175,8 +175,7 @@ export function conversationalRecommendations(source: Unit[], c: SearchCriteria,
   const outcome = personalizedSearch(source, c, p, assumptions, scenarios, proximityResolution);
   const eligible = outcome.matches.map(m => ({ ...m, alternativeReasons: [] as string[] }));
   if (!eligible.length && !p.classroom) {
-    const relaxed = personalizedSearch(source, { ...emptyCriteria, proximity: c.proximity, importance: Object.fromEntries(destinationRequests(c.proximity).map((r, i) => [i === 0 ? 'proximity' : `destination:${r.destination}`, 'high' as const])) }, emptyConversation, assumptions, scenarios, proximityResolution);
-    return relaxed.matches.map(m => ({ ...m, score: Math.min(m.score, 59), alternativeReasons: outcome.excluded.find(e => e.id === m.unit.id)?.reasons ?? ['Must-haves need confirmation'] })).sort((a, b) => a.alternativeReasons.length - b.alternativeReasons.length).slice(0, 3);
+    return [];
   }
   if (!p.classroom || !/usc|campus|^dtla$|^downtown (?:la|los angeles)$/i.test(c.location) || !p.flexibleAnswered || !p.priorityAnswered || p.topPriority !== 'light' || p.flexible !== 'amenities' || c.sort !== 'relevance') return eligible.slice(0, 3);
   const olive = source.find(u => u.id === 'olive-306');
