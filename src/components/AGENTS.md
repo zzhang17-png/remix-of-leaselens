@@ -2,3 +2,4 @@
 - Keep privacy-question AI isolated from apartment chat and use the same public facts shown on Profile, without renter records.
 - Resolve explicit furniture status through its shared helper; missing values remain Not Specified and simulations or images never establish inclusion.
 - Keep Discover placeholder animation presentation-only through a pure timed sequence; its entry filters exclude location so a removed dropdown cannot append hidden criteria.
+- Share the compact search bar across Discover and results; isolate horizontal search-result cards from manual browsing cards, and reopen validated message snapshots through the root chat owner without clearing history.

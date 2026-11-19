@@ -1,4 +1,5 @@
 # Lease Lens AI discovery
+- [x] Streamline results with shared editable search, Discover history, directly weighted priority chips and compact building cards; verified edits, priority ranking, history reopening, honest USC alternatives, 300×220 desktop photos and 200px mobile photos. Relevant regression suites passed; live destination distances remain unavailable as previously recorded.
 - [x] Add compact SVG LeaseLens branding and five timed examples; verified visible backspacing, focus, reduced motion, Search/Enter and mobile overflow.
 - [x] Improve combined amenity extraction, synonym evidence, unit-vs-property uncertainty and candidate labels; verify inclusion/exclusion against official inventory and regression suites.
 - [x] Preserve named destinations and adjustable one-mile default radius, with explicit unresolved-proximity warnings; verify mathematical nearest-branch/radius fixtures, not live business results.

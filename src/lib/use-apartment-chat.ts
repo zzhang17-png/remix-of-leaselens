@@ -10,6 +10,7 @@ import { answerApartmentQuestion } from './apartment-answers';
 import { clearedChatRecord } from './privacy-data';
 import { proximityLimitation } from './search-proximity';
 import { amenityEvidence } from './search-amenities';
+import { mustHaveGaps } from './search-priorities';
 
 const KEY = 'lease-lens-ai-search-v1';
 export function useApartmentChat(visibleIds: string[] | (() => string[]), comparisonMode = false) {
@@ -123,7 +124,7 @@ export function useApartmentChat(visibleIds: string[] | (() => string[]), compar
         const explanation = chosen.length ? `Here ${chosen.length === 1 ? 'is your eligible match' : `are ${chosen.length} eligible demo homes`}. ${chosen.map(m => `${m.unit.building}: ${money(m.cost.monthlyTotal)} known monthly total, ${m.score}% estimated fit`).join('; ')}. ${turn.criteria.sunlight !== 'any' ? 'Sunlight ranking uses the existing simulation, not measured performance. ' : ''}${/USC/i.test(turn.criteria.location) ? 'USC commute estimates are unavailable, so I cannot identify a fastest campus commute or confirm these homes are near USC. ' : ''}${chosen[0]?.tradeoffs[0] ? `A trade-off for the first home: ${chosen[0].tradeoffs[0]}.` : 'Availability and quietness need verification.'}` : `No demo homes satisfy the known constraints. ${[...new Set(outcome.excluded.flatMap(e => e.reasons))].slice(0, 3).join('; ')}. You can revise a must-have, raise the budget, or consider a studio; I have not relaxed your requirements.`;
         const olive = chosen.find(m => m.unit.id === 'olive-306');
         const classroomExplanation = `Here are ${chosen.length} demo options to compare. Olive Yard is ${olive?.alternativeReasons.length ? `an alternative, not a full match: ${olive.alternativeReasons.join('; ')}` : 'included using its existing listing facts'}.${olive ? ` ${olive.unit.sunlightSummary}.` : ''} ${/usc|campus/i.test(turn.criteria.location) ? "USC proximity and travel times remain unverified." : "Destination-specific travel times remain unavailable."}`;
-        const unconfirmed = chosen.some(m => m.unknowns.some(x => /needs confirmation|inclusion in unit|not guaranteed|eligibility|proximity is unconfirmed/i.test(x)));
+        const unconfirmed = chosen.some(m => mustHaveGaps(m.unit, turn.criteria, state.costAssumptions).length > 0 || m.unknowns.some(x => /needs confirmation|inclusion in unit|not guaranteed|eligibility|proximity is unconfirmed/i.test(x)));
         const qualifiedExplanation = unconfirmed ? explanation.replace(/eligible demo homes/g, 'candidate homes — not confirmed full matches').replace(/eligible match/g, 'candidate — not a confirmed full match') : explanation;
         const noConfirmedAmenities = turn.criteria.amenities.length > 0 && !outcome.matches.some(m => turn.criteria.amenities.every(name => amenityEvidence(m.unit, name).status === 'confirmed'));
         const text = [turn.acknowledgement, changes, turn.criteria.proximity ? proximityLimitation(turn.criteria.proximity) : '', noConfirmedAmenities ? `No listing confirms all required amenities: ${turn.criteria.amenities.join(', ')}. Some source records omit amenities or advertise apartment features only at property level. You can choose to change an amenity requirement in a follow-up; I have not removed any.` : '', unconfirmed ? 'Required amenities or eligibility with missing information remain unconfirmed; check each card’s preference details. No requirements were removed.' : '', action && !targets.length ? 'There is no recommendation selected yet. Find a match first.' : '', !action || compare ? turn.preferences.classroom && chosen.some(m => m.unit.id === 'olive-306') ? classroomExplanation : qualifiedExplanation : 'This action is saved in this browser only.'].filter(Boolean).join('\n\n');
@@ -151,5 +152,21 @@ export function useApartmentChat(visibleIds: string[] | (() => string[]), compar
     messagesRef.current = []; idsRef.current = []; setMessages([]); setCriteria(cleared.criteria); setPreferences(cleared.preferences); setError(''); setStorageError(''); setStatus('ready');
   };
   const profileWelcome = `Hey! ${renter.preferences.budget !== null ? `Your profile budget is ${money(renter.preferences.budget)}/month. ` : ''}${renter.preferences.location ? `You prefer ${renter.preferences.location}. ` : ''}${renter.preferences.sunlight !== 'any' ? `I’ll keep your ${renter.preferences.sunlight} sunlight preference in mind. ` : ''}What would you like to find?`;
-  return { messages, criteria, setCriteria, preferences, setPreferences, profileWelcome, status, error, storageError, ready, send, retry, reset, clearHistory, textarea, stop: () => abort.current?.abort(), confirmLocal: (text: string) => { const m: UIMessage = { id: crypto.randomUUID(), role: 'assistant', parts: [{ type: 'text', text: `${text} This is a local demo action; nothing was sent or booked.` }] }; messagesRef.current = [...messagesRef.current, m]; setMessages(messagesRef.current); } };
+  const reopenSearch = (messageId: string) => {
+    if (abort.current) return false;
+    const history = messagesRef.current;
+    const index = history.findIndex(message => message.id === messageId);
+    const user = history[index];
+    const reply = history.slice(index + 1).find(message => message.role === 'assistant');
+    const tool = reply?.parts.find(part => part.type === 'dynamic-tool' && part.toolName === 'search_apartments' && part.state === 'output-available');
+    if (!user || user.role !== 'user' || !reply || tool?.type !== 'dynamic-tool' || typeof tool.output !== 'object' || tool.output === null) return false;
+    const output = tool.output as Record<string, unknown>;
+    const c = criteriaSchema.safeParse(output['criteria']), p = conversationSchema.safeParse(output['personalization']);
+    if (!c.success || !p.success) return false;
+    setCriteria(c.data); setPreferences(p.data);
+    idsRef.current = Array.isArray(output['matchedIds']) ? output['matchedIds'].filter((id): id is string => typeof id === 'string') : [];
+    messagesRef.current = [...history, { ...user, id: crypto.randomUUID() }, { ...reply, id: crypto.randomUUID() }];
+    setMessages(messagesRef.current); return true;
+  };
+  return { messages, criteria, setCriteria, preferences, setPreferences, reopenSearch, profileWelcome, status, error, storageError, ready, send, retry, reset, clearHistory, textarea, stop: () => abort.current?.abort(), confirmLocal: (text: string) => { const m: UIMessage = { id: crypto.randomUUID(), role: 'assistant', parts: [{ type: 'text', text: `${text} This is a local demo action; nothing was sent or booked.` }] }; messagesRef.current = [...messagesRef.current, m]; setMessages(messagesRef.current); } };
 }

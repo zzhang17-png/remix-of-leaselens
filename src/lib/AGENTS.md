@@ -1,2 +1,3 @@
 - Keep amenity evidence and proximity math pure and shared between search and preference labels; missing facts stay unknown, property-level apartment features do not establish unit inclusion, and only provider-resolved places may establish destination proximity.
 - Preserve unresolved destination and radius in chat criteria; without a linked place service show unconfirmed candidates, never fabricated coordinates or silently relaxed requirements.
+- Persist per-criterion importance in shared search criteria; pure helpers remove only explicitly softened hard filters and score known high-priority evidence, so cards and chat use the same eligibility rules.

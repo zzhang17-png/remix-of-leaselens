@@ -5,8 +5,10 @@ import type { CostAssumptions, SunScenario, Unit } from "./types";
 import { matchesLocation } from './locations';
 import { amenityEvidence } from './search-amenities';
 import { proximitySchema, proximityLimitation } from './search-proximity';
+import { requiredCriteria } from './search-priorities';
 
 export const criteriaSchema = z.object({
+  importance: z.record(z.string(), z.enum(['must', 'high', 'flexible'])).optional(),
   location: z.string().max(200).default(""),
   proximity: proximitySchema.nullable().default(null),
   budget: z.number().nonnegative().nullable().default(null),
@@ -63,6 +65,7 @@ export function searchApartments(
   assumptions: Record<string, CostAssumptions> = {},
   scenarios: Record<string, SunScenario> = {},
 ): SearchOutcome {
+  criteria = requiredCriteria(criteria);
   const matches: Match[] = [];
   const excluded: SearchOutcome["excluded"] = [];
   const cheapest = Math.min(
@@ -230,7 +233,7 @@ export function searchApartments(
       cost,
       light,
       score,
-      reasons: reasons.length ? reasons : ["Eligible on the available listing information"],
+      reasons: reasons.length ? reasons : ["Candidate on available listing information; verify required facts"],
       tradeoffs,
       unknowns,
     });

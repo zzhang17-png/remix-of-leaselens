@@ -1,6 +1,7 @@
-import { Search } from "lucide-react";
-import { useEffect, useState } from "react";
-import { INITIAL_PLACEHOLDER_FRAME, SEARCH_EXAMPLES, STATIC_SEARCH_PLACEHOLDER, nextPlaceholderFrame, placeholderDelay } from "@/lib/search-placeholder";
+import { History, X } from "lucide-react";
+import { useState } from "react";
+import { ApartmentSearchBar } from "./ApartmentSearchBar";
+import { PropertyAnswerText } from "./PropertyAnswerText";
 import { useWorkspace } from "./ApartmentWorkspace";
 import { EssentialFilters, essentialsToText, type Essentials } from "./EssentialFilters";
 import { Button, Pill } from "./ui";
@@ -8,23 +9,8 @@ import { Button, Pill } from "./ui";
 export function ApartmentSearchEntry() {
   const { open, chat } = useWorkspace();
   const [draft, setDraft] = useState("");
+  const [history, setHistory] = useState(false);
   const [filters, setFilters] = useState<Omit<Essentials, 'location'>>({ budget: null, beds: null, pet: "any" });
-  const [focused, setFocused] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(true);
-  const [frame, setFrame] = useState(INITIAL_PLACEHOLDER_FRAME);
-  useEffect(() => {
-    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const update = () => setReducedMotion(media.matches);
-    update();
-    media.addEventListener('change', update);
-    return () => media.removeEventListener('change', update);
-  }, []);
-  const animate = !focused && !draft && !reducedMotion;
-  useEffect(() => {
-    if (!animate) return;
-    const timer = window.setTimeout(() => setFrame(nextPlaceholderFrame(frame)), placeholderDelay(frame));
-    return () => window.clearTimeout(timer);
-  }, [animate, frame]);
   const submit = (text: string) => {
     const extra = essentialsToText({ ...filters, location: '' });
     const query = [text.trim(), extra && (text.trim() ? `Also: ${extra}.` : `Find a ${extra}.`)].filter(Boolean).join(" ");
@@ -41,37 +27,8 @@ export function ApartmentSearchEntry() {
         <span className="text-2xl font-semibold">LeaseLens</span>
       </div>
       <h1 className="text-2xl font-semibold">Where do you want to live?</h1>
-        <form
-          className="flex w-full min-w-0 items-center gap-2"
-          onSubmit={(event) => {
-            event.preventDefault();
-            submit(draft);
-            setDraft("");
-          }}
-        >
-          <div className="relative min-w-0 flex-1">
-            <Search aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 text-muted-foreground" />
-            <input
-              type="text"
-              aria-label="Open AI apartment search"
-              value={draft}
-              onChange={(event) => setDraft(event.target.value)}
-              onFocus={() => setFocused(true)}
-              onBlur={() => setFocused(false)}
-              placeholder={animate ? (SEARCH_EXAMPLES[frame.example] ?? SEARCH_EXAMPLES[0]).slice(0, frame.length) : STATIC_SEARCH_PLACEHOLDER}
-              className="h-[52px] w-full min-w-0 rounded-xl border border-input bg-card pl-11 pr-3 text-sm text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-ring"
-            />
-          </div>
-          <Button
-            type="submit"
-            disabled={!chat.ready}
-            title="Search apartments"
-            aria-label="Search apartments"
-            className="h-[52px] rounded-xl px-5"
-          >
-            Search
-          </Button>
-        </form>
+      <ApartmentSearchBar label="Open AI apartment search" value={draft} onChange={setDraft} onSubmit={() => { submit(draft); setDraft(''); }} disabled={!chat.ready} trailing={<Button variant="ghost" size="sm" onClick={() => setHistory(!history)} aria-expanded={history} title="Previous searches"><History className="size-4"/><span>Previous searches</span></Button>}/>
+      {history && <section aria-label="Previous searches" className="max-h-80 space-y-3 overflow-y-auto rounded-lg border border-border bg-card p-3"><div className="flex items-center justify-between"><h2 className="text-sm font-semibold">Previous searches</h2><Button variant="ghost" size="sm" onClick={() => setHistory(false)} aria-label="Close previous searches"><X className="size-4"/></Button></div>{chat.messages.length ? <><Button variant="outline" size="sm" onClick={() => { setHistory(false); open(); }}>Reopen current results</Button>{chat.messages.filter(message => message.role === 'user' && !message.parts.some(part => part.type === 'text' && part.text === 'Refresh recommendations using my updated preferences')).map(message => { const query = message.parts.filter(part => part.type === 'text').map(part => part.text).join(' '); return <div key={message.id} className="border-t border-border pt-2"><Button variant="ghost" className="h-auto w-full justify-start whitespace-normal py-2 text-left" onClick={() => { setHistory(false); if (chat.reopenSearch(message.id)) open(); else open(query); }}>{query}</Button></div>; })}<details><summary className="cursor-pointer text-xs text-muted-foreground">Conversation details</summary>{chat.messages.map(message => <div key={message.id} className="mt-3 text-sm"><p className="font-medium">{message.role === 'user' ? 'You' : 'LeaseLens'}</p><PropertyAnswerText text={message.parts.filter(part => part.type === 'text').map(part => part.text).join('\n')}/></div>)}</details></> : <p className="text-sm text-muted-foreground">No previous searches yet.</p>}</section>}
       <EssentialFilters showLocation={false} value={{ ...filters, location: '' }} onChange={({ budget, beds, pet }) => setFilters({ budget, beds, pet })} trailing={<div className="pb-1"><Pill tone="sage">Demo Data</Pill></div>} />
     </section>
   );
