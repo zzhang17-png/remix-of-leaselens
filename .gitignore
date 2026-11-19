@@ -31,8 +31,8 @@ dist-ssr
 *.sln
 *.sw?
 
-# Local environment files (never commit secrets)
-.env
+# Local environment files (never commit secrets). The root .env holds only public
+# backend values and must stay committed so published builds receive them.
 .env.local
 .env.*.local
 

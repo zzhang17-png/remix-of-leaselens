@@ -42,3 +42,5 @@
 - Keep location choices and address-reviewed building assignments in a pure shared module; Discover and search use the same predicate while Map consumes filtered Discover rows. Preserve raw source neighborhoods; uncertain areas stay region-wide only. Explicit onboarding/profile location updates initialize persisted Discover location, never other filters; AI refinements remain independent.
 
 - Keep restored real Gmail and Calendar actions authenticated, bound to named demo connections and owner-scoped durable receipts; never interpret simulated tools or calendar creation as external appointment confirmation.
+
+- Keep the root .env (public backend URL, publishable key, project ID only) committed and out of .gitignore; published builds read VITE_* values from the repository, so ignoring it breaks production.
