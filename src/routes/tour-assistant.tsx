@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRenter } from "@/components/RenterProvider";
 import { Button, Field, Input, Pill } from "@/components/ui";
 import { getUnit } from "@/lib/data";
+import { TourQuestions } from "@/components/TourQuestions";
 import { useStore } from "@/lib/store";
 import {
   formatTourDate,
@@ -45,7 +46,7 @@ export const Route = createFileRoute("/tour-assistant")({
 
 function TourAssistantPage() {
   const search = Route.useSearch();
-  const unit = getUnit(search.unitId)!;
+  const unit = getUnit(search.unitId);
   const renter = useRenter();
   const { confirmTour } = useStore();
   const availability = useMemo(() => sampleTourAvailability(), []);
@@ -69,6 +70,8 @@ function TourAssistantPage() {
 
   const selectedTimes = availability.find((option) => option.date === date)?.times ?? [time];
   const contactReady = validTourContact(contact);
+
+  if (!unit) return null;
 
   const confirm = () => {
     if (locking.current || confirmedId) return;
@@ -137,6 +140,7 @@ function TourAssistantPage() {
             A confirmation message is now in your LeaseLens Inbox. This demo did not contact the
             property or create an external appointment.
           </p>
+          <TourQuestions unitId={unit.id} />
           <div className="flex flex-col justify-center gap-3 sm:flex-row">
             <Link
               to="/demo-mail"
@@ -292,6 +296,7 @@ function TourAssistantPage() {
           </dl>
         )}
 
+        <TourQuestions unitId={unit.id} />
         {!renter.authReady ? (
           <p role="status" className="text-sm text-muted-foreground">
             Loading your contact details…

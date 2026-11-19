@@ -45,3 +45,4 @@
 - Keep restored real Gmail and Calendar actions authenticated, bound to named demo connections and owner-scoped durable receipts; never interpret simulated tools or calendar creation as external appointment confirmation.
 
 - Keep the root .env (public backend URL, publishable key, project ID only) committed and out of .gitignore; published builds read VITE_* values from the repository, so ignoring it breaks production.
+- Derive cost display and deduplicated cost questions through the pure cost-verification helper; tour screens read live open questions from the existing mock root store so private checklist edits cannot affect listing facts or external actions.
