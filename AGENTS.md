@@ -46,3 +46,4 @@
 
 - Keep the root .env (public backend URL, publishable key, project ID only) committed and out of .gitignore; published builds read VITE_* values from the repository, so ignoring it breaks production.
 - Derive cost display through pure helpers; account-private cost notebooks use authenticated owner-RLS storage and an identity-cleared root provider, while guest legacy checklists remain device-local. Confirmed quotes replace each fee once through the existing calculator; reviewed demo extraction never changes public facts or external actions.
+- Keep multi-place search in shared pure destination helpers and backward-compatible message snapshots; every destination has separate evidence and explicit edits, and worst normalized distance leads combined ranking so one nearby place cannot mask another poor fit.

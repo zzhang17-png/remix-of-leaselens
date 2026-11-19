@@ -3,7 +3,8 @@ import { searchApartments, type SearchCriteria } from './apartment-search';
 import { money } from './cost';
 import type { CostAssumptions, SunScenario, Unit } from './types';
 import { amenityPatterns, amenityEvidence } from './search-amenities';
-import { extractProximity, type ProximityResolution } from './search-proximity';
+import { extractDestinations, compareProximity } from './multi-proximity';
+import { type ProximityResolution } from './search-proximity';
 import { priorityItems, priorityEvidence, requiredCriteria } from './search-priorities';
 
 export const conversationSchema = z.object({
@@ -65,7 +66,7 @@ export function personalizedSearch(source: Unit[], c: SearchCriteria, p: Convers
     // Confirmed required amenities lead unconfirmed candidates, regardless of soft scores.
     const missing = (unit: Unit) => requiredCriteria(c).amenities.filter(name => amenityEvidence(unit, name).status !== 'confirmed').length;
     const distance = (match: typeof a) => match.proximity && 'distanceMi' in match.proximity ? match.proximity.distanceMi : Number.POSITIVE_INFINITY;
-    return missing(a.unit) - missing(b.unit) || (c.proximity?.mode === 'closest' ? distance(a) - distance(b) : c.sort === 'cost' ? a.cost.monthlyTotal - b.cost.monthlyTotal : c.sort === 'size' ? (b.unit.sqft ?? -1) - (a.unit.sqft ?? -1) : b.score - a.score || a.cost.monthlyTotal - b.cost.monthlyTotal);
+    return missing(a.unit) - missing(b.unit) || (c.proximity && c.sort === 'relevance' ? compareProximity(a.proximity, b.proximity) : c.sort === 'cost' ? a.cost.monthlyTotal - b.cost.monthlyTotal : c.sort === 'size' ? (b.unit.sqft ?? -1) - (a.unit.sqft ?? -1) : b.score - a.score || a.cost.monthlyTotal - b.cost.monthlyTotal);
   });
   return outcome;
 }
@@ -105,7 +106,7 @@ export function conversationalTurn(text: string, current: SearchCriteria, previo
   if (/usc|campus/.test(t)) { c.location = 'Near USC'; c.lifestyle = [...new Set([...c.lifestyle.filter(x => !/USC/.test(x)), 'USC commute: estimate unavailable'])]; }
   else if (/dtla|downtown (?:los angeles|la)/.test(t)) c.location = 'Downtown LA';
   for (const location of ['Echo Park', 'Westlake', 'Arts District', 'South Park', 'Little Tokyo', 'Financial District', 'Historic Core']) if (t.includes(location.toLowerCase())) c.location = location;
-  c.proximity = extractProximity(text, c.proximity);
+  c.proximity = extractDestinations(text, c.proximity);
   if (c.proximity && !c.location) c.location = 'Downtown LA';
   if (!/usc|campus|^dtla$|^downtown (?:la|los angeles)$/i.test(c.location)) p.classroom = false;
   if (/studio/.test(t)) c.beds = 0;
@@ -126,7 +127,8 @@ export function conversationalTurn(text: string, current: SearchCriteria, previo
   if (/(?:remove|drop|any) (?:the )?bedrooms?|any bedroom count/.test(t)) c.beds = null;
   if (/(?:remove|drop|no|any) (?:the )?pet (?:preference|requirement)|no pets? preference/.test(t)) { c.pet = 'any'; c.confirmedPetsOnly = false; }
   for (const { pattern, name } of amenityPatterns) {
-    const keyword = t.match(pattern)?.[0];
+    const apartmentText = t.replace(/\b(?:near|close to|closer to|closest to|nearest to)\s+[^.!]*?(?=\bwith\b|\bbased on\b|[.!]|$)/g, ' ');
+    const keyword = apartmentText.match(pattern)?.[0];
     if (!keyword) continue;
     const clause = t.split(/\bbut\b|[.!]/).find(part => part.includes(keyword)) ?? t;
     const low = new RegExp(`(?:remove|drop|without|don.t (?:really )?(?:need|care)|do not (?:really )?(?:need|care)|no need|low priorit)[^.!]*${keyword}|${keyword}[^.!]*(?:optional|low priorit)`).test(clause);

@@ -4,6 +4,7 @@ import { matchesLocation } from './locations';
 import type { CostAssumptions, Unit } from './types';
 import { amenityEvidence } from './search-amenities';
 import { assessProximity, type ProximityResolution } from './search-proximity';
+import { destinationRequests, destinationResolution, joinDestinations } from './multi-proximity';
 
 export interface PreferenceStatus { confirmed: string[]; unmet: string[]; needsConfirmation: string[] }
 
@@ -40,7 +41,7 @@ export function preferenceStatus(unit: Unit, c: SearchCriteria, assumptions: Rec
   return s;
 }
 
-export type Adjustment = { key: 'budget' | 'location' | 'beds' | 'pet' | 'parking' | 'proximity'; label: string; reason: string; count: number; apply: (c: SearchCriteria) => SearchCriteria };
+export type Adjustment = { key: string; label: string; reason: string; count: number; apply: (c: SearchCriteria) => SearchCriteria };
 
 /** Suggests one relaxation per active preference, only when relaxing it alone would surface listings. */
 export function zeroMatchAdjustments(source: Unit[], c: SearchCriteria, assumptions: Record<string, CostAssumptions> = {}, proximityResolution: ProximityResolution | null = null): Adjustment[] {
@@ -53,12 +54,12 @@ export function zeroMatchAdjustments(source: Unit[], c: SearchCriteria, assumpti
       out.push({ key: 'budget', label: `Increase budget to ${money(min)}`, reason: `Your ${money(c.budget)} budget is below every listing that meets your other preferences.`, count: count({ ...c, budget: min }), apply: x => ({ ...x, budget: min }) });
     }
   }
-  if (c.proximity && proximityResolution?.status === 'resolved') {
-    const nextRadius = Math.min(100, Math.max(1, c.proximity.radiusMi * 2));
-    if (c.proximity.mode === 'near' && nextRadius > c.proximity.radiusMi) {
-      const n = count({ ...c, proximity: { ...c.proximity, radiusMi: nextRadius } });
-      if (n) out.push({ key: 'proximity', label: `Increase radius to ${nextRadius} miles`, reason: `No listing meets your other preferences within ${c.proximity.radiusMi} miles straight-line.`, count: n, apply: x => ({ ...x, proximity: x.proximity ? { ...x.proximity, mode: 'near', radiusMi: nextRadius } : null }) });
-    }
+  for (const rule of destinationRequests(c.proximity)) {
+    if (destinationResolution(proximityResolution, rule.destination)?.status !== 'resolved' || rule.mode !== 'near' || rule.maxMinutes) continue;
+    const nextRadius = Math.min(100, Math.max(1, rule.radiusMi * 2));
+    const apply = (x: SearchCriteria): SearchCriteria => ({ ...x, proximity: joinDestinations(destinationRequests(x.proximity).map(r => r.destination === rule.destination ? { ...r, radiusMi: nextRadius } : r)) });
+    const n = count(apply(c));
+    if (n && nextRadius > rule.radiusMi) out.push({ key: `proximity:${rule.destination}`, label: `Increase ${rule.destination} radius to ${nextRadius} miles`, reason: `The ${rule.radiusMi}-mile limit to ${rule.destination} prevents matches; all other destinations and requirements stay unchanged.`, count: n, apply });
   }
   if (c.location.trim()) { const n = count({ ...c, location: '' }); if (n) out.push({ key: 'location', label: 'Expand to all of Downtown LA', reason: `No listings in ${c.location} meet your other preferences.`, count: n, apply: x => ({ ...x, location: '' }) }); }
   if (c.beds !== null) { const n = count({ ...c, beds: null }); if (n) out.push({ key: 'beds', label: 'Allow any bedroom count', reason: `No ${c.beds === 0 ? 'studio' : `${c.beds}-bedroom`} listing meets your other preferences.`, count: n, apply: x => ({ ...x, beds: null }) }); }

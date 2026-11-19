@@ -34,7 +34,7 @@ describe('Google Places proximity resolution', () => {
     expect(result.candidates).toHaveLength(2);
   });
   it('keeps all real branches for chain and category nearest-location calculations', () => {
-    const result = resolvePlacesPayload({ places: [place('a', 'Somisomi', '332 E 2nd St, Los Angeles, CA 90012, USA', 34.0485269, -118.2408003), place('b', 'Salt & Straw', '829 E 3rd St, Los Angeles, CA 90013, USA', 34.0459932, -118.2354889)] }, input('ice cream shop', 'Little Tokyo'));
+    const result = resolvePlacesPayload({ places: [place('a', 'Somisomi', '332 E 2nd St, Los Angeles, CA 90012, USA', 34.0485269, -118.2408003), place('b', 'Salt & Straw', '829 E 3rd St, Los Angeles, CA 90013, USA', 34.0459932, -118.2354889)].map(p => ({ ...p, types: ['ice_cream_shop'] })) }, input('ice cream shop', 'Little Tokyo'));
     expect(result.status).toBe('resolved');
     expect(result.branches).toHaveLength(2);
     expect(isSpecificDestination('ice cream shop')).toBe(false);

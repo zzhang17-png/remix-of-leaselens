@@ -1,18 +1,25 @@
-import { MapPin, RotateCcw } from 'lucide-react';
-import type { ProximityRequest, ProximityResolution } from '@/lib/search-proximity';
+import { MapPin, RotateCcw, X } from 'lucide-react';
+import { useState } from 'react';
+import type { ProximityRequest, ProximityResolution, PlaceBranch } from '@/lib/search-proximity';
 import { proximityRuleLabel } from '@/lib/search-proximity';
-import { Button, Select } from './ui';
+import { Button, Select, Input } from './ui';
 
-export function ProximitySearchSummary({ request, resolution, disabled, onChange, onClarify, onRetry }: {
+export function ProximitySearchSummary({ request, resolution, disabled, onChange, onClarify, onRetry, onChoose, onRemove }: {
   request: ProximityRequest;
   resolution: ProximityResolution | null;
   disabled: boolean;
   onChange: (request: ProximityRequest) => void;
   onClarify: (text: string) => void;
   onRetry: () => void;
+  onChoose: (place: PlaceBranch) => void;
+  onRemove: () => void;
 }) {
   const status = resolution?.status;
-  return <section aria-label="Proximity search" className="space-y-3 rounded-lg border border-border bg-secondary/35 p-3">
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(request.destination);
+  return <section aria-label={`Proximity to ${request.destination}`} className="space-y-3 border-b border-border py-3">
+    <div className="flex items-center gap-2"><Button variant="secondary" size="sm" disabled={disabled} onClick={() => { setDraft(request.destination); setEditing(!editing); }} className="h-auto max-w-full whitespace-normal text-left">Near {request.destination}</Button><Button variant="ghost" size="sm" disabled={disabled} aria-label={`Remove ${request.destination}`} title={`Remove ${request.destination}`} onClick={onRemove}><X className="size-4"/></Button></div>
+    {editing && <form className="flex gap-2" onSubmit={event => { event.preventDefault(); if (draft.trim()) { onClarify(draft.trim()); setEditing(false); } }}><Input aria-label={`Edit ${request.destination}`} value={draft} onChange={event => setDraft(event.target.value)}/><Button type="submit" disabled={!draft.trim() || disabled}>Apply</Button></form>}
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 items-start gap-2">
         <MapPin className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
@@ -25,14 +32,14 @@ export function ProximitySearchSummary({ request, resolution, disabled, onChange
       <label className="flex shrink-0 items-center gap-2 text-xs font-medium">Distance rule
         <Select aria-label="Proximity radius" disabled={disabled} value={request.mode === 'closest' ? 'closest' : String(request.radiusMi)} onChange={event => {
           if (event.target.value === 'closest') onChange({ ...request, mode: 'closest' });
-          else onChange({ ...request, mode: 'near', radiusMi: Number(event.target.value) });
+          else onChange({ ...request, mode: 'near', radiusMi: Number(event.target.value), maxMinutes: undefined, travelMode: undefined });
         }} className="min-h-11">
           <option value="closest">Closest · no radius</option>
           {[...new Set([0.25, 0.5, 1, 2, 5, request.radiusMi])].sort((a, b) => a - b).map(radius => <option key={radius} value={radius}>Within {radius} mi</option>)}
         </Select>
       </label>
     </div>
-    {status === 'ambiguous' && resolution && <div className="flex flex-wrap gap-2">{resolution.candidates.map(place => <Button key={place.id} variant="outline" size="sm" disabled={disabled} onClick={() => onClarify(`near ${place.name} at ${place.address}`)} className="h-auto whitespace-normal py-2 text-left">{place.name}<span className="block text-xs font-normal">{place.address}</span></Button>)}</div>}
+    {status === 'ambiguous' && resolution && <div className="flex flex-wrap gap-2">{resolution.candidates.map(place => <Button key={place.id} variant="outline" size="sm" disabled={disabled} onClick={() => onChoose(place)} className="h-auto flex-col items-start whitespace-normal py-2 text-left">{place.name}<span className="block text-xs font-normal">{place.address}</span></Button>)}<Button variant="outline" size="sm" disabled={disabled} onClick={() => onChange({ ...request, kind: 'multiple' })}>Any matching location</Button></div>}
     {status === 'failed' && <Button variant="outline" size="sm" disabled={disabled} onClick={onRetry}><RotateCcw className="size-4" />Retry place lookup</Button>}
   </section>;
 }

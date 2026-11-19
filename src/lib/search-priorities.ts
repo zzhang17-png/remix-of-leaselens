@@ -3,6 +3,7 @@ import { computeCost, defaultAssumptions, money } from './cost';
 import { matchesLocation } from './locations';
 import { amenityEvidence } from './search-amenities';
 import type { CostAssumptions, Unit } from './types';
+import { destinationRequests, joinDestinations } from './multi-proximity';
 import type { ProximityAssessment } from './search-proximity';
 
 export type Importance = 'must' | 'high' | 'flexible';
@@ -10,7 +11,7 @@ export const importanceLabels: Record<Importance, string> = { must: 'Must-have',
 export function priorityItems(c: SearchCriteria) {
   return [
     ...(c.location && !(c.proximity && /usc|campus/i.test(c.location) && /usc|campus/i.test(c.proximity.destination)) ? [{ key: 'location', label: c.location }] : []),
-    ...(c.proximity ? [{ key: 'proximity', label: `${c.proximity.mode === 'closest' ? 'Closest to' : 'Near'} ${c.proximity.destination}` }] : []),
+    ...destinationRequests(c.proximity).map((r, i) => ({ key: i === 0 ? 'proximity' : `destination:${r.destination}`, label: `${r.mode === 'closest' ? 'Closest to' : 'Near'} ${r.destination}` })),
     ...(c.budget !== null ? [{ key: 'budget', label: `Under ${money(c.budget)} ${c.budgetBasis === 'rent' ? 'rent' : 'total'}` }] : []),
     ...(c.beds !== null ? [{ key: 'beds', label: c.beds === 0 ? 'Studio' : `${c.beds} bedrooms` }] : []),
     ...(c.baths !== null ? [{ key: 'baths', label: `${c.baths}+ bathrooms` }] : []),
@@ -26,7 +27,10 @@ export function requiredCriteria(c: SearchCriteria): SearchCriteria {
   for (const item of priorityItems(c)) {
     if (item.importance === 'must') continue;
     if (item.key === 'location') next.location = '';
-    if (item.key === 'proximity') next.proximity = null;
+    if (item.key === 'proximity' || item.key.startsWith('destination:')) {
+      const destination = item.key === 'proximity' ? c.proximity?.destination : item.key.slice(12);
+      next.proximity = joinDestinations(destinationRequests(next.proximity).filter(r => r.destination !== destination));
+    }
     if (item.key === 'budget') next.budget = null;
     if (item.key === 'beds') next.beds = null;
     if (item.key === 'baths') next.baths = null;
@@ -38,7 +42,10 @@ export function requiredCriteria(c: SearchCriteria): SearchCriteria {
   return next;
 }
 export function priorityEvidence(unit: Unit, c: SearchCriteria, key: string, assumptions: Record<string, CostAssumptions> = {}, proximity: ProximityAssessment | null = null): 'confirmed' | 'unmet' | 'unknown' {
-  if (key === 'proximity') return proximity?.status ?? 'unknown';
+  if (key === 'proximity' || key.startsWith('destination:')) {
+    const destination = key === 'proximity' ? c.proximity?.destination : key.slice(12);
+    return proximity?.assessments?.find(a => a.destination === destination)?.status ?? (key === 'proximity' && !proximity?.assessments ? proximity?.status : undefined) ?? 'unknown';
+  }
   if (key === 'sunlight') return 'unknown';
   if (key === 'location') return /usc|campus/i.test(c.location) ? 'unknown' : matchesLocation(unit, c.location) ? 'confirmed' : 'unmet';
   if (key === 'beds') return unit.beds === c.beds ? 'confirmed' : 'unmet';

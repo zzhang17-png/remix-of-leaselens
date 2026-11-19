@@ -6,7 +6,7 @@ const lookupCache = new Map<string, { expires: number; resolution: ProximityReso
 
 export async function lookupPlacesProximity(data: PlacesProximityInput, key: string | undefined, connection: string | undefined, request: typeof fetch = fetch): Promise<ProximityResolution> {
   const area = proximitySearchArea(data.location);
-  const cacheKey = `${data.request.destination.toLowerCase()}|${(data.location || 'DTLA').toLowerCase()}`;
+  const cacheKey = `${data.request.destination.toLowerCase()}|${data.request.kind ?? 'auto'}|${(data.location || 'DTLA').toLowerCase()}`;
   const cached = lookupCache.get(cacheKey);
   if (cached && cached.expires > Date.now()) return cached.resolution;
   if (!key || !connection) return failedProximity(data.request, data.location, area.label, 'The Google Maps connection is unavailable. No places or distances were resolved; your other filters are unchanged.');
@@ -17,7 +17,7 @@ export async function lookupPlacesProximity(data: PlacesProximityInput, key: str
         Authorization: `Bearer ${key}`,
         'X-Connection-Api-Key': connection,
         'Content-Type': 'application/json',
-        'X-Goog-FieldMask': 'places.id,places.displayName,places.formattedAddress,places.location',
+        'X-Goog-FieldMask': 'places.id,places.displayName,places.formattedAddress,places.location,places.types',
       },
       body: JSON.stringify(placesTextSearchBody(data)),
       signal: AbortSignal.timeout(20000),

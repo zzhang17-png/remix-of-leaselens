@@ -5,6 +5,7 @@ import type { CostAssumptions, SunScenario, Unit } from "./types";
 import { matchesLocation } from './locations';
 import { amenityEvidence } from './search-amenities';
 import { proximitySchema, proximityLimitation, assessProximity, type ProximityAssessment, type ProximityResolution } from './search-proximity';
+import { assessDestinations, compareProximity, destinationRequests } from './multi-proximity';
 import { requiredCriteria } from './search-priorities';
 
 export const criteriaSchema = z.object({
@@ -67,6 +68,8 @@ export function searchApartments(
   scenarios: Record<string, SunScenario> = {},
   proximityResolution: ProximityResolution | null = null,
 ): SearchOutcome {
+  const requestedProximity = criteria.proximity;
+  const importance = criteria.importance;
   criteria = requiredCriteria(criteria);
   const matches: Match[] = [];
   const excluded: SearchOutcome["excluded"] = [];
@@ -139,11 +142,15 @@ export function searchApartments(
       else reasons.push(evidence.label);
     }
     let proximity: ProximityAssessment | null = null;
-    if (criteria.proximity) {
-      proximity = assessProximity(unit, criteria.proximity, proximityResolution?.status === 'resolved' ? proximityResolution.branches : []);
-      if (proximity.status === 'unmet') violations.push(`Outside the ${criteria.proximity.radiusMi}-mile straight-line radius of ${criteria.proximity.destination}`);
-      else if (proximity.status === 'unknown') unknowns.push(proximityResolution?.status === 'resolved' ? proximity.label : proximityLimitation(criteria.proximity, proximityResolution));
-      else reasons.push(proximity.label);
+    if (requestedProximity) {
+      proximity = assessDestinations(unit, requestedProximity, proximityResolution);
+      for (const [index, assessment] of (proximity.assessments ?? [proximity]).entries()) {
+        const key = index === 0 ? 'proximity' : `destination:${assessment.destination}`;
+        if (assessment.status === 'unmet' && (importance?.[key] ?? 'must') === 'must') violations.push(`Outside the ${assessment.radiusMi}-mile straight-line radius of ${assessment.destination}`);
+        else if (assessment.status === 'unmet') tradeoffs.push(assessment.label);
+        else if (assessment.status === 'unknown') unknowns.push(assessment.label);
+        else reasons.push(assessment.label);
+      }
     }
     // Yearless demo availability is not a confirmed current date.
     if (criteria.moveIn) {
@@ -248,8 +255,8 @@ export function searchApartments(
     });
   }
   matches.sort((a, b) =>
-    criteria.proximity?.mode === 'closest'
-      ? (a.proximity && 'distanceMi' in a.proximity ? a.proximity.distanceMi : Number.POSITIVE_INFINITY) - (b.proximity && 'distanceMi' in b.proximity ? b.proximity.distanceMi : Number.POSITIVE_INFINITY) || a.cost.monthlyTotal - b.cost.monthlyTotal
+    criteria.proximity && criteria.sort === 'relevance'
+      ? compareProximity(a.proximity, b.proximity) || a.cost.monthlyTotal - b.cost.monthlyTotal
       : criteria.sort === "cost"
       ? a.cost.leaseAverage - b.cost.leaseAverage
       : criteria.sort === "size"
@@ -262,7 +269,7 @@ export function searchApartments(
 export function preferenceLabels(c: SearchCriteria) {
   return [
     c.location,
-    c.proximity ? c.proximity.mode === 'closest' ? `Closest to ${c.proximity.destination} · straight-line` : `Near ${c.proximity.destination} · ${c.proximity.radiusMi} mi straight-line` : '',
+    ...destinationRequests(c.proximity).map(r => r.mode === 'closest' ? `Closest to ${r.destination} · straight-line` : `Near ${r.destination} · ${r.radiusMi} mi straight-line`),
     c.budget === null
       ? ""
       : `${money(c.budget)} ${c.budgetBasis === "rent" ? "base rent" : "all-in"}`,

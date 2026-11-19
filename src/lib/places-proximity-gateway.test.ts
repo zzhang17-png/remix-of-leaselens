@@ -17,7 +17,7 @@ describe('bounded Google Places gateway helper', () => {
     expect(result.branches[0]?.latitude).toBe(34.0461171);
     const [url, options] = fetcher.mock.calls[0] as [string, RequestInit];
     expect(url).toBe('https://connector-gateway.lovable.dev/google_maps/places/v1/places:searchText');
-    expect(options.headers).toMatchObject({ Authorization: 'Bearer gateway-test', 'X-Connection-Api-Key': 'connection-test', 'X-Goog-FieldMask': 'places.id,places.displayName,places.formattedAddress,places.location' });
+    expect(options.headers).toMatchObject({ Authorization: 'Bearer gateway-test', 'X-Connection-Api-Key': 'connection-test', 'X-Goog-FieldMask': 'places.id,places.displayName,places.formattedAddress,places.location,places.types' });
     expect(JSON.parse(String(options.body)).pageSize).toBe(5);
   });
   it('caches repeated destination and area lookups', async () => {

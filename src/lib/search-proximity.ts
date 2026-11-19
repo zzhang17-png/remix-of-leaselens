@@ -1,11 +1,15 @@
 import { z } from 'zod';
 import type { Unit } from './types';
 
-export const proximitySchema = z.object({
+const destinationSchema = z.object({
   destination: z.string().trim().min(1).max(200),
   radiusMi: z.number().positive().max(100).default(1),
   mode: z.enum(['near', 'closest']).default('near'),
+  kind: z.enum(['auto', 'specific', 'multiple']).optional(),
+  travelMode: z.enum(['WALK', 'DRIVE', 'TRANSIT', 'BICYCLE']).optional(),
+  maxMinutes: z.number().positive().max(240).optional(),
 });
+export const proximitySchema = destinationSchema.extend({ additional: z.array(destinationSchema).max(7).optional() });
 export type ProximityRequest = z.infer<typeof proximitySchema>;
 export const placeBranchSchema = z.object({
   id: z.string().min(1).max(300),
@@ -15,7 +19,7 @@ export const placeBranchSchema = z.object({
   longitude: z.number().min(-180).max(180),
 });
 export type PlaceBranch = z.infer<typeof placeBranchSchema>;
-export const proximityResolutionSchema = z.object({
+const resolutionSchema = z.object({
   status: z.enum(['resolved', 'ambiguous', 'not_found', 'failed']),
   destination: z.string().max(200),
   location: z.string().max(200),
@@ -24,8 +28,10 @@ export const proximityResolutionSchema = z.object({
   candidates: z.array(placeBranchSchema).max(5).default([]),
   message: z.string().max(1200),
 });
+export const proximityResolutionSchema = resolutionSchema.extend({ additional: z.array(resolutionSchema).max(7).optional() });
 export type ProximityResolution = z.infer<typeof proximityResolutionSchema>;
-export type ProximityAssessment = ReturnType<typeof assessProximity>;
+export type DestinationAssessment = ReturnType<typeof assessProximity> & { destination?: string; radiusMi?: number };
+export type ProximityAssessment = DestinationAssessment & { assessments?: DestinationAssessment[] };
 
 const DISTANCE = String.raw`(\d+(?:\.\d+)?|half(?:\s+a)?|a\s+half)`;
 const UNITS = String.raw`(miles?|mi\b|kilometers?|km\b)`;
@@ -69,6 +75,7 @@ export function assessProximity(unit: Unit, request: ProximityRequest, branches:
   if (latitude === undefined || longitude === undefined) return { status: 'unknown' as const, label: 'Apartment location unavailable' };
   const nearest = branches.filter(b => validCoordinates(b.latitude, b.longitude)).map(branch => ({ branch, distanceMi: straightLineMiles({ latitude, longitude }, branch) })).sort((a, b) => a.distanceMi - b.distanceMi)[0];
   if (!nearest) return { status: 'unknown' as const, label: `${request.destination} has not been resolved by Google Places; proximity is unconfirmed` };
+  if (request.maxMinutes) return { status: 'unknown' as const, ...nearest, label: `${nearest.distanceMi.toFixed(2)} miles straight-line to ${nearest.branch.name}; requested ${request.maxMinutes}-minute ${request.travelMode?.toLowerCase() ?? 'travel'} limit is unverified — routing data unavailable` };
   const confirmed = request.mode === 'closest' || nearest.distanceMi <= request.radiusMi;
   const rule = request.mode === 'closest' ? 'ranked by closest straight-line distance' : `requested radius ${request.radiusMi} miles`;
   return { status: confirmed ? 'confirmed' as const : 'unmet' as const, ...nearest, label: `${nearest.distanceMi.toFixed(2)} miles straight-line to ${nearest.branch.name}, ${nearest.branch.address}; ${rule}` };
@@ -80,13 +87,14 @@ export function proximityLimitation(request: ProximityRequest, resolution: Proxi
 }
 
 export function proximityRuleLabel(request: ProximityRequest) {
+  if (request.maxMinutes) return `Within ${request.maxMinutes} minutes ${request.travelMode?.toLowerCase() ?? 'travel'} of ${request.destination} · routing unverified`;
   return request.mode === 'closest'
     ? `Closest to ${request.destination} · ranked by straight-line distance · no radius limit`
     : `Within ${request.radiusMi} mile${request.radiusMi === 1 ? '' : 's'} straight-line of ${request.destination}`;
 }
 
 export function proximityCacheKey(request: ProximityRequest, location: string) {
-  return `${request.destination.trim().toLowerCase()}|${location.trim().toLowerCase()}`;
+  return `${request.destination.trim().toLowerCase()}|${request.kind ?? 'auto'}|${location.trim().toLowerCase()}`;
 }
 
 export function failedProximity(request: ProximityRequest, location: string, areaLabel: string, message: string): ProximityResolution {

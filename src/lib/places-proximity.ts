@@ -26,7 +26,7 @@ export function isSpecificDestination(destination: string) {
 
 export function placesTextSearchBody(input: PlacesProximityInput) {
   const area = proximitySearchArea(input.location);
-  const specific = isSpecificDestination(input.request.destination);
+  const specific = input.request.kind === 'specific' || isSpecificDestination(input.request.destination);
   const destination = input.request.destination.trim();
   const textQuery = specific
     ? `${destination}${/los angeles/i.test(destination) ? '' : `, ${area.query}`}`
@@ -44,6 +44,7 @@ const providerPlaceSchema = z.object({
   displayName: z.object({ text: z.string() }).passthrough(),
   formattedAddress: z.string(),
   location: z.object({ latitude: z.number(), longitude: z.number() }),
+  types: z.array(z.string()).optional(),
 });
 const providerResponseSchema = z.object({ places: z.array(providerPlaceSchema).max(20).optional() });
 
@@ -67,9 +68,17 @@ export function resolvePlacesPayload(payload: unknown, input: PlacesProximityInp
     longitude: place.location.longitude,
   })).filter((place, index, all) => all.findIndex(other => other.id === place.id) === index);
   if (!branches.length) return { ...base, status: 'not_found', branches: [], candidates: [], message: `Google Places found no results for “${input.request.destination}” in ${base.areaLabel}. No apartment proximity match has been confirmed. Try a more specific place or another supported DTLA area.` };
-  if (isSpecificDestination(input.request.destination)) {
+  const requested = input.request.destination.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const named = branches.filter(b => b.name.toLowerCase().replace(/[^a-z0-9]/g, '').includes(requested));
+  const names = new Set(named.map(b => b.name.toLowerCase().replace(/[^a-z0-9]/g, '')));
+  const typeMatch = (parsed.data.places ?? []).some(p => p.types?.some(type => type.replaceAll('_', '').includes(requested)));
+  const specific = input.request.kind === 'specific' || isSpecificDestination(input.request.destination);
+  const ambiguousName = !specific && input.request.kind !== 'multiple' && !typeMatch && branches.length > 1 && (named.length === 0 || names.size > 1);
+  if (ambiguousName) return { ...base, status: 'ambiguous', branches: [], candidates: branches.slice(0, 5), message: `Several places could mean “${input.request.destination}”. Choose an exact destination, or clarify that any matching branch or category is acceptable.` };
+  if (specific) {
     const streetNumber = input.request.destination.match(/\b(\d{1,6})\s+\S+/)?.[1];
     const exactNumber = streetNumber ? branches.filter(branch => branch.address.match(/^\s*(\d{1,6})\b/)?.[1] === streetNumber) : [];
+    if (streetNumber && !exactNumber.length) return { ...base, status: 'not_found', branches: [], candidates: [], message: `No result confirms the requested street number for “${input.request.destination}”. Clarify the full address; no nearby substitute was used.` };
     const destinationBranches = exactNumber.length ? exactNumber : branches;
     const groups = new Map<string, PlaceBranch[]>();
     for (const branch of destinationBranches) {
@@ -80,7 +89,9 @@ export function resolvePlacesPayload(payload: unknown, input: PlacesProximityInp
       const candidates = [...groups.values()].map(group => group[0]).filter((place): place is PlaceBranch => Boolean(place)).slice(0, 5);
       return { ...base, status: 'ambiguous', branches: [], candidates, message: `Google Places returned more than one address for “${input.request.destination}”. Choose the exact destination before distances are calculated.` };
     }
-    const firstAddress = destinationBranches[0]!.address;
+    const firstBranch = destinationBranches[0];
+    if (!firstBranch) return { ...base, status: 'not_found', branches: [], candidates: [], message: 'The exact destination could not be resolved.' };
+    const firstAddress = firstBranch.address;
     const sameAddress = destinationBranches.filter(branch => addressKey(branch.address) === addressKey(firstAddress));
     return { ...base, status: 'resolved', branches: sameAddress, candidates: [], message: `Resolved ${sameAddress[0]?.name ?? input.request.destination} at ${sameAddress[0]?.address ?? base.areaLabel}. Distances use Google Places coordinates and verified apartment coordinates.` };
   }

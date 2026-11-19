@@ -45,7 +45,7 @@ describe('grounded search accuracy', () => {
   });
   it('extracts arbitrary destinations, defaults to one mile and retains requirements on radius refinement', () => {
     const c = turn('Studio in Downtown LA near a Trader Joe’s with a balcony').criteria;
-    expect(c.proximity).toEqual({ destination: 'Trader Joe’s', radiusMi: 1, mode: 'near' });
+    expect(c.proximity).toMatchObject({ destination: 'Trader Joe’s', radiusMi: 1, mode: 'near' });
     expect(c.amenities).toEqual(['Balcony']);
     const next = conversationalTurn('within 0.5 miles', c, emptyConversation, emptyCriteria).criteria;
     expect(next.proximity?.radiusMi).toBe(0.5);
@@ -53,7 +53,7 @@ describe('grounded search accuracy', () => {
     expect(extractProximity('near 123 Example Street with parking', null)?.destination).toBe('123 Example Street');
     expect(extractProximity('near a museum with a pool', c.proximity)).toEqual({ destination: 'museum', radiusMi: 1, mode: 'near' });
     expect(turn('2-bedroom apartment in DTLA within half a mile of Whole Foods').criteria.proximity).toEqual({ destination: 'Whole Foods', radiusMi: 0.5, mode: 'near' });
-    expect(turn('Apartments in DTLA closest to Whole Foods at 788 S Grand Avenue').criteria.proximity).toEqual({ destination: 'Whole Foods at 788 S Grand Avenue', radiusMi: 1, mode: 'closest' });
+    expect(turn('Apartments in DTLA closest to Whole Foods at 788 S Grand Avenue').criteria.proximity).toMatchObject({ destination: 'Whole Foods at 788 S Grand Avenue', radiusMi: 1, mode: 'closest' });
   });
   it('retains unresolved destinations as unknown, not confirmed proximity', () => {
     expect(assessProximity(ava, { destination: 'Unresolved address', radiusMi: 1, mode: 'near' }, []).status).toBe('unknown');
