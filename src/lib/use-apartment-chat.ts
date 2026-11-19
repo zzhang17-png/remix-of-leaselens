@@ -50,6 +50,7 @@ export function useApartmentChat(visibleIds: string[] | (() => string[]), compar
     try {
       const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
       const c = criteriaSchema.safeParse(saved?.criteria);
+      if (c.success) suppressProfileDefaults.current = true;
       setCriteria(c.success ? c.data : renter.preferences);
       const p = conversationSchema.safeParse(saved?.preferences);
       if (p.success) setPreferences(p.data);

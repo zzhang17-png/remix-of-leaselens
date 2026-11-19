@@ -4,6 +4,7 @@ import { ArrowUp, LoaderCircle, RotateCcw, Sparkles, X } from 'lucide-react';
 import { askPrivacyQuestion } from '@/lib/privacy-questions.functions';
 import { privacyFacts, type PrivacyAnswer } from '@/lib/privacy-facts';
 import { Button, Textarea } from './ui';
+import { PropertyAnswerText } from './PropertyAnswerText';
 
 export function PrivacyQuestions() {
   const ask = useServerFn(askPrivacyQuestion);
@@ -25,7 +26,7 @@ export function PrivacyQuestions() {
       <Textarea aria-label="Privacy question" maxLength={1200} disabled={busy} value={question} onChange={e => setQuestion(e.target.value)} placeholder="Does clearing chat history also delete my profile?"/>
       <div className="flex flex-wrap gap-2"><Button type="submit" disabled={busy || !question.trim()}>{busy ? <LoaderCircle className="size-4 animate-spin"/> : <ArrowUp className="size-4"/>}{busy ? 'Answering…' : 'Ask privacy question'}</Button>{(answer || error) && <Button type="button" variant="ghost" disabled={busy} onClick={() => { setAnswer(null); setError(''); setQuestion(''); setSubmitted(''); }}><X className="size-4"/>Clear privacy answer</Button>}</div>
     </form>
-    {answer && <div role="region" aria-label="Privacy answer" className="space-y-3 border-l-2 border-primary pl-4"><p className="text-xs text-muted-foreground">{submitted}</p><p className="whitespace-pre-wrap text-sm leading-relaxed">{answer.answer}</p><p className="text-xs">Based on: {answer.sources.map((id, i) => <span key={`${id}-${i}`}>{i > 0 ? ' · ' : ''}<a className="text-primary underline" href={`#privacy-${id}`}>{privacyFacts.find(f => f.id === id)?.title}</a></span>)}</p><p className="text-xs text-muted-foreground">AI can make mistakes. Check the referenced details; this answer does not perform deletion.</p></div>}
+    {answer && <div role="region" aria-label="Privacy answer" className="space-y-3 border-l-2 border-primary pl-4"><p className="text-xs text-muted-foreground">{submitted}</p><PropertyAnswerText text={answer.answer}/><p className="text-xs">Based on: {answer.sources.map((id, i) => <span key={`${id}-${i}`}>{i > 0 ? ' · ' : ''}<a className="text-primary underline" href={`#privacy-${id}`}>{privacyFacts.find(f => f.id === id)?.title}</a></span>)}</p><p className="text-xs text-muted-foreground">AI can make mistakes. Check the referenced details; this answer does not perform deletion.</p></div>}
     {error && <div className="space-y-2"><p role="alert" className="text-sm text-concern">{error}</p><Button variant="outline" disabled={busy} onClick={() => void send()}><RotateCcw className="size-4"/>Try again</Button></div>}
   </div>;
 }
