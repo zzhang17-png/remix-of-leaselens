@@ -5,7 +5,9 @@
  */
 import { computeCost, defaultAssumptions } from "./cost";
 import type { CostAssumptions, Unit } from "./types";
-import { matchesLocation, locationChoice } from './locations';
+import { matchesLocation } from './locations';
+import { discoverAmenityEvidence } from './discover-amenities';
+import { petPermission, parkingPermission } from './discover-policies';
 
 export interface DiscoverFilters {
   location?: string;
@@ -18,7 +20,8 @@ export interface DiscoverFilters {
   minSize: number;
   pets: string;
   parking: string;
-  amenity: string;
+  amenity?: string;
+  amenities?: string[];
   moveIn: string;
 }
 
@@ -35,13 +38,14 @@ export function filterDiscoverUnits(
     const price = f.priceBasis === "rent" ? u.cost.rent : cost.monthlyTotal;
     if (f.maxPrice !== null && price !== null && price > f.maxPrice) return false;
     if (!matchesLocation(u, f.location ?? '')) return false;
-    if (f.q && (locationChoice(f.q) ? !matchesLocation(u, f.q) : !`${u.building} ${u.unit} ${u.neighborhood}`.toLowerCase().includes(f.q.toLowerCase()))) return false;
-    if (f.beds !== "any" && String(u.beds) !== f.beds) return false;
-    if (f.baths !== "any" && String(u.baths) !== f.baths) return false;
-    if (u.sqft !== null && u.sqft < f.minSize) return false;
-    if (f.pets === "allowed" && /unknown|no pets|not allowed/i.test(u.petPolicy)) return false;
-    if (f.parking === "required" && (!u.parkingPolicy || /no parking|not available/i.test(u.parkingPolicy))) return false;
-    if (f.amenity !== "any" && !u.amenities.includes(f.amenity)) return false;
+    // Removed free-text filter is deliberately ignored, including old hidden values.
+    if (f.beds !== "any" && (u.beds === null || (f.beds === '5+' ? u.beds < 5 : u.beds !== Number(f.beds)))) return false;
+    if (f.baths !== "any" && (u.baths === null || u.baths < Number(f.baths.replace('+', '')))) return false;
+    if (f.minSize > 0 && (u.sqft === null || u.sqft < f.minSize)) return false;
+    if (petPermission(u, f.pets) !== 'confirmed') return false;
+    if (parkingPermission(u, f.parking) !== 'confirmed') return false;
+    const required = f.amenities ?? (f.amenity && f.amenity !== 'any' ? [f.amenity] : []);
+    if (!required.every(label => discoverAmenityEvidence(u, label).status === 'confirmed')) return false;
     if (f.moveIn) {
       const fullDate = u.availability.match(/\d{4}-\d{2}-\d{2}/)?.[0];
       const avail = new Date(fullDate ?? (u.availability.replace("Available ", "") + " 2026"));

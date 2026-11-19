@@ -7,7 +7,7 @@ export const DEFAULT_MAX_PRICE: number | null = REAL_DATA_ENABLED ? null : 4000;
 
 export const discoverStateSchema = z.object({
   location: z.string().default(DTLA_LOCATION),
-  q: z.string().default(""),
+  q: z.string().default("").transform(() => ""),
   maxPrice: z.number().nullable().default(DEFAULT_MAX_PRICE),
   priceBasis: z.enum(["rent", "total"]).default("total"),
   beds: z.string().default("any"),
@@ -15,7 +15,7 @@ export const discoverStateSchema = z.object({
   minSize: z.number().default(0),
   pets: z.string().default("any"),
   parking: z.string().default("any"),
-  amenity: z.string().default("any"),
+  amenities: z.array(z.string()).default([]),
   moveIn: z.string().default(""),
   sort: z.enum(["cost", "size", "relevance"]).default("relevance"),
   selected: z.string().nullable().default(null),

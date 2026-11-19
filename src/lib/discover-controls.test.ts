@@ -1,0 +1,35 @@
+import { describe, expect, it } from 'vitest';
+import { units } from './data';
+import { filterDiscoverUnits, type DiscoverFilters } from './discover-filter';
+import { discoverStateSchema } from './discover-state';
+import { normalizeAmenity, discoverAmenityEvidence } from './discover-amenities';
+import { petPermission, parkingPermission } from './discover-policies';
+import pilot from '../../data/real-dtla/pilot-buildings.json';
+import { realUnitsFromDataset, type PilotDataset } from './real-data/adapter';
+
+const base = units[0];
+if (!base) throw new Error('Missing test inventory');
+const defaults: DiscoverFilters = { maxPrice: null, priceBasis: 'rent', q: '', beds: 'any', baths: 'any', minSize: 0, pets: 'any', parking: 'any', amenities: [], moveIn: '' };
+const rows = [0,1,2,3,4,5,6].map(beds => ({ ...base, id: `beds-${beds}`, beds, baths: beds ? beds / 2 : null, sqft: beds ? beds * 500 : null }));
+const match = (change: Partial<DiscoverFilters>) => filterDiscoverUnits(rows, { ...defaults, ...change });
+describe('Discover unit controls', () => {
+  it.each([0,1,2,3,4])('requires exactly %i bedrooms', beds => expect(match({ beds: String(beds) }).map(u => u.beds)).toEqual([beds]));
+  it('5+ permits five and six, not four', () => expect(match({ beds: '5+' }).map(u => u.beds)).toEqual([5,6]));
+  it.each([1,1.5,2,2.5,3,4])('requires at least %s bathrooms and never confirms null', baths => expect(match({ baths: String(baths) }).map(u => u.baths)).toEqual(rows.filter(u => u.baths !== null && u.baths >= baths).map(u => u.baths)));
+  it('defaults to no size minimum', () => expect(match({ minSize: 0 })).toHaveLength(7));
+  it('allows 1200 sq ft and excludes missing size', () => expect(match({ minSize: 1200 }).map(u => u.beds)).toEqual([3,4,5,6]));
+  it('returns no match for unavailable combinations', () => expect(match({ beds: '1', baths: '4' })).toEqual([]));
+  it('clears and ignores retired text values', () => { expect(discoverStateSchema.parse({ q: 'Historic Core' }).q).toBe(''); expect(match({ q: 'nonexistent building' })).toHaveLength(7); });
+  it('neighborhood cannot silently rewrite the query state', () => { const f = { ...defaults, location: 'Little Tokyo', q: 'USC' }; const before = structuredClone(f); filterDiscoverUnits(rows, f); expect(f).toEqual(before); });
+  it('normalizes gym aliases but preserves laundry and outdoor distinctions', () => { expect(normalizeAmenity('Fitness center')).toBe('Gym'); expect(normalizeAmenity('Shared laundry')).not.toBe(normalizeAmenity('In-unit washer/dryer')); expect(normalizeAmenity('Rooftop terrace')).not.toBe(normalizeAmenity('Private balcony')); });
+  it('requires all selected amenities; removing one restores results', () => { const source = [{ ...base, amenities: ['Fitness center'], features: [] }, { ...base, id: 'both', amenities: ['Gym','Pool'], features: [] }]; expect(filterDiscoverUnits(source, { ...defaults, amenities: ['Gym','Pool'] }).map(u => u.id)).toEqual(['both']); expect(filterDiscoverUnits(source, { ...defaults, amenities: ['Gym'] })).toHaveLength(2); });
+  it('unlisted amenities and property-wide laundry stay unknown', () => { expect(discoverAmenityEvidence({ ...base, amenities: [], features: [] }, 'Pool').status).toBe('unknown'); expect(discoverAmenityEvidence({ ...base, dataSource: 'official', amenities: ['In-home washer and dryer'], features: [] }, 'In-unit laundry').status).toBe('unknown'); });
+  it.each(['cats','dogs','both','none'])('unknown pet policies do not confirm %s', choice => expect(petPermission({ ...base, petPolicy: 'unknown' }, choice)).toBe('unknown'));
+  it('uses explicit cats and dogs permissions, not generic pet friendliness', () => { expect(petPermission({ ...base, petPolicy: 'Cats and dogs allowed' }, 'both')).toBe('confirmed'); expect(petPermission({ ...base, petPolicy: 'Pet friendly' }, 'both')).toBe('unknown'); expect(petPermission({ ...base, petPolicy: 'Cats only' }, 'dogs')).toBe('unmet'); expect(petPermission({ ...base, petPolicy: 'No pets allowed' }, 'none')).toBe('confirmed'); });
+  it('parking marketing and missing policies remain unknown', () => { expect(parkingPermission({ ...base, parkingPolicy: 'Not listed' })).toBe('unknown'); expect(parkingPermission({ ...base, parkingPolicy: 'Underground parking (marketing copy)' })).toBe('unknown'); expect(parkingPermission({ ...base, parkingPolicy: 'Parking available' })).toBe('confirmed'); });
+  it('never infers included, assigned, garage or EV from generic parking', () => { for (const choice of ['included','assigned','garage','ev']) expect(parkingPermission({ ...base, parkingPolicy: 'Parking available', amenities: [] }, choice)).toBe('unknown'); });
+  it('distinguishes included parking from an additional fee', () => { expect(parkingPermission({ ...base, parkingPolicy: 'Parking included' }, 'included')).toBe('confirmed'); expect(parkingPermission({ ...base, parkingPolicy: 'Parking additional fee $150' }, 'included')).toBe('unmet'); });
+  it('requires explicit assigned parking', () => expect(parkingPermission({ ...base, parkingPolicy: 'Assigned parking' }, 'assigned')).toBe('confirmed'));
+  it('confirms garage infrastructure and EV infrastructure without inventing included parking', () => { const u = { ...base, parkingPolicy: 'Not listed', amenities: ['Underground parking garage','Rentable EV charging stations'] }; expect(parkingPermission(u, 'garage')).toBe('confirmed'); expect(parkingPermission(u, 'ev')).toBe('confirmed'); expect(parkingPermission(u, 'included')).toBe('unknown'); });
+  it('known inventory retains 66 units, six EV candidates and no confirmed species or included parking', () => { const real = realUnitsFromDataset(pilot as unknown as PilotDataset); expect(real).toHaveLength(66); expect(filterDiscoverUnits(real, { ...defaults, parking: 'ev' })).toHaveLength(6); expect(filterDiscoverUnits(real, { ...defaults, pets: 'cats' })).toHaveLength(0); expect(filterDiscoverUnits(real, { ...defaults, parking: 'included' })).toHaveLength(0); });
+});

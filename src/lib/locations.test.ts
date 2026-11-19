@@ -38,7 +38,8 @@ describe('clean address-based locations', () => {
       const discover = filterDiscoverUnits(real, { ...defaults, location });
       expect(groups(discover)).toEqual([...ids].sort());
       expect(groups(searchApartments(real, criteriaSchema.parse({ location })).matches.map(m => m.unit))).toEqual([...ids].sort());
-      expect(groups(filterDiscoverUnits(real, { ...defaults, q: location }))).toEqual([...ids].sort());
+      // The retired text field cannot constrain the optional Neighborhood control.
+      expect(groups(filterDiscoverUnits(real, { ...defaults, q: location }))).toHaveLength(15);
     });
   }
   it('keeps ambiguous buildings under DTLA without arbitrary neighborhood assignments', () => {

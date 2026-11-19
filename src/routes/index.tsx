@@ -10,6 +10,8 @@ import { useStore } from "@/lib/store";
 import { DemoMap } from "@/components/DemoMap";
 import { UnitCard } from "@/components/UnitCard";
 import { ApartmentSearchEntry } from "@/components/ApartmentSearchEntry";
+import { AmenityChecklist } from '@/components/AmenityChecklist';
+import { amenityOptions } from '@/lib/discover-amenities';
 import { useWorkspace } from "@/components/ApartmentWorkspace";
 import { LOCATION_OPTIONS, DTLA_LOCATION } from '@/lib/locations';
 
@@ -44,7 +46,6 @@ function Discover() {
   const { discover, patchDiscover } = useWorkspace();
   const {
     location,
-    q,
     maxPrice,
     priceBasis,
     beds,
@@ -52,13 +53,12 @@ function Discover() {
     minSize,
     pets,
     parking,
-    amenity,
+    amenities,
     moveIn,
     sort,
     selected,
     view,
   } = discover;
-  const setQ = (q: string) => patchDiscover({ q });
   const setMaxPrice = (maxPrice: number | null) => patchDiscover({ maxPrice });
   const setPriceBasis = (priceBasis: "rent" | "total") => patchDiscover({ priceBasis });
   const setBeds = (beds: string) => patchDiscover({ beds });
@@ -66,7 +66,7 @@ function Discover() {
   const setMinSize = (minSize: number) => patchDiscover({ minSize });
   const setPets = (pets: string) => patchDiscover({ pets });
   const setParking = (parking: string) => patchDiscover({ parking });
-  const setAmenity = (amenity: string) => patchDiscover({ amenity });
+  const setAmenities = (amenities: string[]) => patchDiscover({ amenities });
   const setMoveIn = (moveIn: string) => patchDiscover({ moveIn });
   const setSort = (sort: Sort) => patchDiscover({ sort });
   const setSelected = (selected: string | null) => patchDiscover({ selected });
@@ -78,7 +78,7 @@ function Discover() {
     // Unit-level eligibility first (pure, shared with tests). Buildings are grouped from these units.
     const filtered = filterDiscoverUnits(
       units,
-      { location: REAL_DATA_ENABLED ? location : '', maxPrice, priceBasis, q, beds, baths, minSize, pets, parking, amenity, moveIn },
+      { location: REAL_DATA_ENABLED ? location : '', maxPrice, priceBasis, q: '', beds, baths, minSize, pets, parking, amenities, moveIn },
       state.costAssumptions,
     );
 
@@ -110,7 +110,6 @@ function Discover() {
     });
   }, [
     location,
-    q,
     maxPrice,
     priceBasis,
     beds,
@@ -118,7 +117,7 @@ function Discover() {
     minSize,
     pets,
     parking,
-    amenity,
+    amenities,
     moveIn,
     sort,
     state.costAssumptions,
@@ -126,29 +125,26 @@ function Discover() {
   ]);
 
   const chips = [
-    q ? { label: `“${q}”`, clear: () => setQ("") } : null,
     (REAL_DATA_ENABLED ? maxPrice !== null : (maxPrice ?? 4000) < 4000)
       ? { label: `Up to $${(maxPrice ?? 4000).toLocaleString("en-US")}`, clear: () => setMaxPrice(DEFAULT_MAX_PRICE) }
       : null,
     beds !== "any" ? { label: `${beds} bd`, clear: () => setBeds("any") } : null,
     baths !== "any" ? { label: `${baths} ba`, clear: () => setBaths("any") } : null,
     minSize > 0 ? { label: `${minSize}+ sq ft`, clear: () => setMinSize(0) } : null,
-    pets !== "any" ? { label: "Pets allowed", clear: () => setPets("any") } : null,
-    parking !== "any" ? { label: "Parking", clear: () => setParking("any") } : null,
-    amenity !== "any" ? { label: amenity, clear: () => setAmenity("any") } : null,
+    pets !== "any" ? { label: ({ cats: 'Cats allowed', dogs: 'Dogs allowed', both: 'Cats and dogs allowed', none: 'No pets allowed' } as Record<string, string>)[pets] ?? 'Pets allowed', clear: () => setPets("any") } : null,
+    parking !== "any" ? { label: ({ required: 'Parking available', included: 'Included parking', assigned: 'Assigned parking', garage: 'Covered or garage parking', ev: 'EV charging' } as Record<string, string>)[parking] ?? 'Parking', clear: () => setParking("any") } : null,
     moveIn ? { label: `By ${moveIn}`, clear: () => setMoveIn("") } : null,
   ].filter(Boolean) as { label: string; clear: () => void }[];
 
   const resetAll = () => {
-    patchDiscover({ location: DTLA_LOCATION });
-    setQ("");
+    patchDiscover({ location: '', q: '' });
     setMaxPrice(DEFAULT_MAX_PRICE);
     setBeds("any");
     setBaths("any");
     setMinSize(0);
     setPets("any");
     setParking("any");
-    setAmenity("any");
+    setAmenities([]);
     setMoveIn("");
   };
 
@@ -162,10 +158,7 @@ function Discover() {
       <summary className="cursor-pointer text-sm font-medium">Filters & sorting · {results.length} homes</summary>
       <section aria-label="Apartment filters" className="pt-4">
         <div className="grid gap-3 md:grid-cols-4">
-          {REAL_DATA_ENABLED && <Field label="Neighborhood"><Select aria-label="Neighborhood" value={location} onChange={e => patchDiscover({ location: e.target.value, selected: null })}>{LOCATION_OPTIONS.map(area => <option key={area} value={area}>{area}</option>)}</Select></Field>}
-          <Field label="Location or building">
-            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Historic Core…" />
-          </Field>
+          {REAL_DATA_ENABLED && <Field label="Neighborhood"><Select aria-label="Neighborhood" value={location === DTLA_LOCATION ? '' : location} onChange={e => patchDiscover({ location: e.target.value, q: '', selected: null })}><option value="">Any neighborhood</option>{LOCATION_OPTIONS.filter(area => area !== DTLA_LOCATION).map(area => <option key={area} value={area}>{area}</option>)}</Select></Field>}
           {REAL_DATA_ENABLED ? (
             <Field
               label={`Max ${priceBasis === "rent" ? "base rent" : "monthly total"}`}
@@ -212,50 +205,54 @@ function Discover() {
             <Input type="date" value={moveIn} onChange={(e) => setMoveIn(e.target.value)} />
           </Field>
           <Field label="Bedrooms">
-            <Select value={beds} onChange={(e) => setBeds(e.target.value)}>
+            <Select aria-label="Bedrooms" value={beds} onChange={(e) => setBeds(e.target.value)}>
               <option value="any">Any</option>
               <option value="0">Studio</option>
               <option value="1">1</option>
               <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5+">5+</option>
             </Select>
           </Field>
           <Field label="Bathrooms">
-            <Select value={baths} onChange={(e) => setBaths(e.target.value)}>
+            <Select aria-label="Bathrooms" value={baths} onChange={(e) => setBaths(e.target.value)}>
               <option value="any">Any</option>
-              <option value="1">1</option>
-              <option value="2">2</option>
+              {[1, 1.5, 2, 2.5, 3, 4].map(value => <option key={value} value={String(value)}>{value}+</option>)}
             </Select>
           </Field>
-          <Field label="Minimum size" hint={`${minSize} sq ft`}>
-            <input
-              type="range"
+          <Field label="Minimum size (sq ft)">
+            <Input
+              aria-label="Minimum size (sq ft)"
+              type="number"
               min={0}
-              max={900}
-              step={20}
-              value={minSize}
+              step={1}
+              placeholder="No minimum"
+              value={minSize || ''}
               onChange={(e) => setMinSize(Number(e.target.value))}
-              className="w-full accent-[var(--color-primary)]"
             />
           </Field>
-          <Field label="Amenity">
-            <Select value={amenity} onChange={(e) => setAmenity(e.target.value)}>
-              <option value="any">Any</option>
-              {[...new Set(units.flatMap((u) => u.amenities))].map((a) => (
-                <option key={a}>{a}</option>
-              ))}
-            </Select>
-          </Field>
+          <AmenityChecklist options={amenityOptions(units)} selected={amenities} onChange={setAmenities}/>
           <Field label="Pets">
-            <Select value={pets} onChange={(e) => setPets(e.target.value)}>
-              <option value="any">Any</option>
-              <option value="allowed">Confirmed pet-friendly</option>
+            <Select aria-label="Pets" value={pets} onChange={(e) => setPets(e.target.value)}>
+              <option value="any">No preference</option>
+              <option value="cats">Cats allowed</option>
+              <option value="dogs">Dogs allowed</option>
+              <option value="both">Cats and dogs allowed</option>
+              <option value="none">No pets allowed</option>
             </Select>
+            <span className="mt-1 block text-xs text-muted-foreground">Species permissions are not verified in current listings.</span>
           </Field>
           <Field label="Parking">
-            <Select value={parking} onChange={(e) => setParking(e.target.value)}>
-              <option value="any">Any</option>
+            <Select aria-label="Parking" value={parking} onChange={(e) => setParking(e.target.value)}>
+              <option value="any">No preference</option>
               <option value="required">Parking available</option>
+              <option value="included">Included parking</option>
+              <option value="assigned">Assigned parking</option>
+              <option value="garage">Covered or garage parking</option>
+              <option value="ev">EV charging</option>
             </Select>
+            <span className="mt-1 block text-xs text-muted-foreground">Unlisted details are unknown. Garage or EV access does not confirm an included or assigned space.</span>
           </Field>
           <Field label="Sort by">
             <Select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
