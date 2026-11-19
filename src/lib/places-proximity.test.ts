@@ -16,6 +16,11 @@ const exactPlaces = { places: [
 const resolution = (value: ProximityRequest, branches: ProximityResolution['branches'], location = 'Downtown LA'): ProximityResolution => ({ status: 'resolved', destination: value.destination, location, areaLabel: 'Downtown Los Angeles', branches, candidates: [], message: 'Resolved test provider coordinates' });
 
 describe('Google Places proximity resolution', () => {
+  it.each(['Whole Foods', 'Vons', 'parks', 'churches'])('automatically uses matching branches for %s', destination => {
+    const found = resolvePlacesPayload({ places: [place('a', `${destination} Central`, '100 Grand Ave', 34.045, -118.25), place('b', `${destination} East`, '200 Grand Ave', 34.05, -118.24)] }, input(destination));
+    expect(found.status).toBe('resolved'); expect(found.branches.map(b => b.id)).toEqual(['a', 'b']);
+    expect(found.candidates).toEqual([]);
+  });
   it('accepts same-address market departments as one exact destination', () => {
     const result = resolvePlacesPayload(exactPlaces, input('Whole Foods at 788 S Grand Avenue'));
     expect(result.status).toBe('resolved');

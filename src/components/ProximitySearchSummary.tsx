@@ -24,7 +24,7 @@ export function ProximitySearchSummary({ request, resolution, disabled, onChange
       <div className="flex min-w-0 items-start gap-2">
         <MapPin className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
         <div className="min-w-0">
-          <h3 className="text-sm font-semibold">{status === 'ambiguous' ? 'Choose the exact destination' : status === 'not_found' ? 'Destination not found' : status === 'failed' || !resolution ? 'Proximity needs verification' : 'Destination and distance rule'}</h3>
+          <h3 className="text-sm font-semibold">{status === 'ambiguous' ? `Which ${request.destination} do you mean?` : status === 'not_found' ? 'Destination not found' : status === 'failed' || !resolution ? 'Proximity needs verification' : 'Destination and distance rule'}</h3>
           <p className="mt-1 text-sm text-muted-foreground">{resolution?.message ?? proximityRuleLabel(request)}</p>
           {status === 'resolved' && <p className="mt-1 text-xs text-muted-foreground">{proximityRuleLabel(request)} · Google Places (New) · not travel time or walking distance</p>}
         </div>
@@ -35,10 +35,13 @@ export function ProximitySearchSummary({ request, resolution, disabled, onChange
           else onChange({ ...request, mode: 'near', radiusMi: Number(event.target.value), maxMinutes: undefined, travelMode: undefined });
         }} className="min-h-11">
           <option value="closest">Closest · no radius</option>
-          {[...new Set([0.25, 0.5, 1, 2, 5, request.radiusMi])].sort((a, b) => a - b).map(radius => <option key={radius} value={radius}>Within {radius} mi</option>)}
+          {[...new Set([0.25, 0.5, 1, 2, 5, request.radiusMi])].sort((a, b) => a - b).map(radius => <option key={radius} value={radius}>Within {radius} mile{radius === 1 ? '' : 's'}</option>)}
         </Select>
       </label>
     </div>
+    {status === 'resolved' && resolution && resolution.branches.length > 1 && <label className="block text-xs font-medium">Branch
+      <Select aria-label={`Choose branch for ${request.destination}`} value="any" disabled={disabled} onChange={event => { const place = resolution.branches.find(p => p.id === event.target.value); if (place) onChoose(place); }} className="mt-1 w-full"><option value="any">Any matching location · nearest to each apartment</option>{resolution.branches.map(place => <option key={place.id} value={place.id}>{place.name} — {place.address}</option>)}</Select>
+    </label>}
     {status === 'ambiguous' && resolution && <div className="flex flex-wrap gap-2">{resolution.candidates.map(place => <Button key={place.id} variant="outline" size="sm" disabled={disabled} onClick={() => onChoose(place)} className="h-auto flex-col items-start whitespace-normal py-2 text-left">{place.name}<span className="block text-xs font-normal">{place.address}</span></Button>)}<Button variant="outline" size="sm" disabled={disabled} onClick={() => onChange({ ...request, kind: 'multiple' })}>Any matching location</Button></div>}
     {status === 'failed' && <Button variant="outline" size="sm" disabled={disabled} onClick={onRetry}><RotateCcw className="size-4" />Retry place lookup</Button>}
   </section>;

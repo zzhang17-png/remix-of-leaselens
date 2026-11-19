@@ -21,6 +21,8 @@ import { PropertyAnswerText } from './PropertyAnswerText';
 import { ProximitySearchSummary } from './ProximitySearchSummary';
 import { destinationRequests, destinationResolution, joinDestinations } from '@/lib/multi-proximity';
 import { proximityResolutionSchema } from '@/lib/search-proximity';
+import { latestSearchRequest } from '@/lib/search-request';
+import { money } from '@/lib/cost';
 
 export function DesktopApartmentSearch({ onClose }: { onClose?: () => void; onVoice?: () => void }) {
   const { chat } = useWorkspace();
@@ -28,11 +30,11 @@ export function DesktopApartmentSearch({ onClose }: { onClose?: () => void; onVo
   const [draft, setDraft] = useState('');
   const main = useRef<HTMLElement>(null);
   const [editing, setEditing] = useState(false);
+  const [editingPlaces, setEditingPlaces] = useState(false);
   const [refreshQueued, setRefreshQueued] = useState(false);
   const [picked, setPicked] = useState<string[]>([]);
   const activeTurn = [...chat.messages].reverse().find(message => message.role === 'assistant');
-  const latestUser = [...chat.messages].reverse().find(message => message.role === 'user' && !message.parts.some(part => part.type === 'text' && part.text === 'Refresh recommendations using my updated preferences'));
-  const submitted = latestUser?.parts.filter(part => part.type === 'text').map(part => part.text).join(' ') ?? '';
+  const submitted = latestSearchRequest(chat.messages);
   const busy = chat.status === 'submitted' || chat.status === 'streaming';
   const c = chat.criteria;
   const pending = chat.preferences.pending;
@@ -70,7 +72,13 @@ export function DesktopApartmentSearch({ onClose }: { onClose?: () => void; onVo
           </div>
           <Button variant="outline" size="sm" onClick={() => setEditing(!editing)} aria-expanded={editing}><SlidersHorizontal className="size-4"/>Filters</Button>
         </section>
-        {latestResult && destinationRequests(c.proximity).map((request, index) => <ProximitySearchSummary key={request.destination} request={request} resolution={destinationResolution(proximityResolution, request.destination)} disabled={busy} onChange={rule => updateCriteria({ ...c, proximity: joinDestinations(destinationRequests(c.proximity).map((r, i) => i === index ? rule : r)) })} onRemove={() => updateCriteria({ ...c, proximity: joinDestinations(destinationRequests(c.proximity).filter((_, i) => i !== index)) })} onChoose={place => updateCriteria({ ...c, proximity: joinDestinations(destinationRequests(c.proximity).map((r, i) => i === index ? { ...r, destination: `${place.name} at ${place.address}`, kind: 'specific' } : r)) })} onClarify={value => updateCriteria({ ...c, proximity: joinDestinations(destinationRequests(c.proximity).map((r, i) => i === index ? { ...r, destination: value } : r)) })} onRetry={() => void send('Refresh recommendations using my updated preferences')}/>)}
+        <section aria-label="Search preferences summary" className="space-y-2 border-y border-border py-3 text-sm">
+          <p><span className="font-semibold">Apartment preferences: </span>{[c.beds !== null ? c.beds === 0 ? 'Studio' : `${c.beds} bedrooms` : '', c.pet === 'any' ? '' : c.pet === 'cats' ? 'Cats allowed' : c.pet === 'dogs' ? 'Dogs allowed' : 'Pets allowed', c.parking ? 'Parking' : '', ...c.amenities].filter(Boolean).join(' · ') || 'No specific requirements'}</p>
+          {c.proximity && <div className="flex items-start justify-between gap-3"><p><span className="font-semibold">Nearby places: </span>{destinationRequests(c.proximity).map(r => r.destination).join(' · ')}</p><Button variant="ghost" size="sm" disabled={busy} aria-expanded={editingPlaces} onClick={() => setEditingPlaces(!editingPlaces)}>Edit</Button></div>}
+          <p><span className="font-semibold">Budget: </span>{c.budget === null ? 'No maximum' : `${money(c.budget)} / month · ${chat.preferences.budgetConfirmed ? c.budgetBasis === 'rent' ? 'Base rent only' : 'Estimated total monthly cost, including fees' : 'Budget basis needs confirmation'}`}</p>
+          {c.budget !== null && c.budgetBasis === 'total' && <p className="text-xs text-muted-foreground">Includes listed recurring fees and utility/insurance estimates. Missing costs remain unconfirmed; totals may increase.</p>}
+        </section>
+        {latestResult && destinationRequests(c.proximity).filter(request => editingPlaces || (pending === 'none' && unresolvedPlace?.status === 'ambiguous' && unresolvedPlace.destination === request.destination)).map(request => { const index = destinationRequests(c.proximity).findIndex(r => r.destination === request.destination); return <ProximitySearchSummary key={request.destination} request={request} resolution={destinationResolution(proximityResolution, request.destination)} disabled={busy} onChange={rule => updateCriteria({ ...c, proximity: joinDestinations(destinationRequests(c.proximity).map((r, i) => i === index ? rule : r)) })} onRemove={() => updateCriteria({ ...c, proximity: joinDestinations(destinationRequests(c.proximity).filter((_, i) => i !== index)) })} onChoose={place => updateCriteria({ ...c, proximity: joinDestinations(destinationRequests(c.proximity).map((r, i) => i === index ? { ...r, destination: `${place.name} at ${place.address}`, kind: 'specific' } : r)) })} onClarify={value => updateCriteria({ ...c, proximity: joinDestinations(destinationRequests(c.proximity).map((r, i) => i === index ? { ...r, destination: value, kind: 'auto' } : r)) })} onRetry={() => void send('Refresh recommendations using my updated preferences')}/>; })}
         {(chat.error || chat.storageError) && <p role="alert" className="text-sm text-concern">{chat.error || chat.storageError}{chat.error && <Button variant="ghost" size="sm" onClick={chat.retry}><RotateCcw className="size-4"/>Retry</Button>}</p>}
         {editing && <section aria-label="Additional filters" className="space-y-3 border-y border-border py-3"><EssentialFilters disabled={busy} value={{ location: c.location, budget: c.budget, beds: c.beds, pet: c.pet }} onChange={value => updateCriteria({ ...c, ...value, confirmedPetsOnly: value.pet === 'any' ? false : c.confirmedPetsOnly })}/><div className="flex flex-wrap items-end gap-3"><Field label="Budget basis"><Select aria-label="Budget basis" value={c.budgetBasis} onChange={e => { chat.setPreferences({ ...chat.preferences, budgetConfirmed: true }); updateCriteria({ ...c, budgetBasis: e.target.value === 'rent' ? 'rent' : 'total' }); }}><option value="total">Estimated monthly total</option><option value="rent">Base rent only</option></Select></Field><label className="pb-2 text-sm"><input type="checkbox" checked={c.parking} onChange={e => updateCriteria({ ...c, parking: e.target.checked })}/> Parking</label></div></section>}
         <SearchPriorityRow criteria={c} disabled={busy} onChange={updateCriteria}/>

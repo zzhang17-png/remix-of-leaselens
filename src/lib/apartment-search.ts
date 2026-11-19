@@ -119,7 +119,7 @@ export function searchApartments(
     const policy = unit.petPolicy.toLowerCase();
     if (criteria.pet !== "any") {
       if (!policy.trim() || /unknown|not listed|needs confirmation/.test(policy)) {
-        unknowns.push("Pet eligibility and restrictions need confirmation");
+        unknowns.push("Pet policy needs confirmation.");
         if (criteria.confirmedPetsOnly) violations.push("Pet eligibility not confirmed");
       } else if (criteria.pet === "dogs" && /cats only|no dogs/.test(policy))
         violations.push("Dogs not permitted");

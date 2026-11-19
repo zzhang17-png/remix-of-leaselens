@@ -13,6 +13,29 @@ if (!first || first.latitude === undefined || first.longitude === undefined) thr
 const origin = { latitude: first.latitude, longitude: first.longitude };
 const resolution = (destination: string, offset: number): ProximityResolution => ({ destination, status: 'resolved', location: '', areaLabel: 'DTLA', message: 'Coordinate test evidence', candidates: [], branches: [{ id: destination, name: destination, address: 'Test coordinate', ...origin, latitude: origin.latitude + offset }] });
 describe('all-destination search', () => {
+  it('does not turn a pet-friendly café into an apartment pet requirement', () => {
+    const c = conversationalTurn('near a pet-friendly café', emptyCriteria, emptyConversation, emptyCriteria).criteria;
+    expect(c.pet).toBe('any');
+    expect(destinationRequests(c.proximity).map(r => r.destination)).toEqual(['pet-friendly café']);
+  });
+  it('separates trailing apartment requirements from places', () => {
+    const c = conversationalTurn('an apartment near Whole Foods and pet-friendly and two bedrooms and parking', emptyCriteria, emptyConversation, emptyCriteria).criteria;
+    expect(c.pet).toBe('pet-friendly'); expect(c.beds).toBe(2); expect(c.parking).toBe(true);
+    expect(destinationRequests(c.proximity).map(r => r.destination)).toEqual(['Whole Foods']);
+  });
+  it('keeps both destinations and all apartment filters when answering budget clarification', () => {
+    const initial = conversationalTurn('a pet-friendly, two-bedroom apartment under $2,500 near Whole Foods and a church', emptyCriteria, emptyConversation, emptyCriteria);
+    expect(initial.preferences.pending).toBe('budget');
+    const next = conversationalTurn('Not sure yet', initial.criteria, initial.preferences, emptyCriteria);
+    expect(next.criteria.budget).toBe(2500); expect(next.criteria.budgetBasis).toBe('total');
+    expect(next.criteria.pet).toBe('pet-friendly'); expect(next.criteria.beds).toBe(2);
+    expect(destinationRequests(next.criteria.proximity).map(r => r.destination)).toEqual(['Whole Foods', 'church']);
+  });
+  it('leaves missing pet policy unconfirmed without a pet-friendly reason', () => {
+    const outcome = searchApartments([{ ...first, petPolicy: '' }], { ...emptyCriteria, pet: 'pet-friendly' });
+    expect(outcome.matches[0]?.unknowns).toContain('Pet policy needs confirmation.');
+    expect(outcome.matches[0]?.reasons.some(r => /^Pet policy:/.test(r))).toBe(false);
+  });
   it('extracts apartment requirements and every place in the same query', () => {
     const c = conversationalTurn('A pet-friendly, two-bedroom apartment near Whole Foods and a church.', emptyCriteria, emptyConversation, emptyCriteria).criteria;
     expect(c.beds).toBe(2); expect(c.pet).toBe('pet-friendly');

@@ -46,18 +46,32 @@ export function assessDestinations(unit: Unit, request: ProximityRequest, resolu
   return known && 'branch' in known && 'distanceMi' in known ? { ...known, status, label, assessments } : { status: 'unknown', label, assessments };
 }
 
-/** Grammar, not a business catalogue: every captured phrase is sent to dynamic Places lookup. */
+const apartmentRequirement = /^(?:pet[- ]friendly|pets? allowed|cats? allowed|dogs? allowed|(?:\d+|one|two|three)[- ]?(?:bedrooms?|beds?)|parking|in[- ]unit (?:laundry|washer|dryer)|balcony|air conditioning)(?:\s+apartments?)?$/i;
+const nearbyClause = /\b(?:near|close\s+to|closer\s+to|closest\s+to|nearest\s+to|within\s+(?:\d+(?:\.\d+)?|half(?:\s+a)?)\s*(?:miles?|mi|km|kilometers?|minutes?|mins?)\s+(?:(?:walking|driving|by transit|biking)\s+)?of)\s+(.+)/i;
+const clauseBoundary = /\s+(?:with|under|within|for under|including|based on|that fits|in\s+(?:dtla|downtown\s+(?:la|los angeles)|little tokyo|arts district|south park|financial district))\b/i;
+const cleanRequirement = (phrase: string) => phrase.replace(/^(?:a|an|the)\s+/i, '').replace(/[.!?,]+$/, '').trim();
+
+/** Destination modifiers belong to the place, not the apartment (e.g. pet-friendly café). */
+export function apartmentRequirementText(text: string) {
+  const match = text.match(nearbyClause);
+  if (!match || match.index === undefined) return text;
+  const tail = match[1] ?? '';
+  const clause = tail.split(clauseBoundary)[0] ?? '';
+  const requirements = clause.split(/\s*(?:\band\b|\bas well as\b|\bplus\b|,)\s*/i).map(cleanRequirement).filter(p => apartmentRequirement.test(p));
+  const start = match.index + match[0].length - tail.length;
+  return `${text.slice(0, match.index)} ${requirements.join(' and ')} ${text.slice(start + clause.length)}`;
+}
+
+/** Capture places only in explicit nearby clauses; bare apartment features never become Places queries. */
 export function extractDestinations(text: string, current: ProximityRequest | null): ProximityRequest | null {
   const old = destinationRequests(current);
-  const boundary = /\s+(?:with|under|within|for under|including|based on|that fits|in\s+(?:dtla|downtown\s+(?:la|los angeles)|little tokyo|arts district|south park|financial district))\b/i;
-  const matcher = /\b(?:near|close\s+to|closer\s+to|closest\s+to|nearest\s+to|within\s+(?:\d+(?:\.\d+)?|half(?:\s+a)?)\s*(?:miles?|mi|km|kilometers?|minutes?|mins?)\s+(?:(?:walking|driving|by transit|biking)\s+)?of)\s+(.+)/i;
-  const match = text.match(matcher);
+  const match = text.match(nearbyClause);
   const distance = text.match(/\b(?:within|radius(?:\s+of)?|under)\s+(\d+(?:\.\d+)?|half(?:\s+a)?)\s*(miles?|mi\b|km\b|kilometers?)/i);
   const radius = distance ? (/half/i.test(distance[1] ?? '') ? .5 : Number(distance[1])) * (/^k/i.test(distance[2] ?? '') ? .621371 : 1) : undefined;
   const minutes = text.match(/(?:within|under|less than)\s+(\d+)\s*(?:minutes?|mins?)\b/i);
   const travelMode = /walk(?:ing)?/i.test(text) ? 'WALK' : /driv(?:e|ing)/i.test(text) ? 'DRIVE' : /transit|metro ride/i.test(text) ? 'TRANSIT' : /bik(?:e|ing)|cycl/i.test(text) ? 'BICYCLE' : undefined;
   if (!match) return joinDestinations(old.map(rule => ({ ...rule, ...(radius !== undefined ? { radiusMi: radius, mode: 'near' as const } : {}), ...(minutes ? { maxMinutes: Number(minutes[1]), travelMode } : {}) })));
-  const clause = ((match[1] ?? '').split(boundary)[0] ?? '').replace(/[.!?]+$/, '').trim();
+  const clause = ((match[1] ?? '').split(clauseBoundary)[0] ?? '').replace(/[.!?]+$/, '').trim();
   const phrases = clause.split(/\s*(?:\band\b|\bas well as\b|\bplus\b)\s*/i).flatMap(part => {
     const clean = part.replace(/[,\s]+$/, '').trim();
     // A comma-delimited full address stays intact even when another destination follows it.
@@ -66,7 +80,7 @@ export function extractDestinations(text: string, current: ProximityRequest | nu
   let next = old.length && !/\b(?:instead|replace|new search|start over)\b/i.test(text) ? [...old] : [];
   for (const phrase of phrases) {
     const destination = phrase.replace(/^(?:near|close to)\s+/i, '').replace(/^(?:a|an|the)\s+/i, '').replace(/^my office at\s+/i, '').trim();
-    if (!destination) continue;
+    if (!destination || apartmentRequirement.test(destination)) continue;
     const key = destinationKey(destination);
     const existing = old.find(r => destinationKey(r.destination) === key);
     const kind = /^\d+\s|\bat\s+\d+/i.test(destination) ? 'specific' : /^(?:a|an)\s/i.test(phrase) ? 'multiple' : existing?.kind;

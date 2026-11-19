@@ -105,7 +105,7 @@ describe("deterministic apartment requirements", () => {
       criteriaSchema.parse({ pet: "cats" }),
     );
     expect(result.matches[0]?.unknowns).toContain(
-      "Pet eligibility and restrictions need confirmation",
+      "Pet policy needs confirmation.",
     );
   });
   it("excludes cats when a property definitively allows only dogs", () => {

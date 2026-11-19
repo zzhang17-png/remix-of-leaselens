@@ -3,7 +3,7 @@ import { searchApartments, type SearchCriteria } from './apartment-search';
 import { money } from './cost';
 import type { CostAssumptions, SunScenario, Unit } from './types';
 import { amenityPatterns, amenityEvidence } from './search-amenities';
-import { extractDestinations, compareProximity } from './multi-proximity';
+import { extractDestinations, compareProximity, apartmentRequirementText } from './multi-proximity';
 import { type ProximityResolution } from './search-proximity';
 import { priorityItems, priorityEvidence, requiredCriteria } from './search-priorities';
 
@@ -73,6 +73,7 @@ export function personalizedSearch(source: Unit[], c: SearchCriteria, p: Convers
 
 export function conversationalTurn(text: string, current: SearchCriteria, previous: ConversationPreferences, profile: SearchCriteria) {
   const t = text.toLowerCase();
+  const apartmentText = apartmentRequirementText(t);
   const dtlaDemo = /downtown (?:la|los angeles)|dtla/i.test(t) && /fits my lifestyle and budget/i.test(t);
   let c: SearchCriteria = { ...(/match.*profile|current profile|based on my profile/i.test(t) || dtlaDemo ? profile : current) };
   const p = { ...previous, low: [...previous.low] };
@@ -119,15 +120,14 @@ export function conversationalTurn(text: string, current: SearchCriteria, previo
   if (/quiet/.test(t)) { c.priorities = [...new Set([...c.priorities, 'quiet' as const])]; if (/must|need|really|looking for|somewhere quiet/.test(t)) p.quietRequired = true; }
   const duration = t.match(/(?:under|within|less than)\s+(\d+)\s*(?:minutes|min)/);
   if (duration && /commute|campus|usc/i.test(t + c.location)) c.lifestyle = [...new Set([...c.lifestyle.filter(x => !/Requested commute/.test(x)), `Requested commute under ${duration[1]} minutes · unverified`])];
-  if (/pet.friendly|\bcats?\b|\bdogs?\b/.test(t)) c.pet = /\bcats?\b/.test(t) ? 'cats' : /\bdogs?\b/.test(t) ? 'dogs' : 'pet-friendly';
-  if (/parking/.test(t)) c.parking = !/no parking|don.t need parking/.test(t);
+  if (/pet.friendly|pets? allowed|\bcats?\b|\bdogs?\b/.test(apartmentText)) c.pet = /\bcats?\b/.test(apartmentText) ? 'cats' : /\bdogs?\b/.test(apartmentText) ? 'dogs' : 'pet-friendly';
+  if (/parking/.test(apartmentText)) c.parking = !/no parking|don.t need parking/.test(apartmentText);
   if (/(?:remove|drop|no|without) (?:the )?(?:budget|budget limit)|no max(?:imum)? budget/.test(t)) c.budget = null;
   if (/(?:remove|drop|any|no preference for) (?:the )?(?:location|neighborhood)|anywhere/.test(t)) { c.location = ''; c.proximity = null; c.lifestyle = c.lifestyle.filter(x => !/USC|commute/i.test(x)); }
   if (/(?:remove|drop|no need for|don't need|do not need) (?:the )?(?:proximity|distance|nearby|near .+)/.test(t)) { c.proximity = null; if (/USC/i.test(c.location)) c.location = ''; }
   if (/(?:remove|drop|any) (?:the )?bedrooms?|any bedroom count/.test(t)) c.beds = null;
   if (/(?:remove|drop|no|any) (?:the )?pet (?:preference|requirement)|no pets? preference/.test(t)) { c.pet = 'any'; c.confirmedPetsOnly = false; }
   for (const { pattern, name } of amenityPatterns) {
-    const apartmentText = t.replace(/\b(?:near|close to|closer to|closest to|nearest to)\s+[^.!]*?(?=\bwith\b|\bbased on\b|[.!]|$)/g, ' ');
     const keyword = apartmentText.match(pattern)?.[0];
     if (!keyword) continue;
     const clause = t.split(/\bbut\b|[.!]/).find(part => part.includes(keyword)) ?? t;

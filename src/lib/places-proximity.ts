@@ -71,9 +71,11 @@ export function resolvePlacesPayload(payload: unknown, input: PlacesProximityInp
   const requested = input.request.destination.toLowerCase().replace(/[^a-z0-9]/g, '');
   const named = branches.filter(b => b.name.toLowerCase().replace(/[^a-z0-9]/g, '').includes(requested));
   const names = new Set(named.map(b => b.name.toLowerCase().replace(/[^a-z0-9]/g, '')));
-  const typeMatch = (parsed.data.places ?? []).some(p => p.types?.some(type => type.replaceAll('_', '').includes(requested)));
+  const category = /^(?:parks?|church(?:es)?|caf[eé]s?|restaurants?|pharmac(?:y|ies)|grocery stores?|supermarkets?|gyms?|ice cream shops?|metro stations?)$/i.test(input.request.destination);
+  const chain = /^(?:whole\s*foods(?:\s+market)?|vons|ralphs|trader joe'?s|target|costco|starbucks|cvs|walgreens)$/i.test(input.request.destination);
+  const typeMatch = (parsed.data.places ?? []).some(p => p.types?.some(type => type.replaceAll('_', '').includes(requested.replace(/s$/, ''))));
   const specific = input.request.kind === 'specific' || isSpecificDestination(input.request.destination);
-  const ambiguousName = !specific && input.request.kind !== 'multiple' && !typeMatch && branches.length > 1 && (named.length === 0 || names.size > 1);
+  const ambiguousName = !specific && input.request.kind !== 'multiple' && !category && !chain && !typeMatch && branches.length > 1 && (named.length === 0 || names.size > 1);
   if (ambiguousName) return { ...base, status: 'ambiguous', branches: [], candidates: branches.slice(0, 5), message: `Several places could mean “${input.request.destination}”. Choose an exact destination, or clarify that any matching branch or category is acceptable.` };
   if (specific) {
     const streetNumber = input.request.destination.match(/\b(\d{1,6})\s+\S+/)?.[1];
