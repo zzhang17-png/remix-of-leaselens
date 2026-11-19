@@ -10,6 +10,7 @@ const tabs = [
   {to: "/", label: "Discover", icon: "M3 11l9-7 9 7v9H14v-6h-4v6H3z"},
   {to: "/saved", label: "Saved", icon: "M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"},
   {to: "/compare", label: "Compare", icon: "M4 6h7M4 12h7M4 18h7M17 4v16M14 8l3-3 3 3"},
+  {to: "/community", label: "Community", icon: "M3 21v-2a5 5 0 0 1 5-5h2M14 14h2a5 5 0 0 1 5 5v2M11 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M21 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0"},
   {to: "/profile", label: "Profile", icon: "M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0"},
 ] as const;
 
@@ -81,12 +82,12 @@ export function Shell({ children }: { children: ReactNode }) {
                 </Link>
               ))}
               <ProfileMenu/>
-              <details className="relative"><summary className={cn("flex min-h-10 cursor-pointer items-center justify-center rounded-lg px-3 py-2 text-sm font-medium", ["/my-space","/community","/verification","/problem"].includes(pathname) ? "bg-secondary text-secondary-foreground" : "text-muted-foreground hover:bg-secondary/60")}>More</summary><div className="absolute right-0 top-full z-40 grid w-48 gap-1 rounded-lg border border-border bg-card p-2 shadow-[var(--shadow-float)]"><Link to="/my-space" className="px-3 py-2 text-sm">My Space</Link><Link to="/community" className="px-3 py-2 text-sm">Community</Link><Link to="/verification" className="px-3 py-2 text-sm">Verification</Link><Link to="/problem" className="px-3 py-2 text-sm">The Problem</Link></div></details>
+              <details className="relative"><summary className={cn("flex min-h-10 cursor-pointer items-center justify-center rounded-lg px-3 py-2 text-sm font-medium", ["/verification","/problem"].includes(pathname) ? "bg-secondary text-secondary-foreground" : "text-muted-foreground hover:bg-secondary/60")}>More</summary><div className="absolute right-0 top-full z-40 grid w-48 gap-1 rounded-lg border border-border bg-card p-2 shadow-[var(--shadow-float)]"><Link to="/verification" className="px-3 py-2 text-sm">Verification</Link><Link to="/problem" className="px-3 py-2 text-sm">The Problem</Link></div></details>
               <Link to="/leasing-insights" className="inline-flex min-h-10 items-center justify-center rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground data-[status=active]:bg-secondary data-[status=active]:text-secondary-foreground">Leasing Insights</Link>
             </nav>
           </div>
           <div className="flex items-center gap-2">
-            <details className="relative xl:hidden"><summary className={cn("flex min-h-10 cursor-pointer items-center rounded-lg px-2 text-xs font-medium", ["/my-space","/community","/verification","/problem"].includes(pathname) ? "bg-secondary text-secondary-foreground" : "text-muted-foreground")}>More</summary><div className="absolute right-0 top-full z-40 grid w-48 gap-1 rounded-lg border border-border bg-card p-2 shadow-[var(--shadow-float)]"><Link to="/my-space" className="px-3 py-2 text-sm">My Space</Link><Link to="/community" className="px-3 py-2 text-sm">Community</Link><Link to="/verification" className="px-3 py-2 text-sm">Verification</Link><Link to="/problem" className="px-3 py-2 text-sm">The Problem</Link></div></details>
+            <details className="relative xl:hidden"><summary className={cn("flex min-h-10 cursor-pointer items-center rounded-lg px-2 text-xs font-medium", ["/verification","/problem"].includes(pathname) ? "bg-secondary text-secondary-foreground" : "text-muted-foreground")}>More</summary><div className="absolute right-0 top-full z-40 grid w-48 gap-1 rounded-lg border border-border bg-card p-2 shadow-[var(--shadow-float)]"><Link to="/verification" className="px-3 py-2 text-sm">Verification</Link><Link to="/problem" className="px-3 py-2 text-sm">The Problem</Link></div></details>
             <Link to="/leasing-insights" className="rounded-lg px-2 py-2 text-xs font-medium text-muted-foreground data-[status=active]:bg-secondary data-[status=active]:text-secondary-foreground xl:hidden">Leasing Insights</Link>
             <span className="hidden sm:inline-flex rounded-full border border-border bg-card px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
               {pathname === '/real-listings' ? 'User-supplied data' : pathname === '/gmail-extension' ? 'Gmail Companion' : 'Demo data'}
@@ -101,7 +102,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
       <main className="px-4 py-5">{children}</main>
 
-      <nav className="bottom-nav xl:hidden fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-border bg-card">
+      <nav className="bottom-nav xl:hidden fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-border bg-card">
         {tabs.filter(t => t.to !== '/profile').map((t) => (
           <Link
             key={t.to}

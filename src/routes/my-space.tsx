@@ -8,17 +8,19 @@ import { Button, Empty, Field, Input, Pill, Select, Textarea, Toggle } from "@/c
 import { Dialog } from "@/components/Shell";
 import { NotInterestedDialog } from "./unit.$unitId";
 import type { ChecklistStatus, SavedStatus } from "@/lib/types";
+import { profileSectionsSchema, profileSection } from '@/lib/profile-sections';
 
 export const Route = createFileRoute("/my-space")({
+  validateSearch: (search: Record<string, unknown>) => profileSectionsSchema.parse(search),
   head: () => ({
     meta: [
-      { title: "My Space — Lease Lens" },
+      { title: "Profile preferences, tours & notes — Lease Lens" },
       {
         name: "description",
         content:
           "Your saved units, tour notes, checklists, concerns and search preferences in the Lease Lens demo.",
       },
-      { property: "og:title", content: "My Space — Lease Lens" },
+      { property: "og:title", content: "Profile preferences, tours & notes — Lease Lens" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       {
@@ -34,20 +36,22 @@ export const Route = createFileRoute("/my-space")({
 const TABS = ["Saved", "Tours & Notes", "Preferences"] as const;
 
 function MySpace() {
-  const [tab, setTab] = useState<(typeof TABS)[number]>("Saved");
+  const { section } = Route.useSearch();
+  const tab = profileSection(section);
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-semibold">My Space</h1>
+      <Link to="/profile" className="text-sm text-muted-foreground">← Profile</Link>
+      <h1 className="text-2xl font-semibold">{tab}</h1>
       <div className="flex flex-wrap gap-2">
         {TABS.map((t) => (
-          <Button
+          <Link
             key={t}
-            size="sm"
-            variant={tab === t ? "secondary" : "outline"}
-            onClick={() => setTab(t)}
+            to={t === 'Saved' ? '/saved' : '/my-space'}
+            search={t === 'Saved' ? {} : { section: t === 'Preferences' ? 'preferences' : 'tours' }}
+            className={`inline-flex min-h-8 items-center rounded-lg border px-3 text-sm ${tab === t ? 'border-transparent bg-secondary text-secondary-foreground' : 'border-border bg-card'}`}
           >
             {t}
-          </Button>
+          </Link>
         ))}
       </div>
       {tab === "Saved" ? <SavedTab /> : null}

@@ -8,7 +8,7 @@ export function ProfileMenu({ mobile = false }: { mobile?: boolean }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const { pathname } = useLocation();
-  const active = ['/profile', '/demo-mail', '/demo-calendar'].includes(pathname);
+  const active = ['/profile', '/demo-mail', '/demo-calendar', '/my-space'].includes(pathname);
   useEffect(() => { setOpen(false); }, [pathname]);
   useEffect(() => {
     if (!open) return;
@@ -26,6 +26,8 @@ export function ProfileMenu({ mobile = false }: { mobile?: boolean }) {
       <Link to="/profile" onClick={() => setOpen(false)} className="rounded-lg px-3 py-2 text-sm hover:bg-secondary focus-visible:bg-secondary">My Profile</Link>
       <Link to="/demo-mail" onClick={() => setOpen(false)} className="rounded-lg px-3 py-2 text-sm hover:bg-secondary focus-visible:bg-secondary">Mail</Link>
       <Link to="/demo-calendar" onClick={() => setOpen(false)} className="rounded-lg px-3 py-2 text-sm hover:bg-secondary focus-visible:bg-secondary">Calendar</Link>
+      <Link to="/my-space" search={{ section: 'preferences' }} onClick={() => setOpen(false)} className="rounded-lg px-3 py-2 text-sm hover:bg-secondary focus-visible:bg-secondary">Preferences</Link>
+      <Link to="/my-space" search={{ section: 'tours' }} onClick={() => setOpen(false)} className="rounded-lg px-3 py-2 text-sm hover:bg-secondary focus-visible:bg-secondary">Tours & Notes</Link>
     </nav>}
   </div>;
 }

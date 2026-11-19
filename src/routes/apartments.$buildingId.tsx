@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SafeImage } from "@/components/SafeImage";
-import { Heart } from "lucide-react";
+import { Heart, Mail } from "lucide-react";
 import { units, REAL_DATA_ENABLED } from "@/lib/data";
 import { groupUnitsByBuilding } from "@/lib/real-data/grouping";
 import { moneyOrNA } from "@/lib/cost";
@@ -83,6 +83,7 @@ function BuildingPage() {
                 Official property website
               </a>
             ) : null}
+            <div className="pt-3"><Link to="/demo-mail" search={{ unitId: rep.id }} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"><Mail className="size-4 shrink-0"/>Contact property with LeaseLens Mail</Link><p className="mt-1 text-xs text-muted-foreground">Inquiry for listed unit {rep.unit} · Review before sending</p></div>
           </div>
           <div className="space-y-2 text-right">
             <p className="text-xs text-muted-foreground">From</p>
@@ -172,6 +173,7 @@ function BuildingPage() {
                   <div><dt className="text-xs uppercase text-muted-foreground">Sunlight</dt><dd>{u.sunlightSummary}</dd></div>
                 </dl>
                 <div className="mt-4 flex flex-wrap gap-2">
+                  <Link to="/demo-mail" search={{ unitId: u.id }} className="inline-flex min-h-9 items-center gap-2 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground"><Mail className="size-4 shrink-0"/>Contact property with LeaseLens Mail</Link>
                   <Button size="sm" variant="outline" aria-pressed={isSaved(u.id)} onClick={() => toggleSave(u.id)}>
                     <Heart className="size-4" />
                     {isSaved(u.id) ? "Saved unit" : "Save unit"}

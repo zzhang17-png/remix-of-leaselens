@@ -62,7 +62,7 @@ function Community() {
           </p>
         </div>
         <Button
-          size="sm"
+          size="md"
           onClick={() => setComposing(true)}
           disabled={scope === "building" && !residentMode}
         >
