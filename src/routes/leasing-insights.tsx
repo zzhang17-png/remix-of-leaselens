@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ArrowRight, BarChart3, Eye, Users, CalendarCheck, Moon, Sparkles, Wallet, Armchair } from 'lucide-react';
 import { Select } from '@/components/ui';
 import { leasingProperties, leasingProperty } from '@/lib/leasing-insights';
+import { ProblemSection } from '@/components/ProblemSection';
 
 export const Route = createFileRoute('/leasing-insights')({
   head: () => ({ meta: [
@@ -50,5 +51,6 @@ function LeasingInsights() {
     <section className="border-y border-border py-4" aria-labelledby="journey-heading"><div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h2 id="journey-heading" className="text-base font-semibold">Renter Journey</h2><span className="text-[11px] text-muted-foreground">Illustrative journey counts</span></div><ol className="grid gap-3 sm:grid-cols-5">{journeyLabels.map((label, index) => <li key={label} className="relative min-w-0 sm:pr-4"><p className="text-xs text-muted-foreground">{label}</p><p className="mt-1 text-xl font-semibold tnum">{data.journey[index]?.toLocaleString('en-US')}</p><div className="mt-2 h-1 bg-secondary"><div className="h-full bg-primary" style={{ width: `${(data.journey[index] ?? 0) / data.views * 100}%` }}/></div>{index < 4 && <ArrowRight aria-hidden="true" className="absolute right-0 top-5 hidden size-3 text-muted-foreground sm:block"/>}</li>)}</ol></section>
     <div className="flex flex-wrap items-center justify-between gap-4"><div><h2 className="text-sm font-semibold">LeaseLens Pro for Leasing Teams</h2><p className="mt-1 max-w-2xl text-xs text-muted-foreground">Proposed subscription for aggregated renter insights, listing optimization, and conversion analytics.</p><p className="mt-1 max-w-2xl text-[11px] leading-relaxed text-muted-foreground">Initial hypothesis: leasing teams may pay for aggregated renter insights and conversion analytics.</p></div><span className="rounded-md border border-border bg-card px-3 py-2 text-xs text-muted-foreground">Business model to validate</span></div>
     <footer className="border-t border-border pt-3"><p className="text-xs font-medium text-primary">LeaseLens turns renter behavior into actionable leasing insights.</p><p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">Renter actions <ArrowRight className="size-3"/> Aggregated insights <ArrowRight className="size-3"/> Better listing decisions <ArrowRight className="size-3"/> Better leasing outcomes</p></footer>
+    <section id="why-leaselens" aria-labelledby="why-leaselens-heading" className="scroll-mt-32 border-t border-border pt-6"><h2 id="why-leaselens-heading" className="mb-5 text-2xl font-semibold">Why LeaseLens?</h2><ProblemSection/></section>
   </div>;
 }

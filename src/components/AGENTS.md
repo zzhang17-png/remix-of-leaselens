@@ -5,3 +5,4 @@
 - Share the compact search bar across Discover and results; isolate horizontal search-result cards from manual browsing cards, and reopen validated message snapshots through the root chat owner without clearing history.
 - Use Profile dropdown links to separate existing Mail and Calendar routes; preserve old tab URLs through redirects and unit-ID handoff without changing root tool state.
 - Profile dropdown exposes existing Preferences and Tours & Notes through validated section URLs on the legacy page; Saved shortcuts use the canonical saved route and existing root store.
+- Keep the account avatar at the header's right edge; personal Verification stays in its menu, while the unchanged problem narrative lives within Leasing Insights with a legacy URL redirect.
