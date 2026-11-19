@@ -1,5 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useMemo } from "react";
+import { ClientOnly, createFileRoute } from "@tanstack/react-router";
+import { lazy, Suspense, useMemo } from "react";
 import { LayoutGrid, List as ListIcon } from "lucide-react";
 import { units, REAL_DATA_ENABLED } from "@/lib/data";
 import { filterDiscoverUnits, REAL_PRICE_LIMITS } from "@/lib/discover-filter";
@@ -8,7 +8,6 @@ import { BuildingCard } from "@/components/BuildingCard";
 import { buildingUnitCountLabel, groupUnitsByBuilding } from "@/lib/real-data/grouping";
 import { computeCost, defaultAssumptions } from "@/lib/cost";
 import { useStore } from "@/lib/store";
-import { DemoMap } from "@/components/DemoMap";
 import { UnitCard } from "@/components/UnitCard";
 import { ApartmentSearchEntry } from "@/components/ApartmentSearchEntry";
 import { AmenityChecklist } from '@/components/AmenityChecklist';
@@ -17,6 +16,12 @@ import { useWorkspace } from "@/components/ApartmentWorkspace";
 import { LOCATION_OPTIONS, DTLA_LOCATION } from '@/lib/locations';
 
 import { Button, Field, Input, Pill, Select } from "@/components/ui";
+
+const GoogleApartmentMap = lazy(() => import("@/components/GoogleApartmentMap").then(module => ({ default: module.GoogleApartmentMap })));
+
+function MapLoading() {
+  return <section className="overflow-hidden rounded-lg border border-border"><div className="grid h-[470px] place-items-center bg-secondary/40 text-sm text-muted-foreground" role="status">Loading Google Maps…</div></section>;
+}
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -356,11 +361,13 @@ function Discover() {
             </div>
           )}
         </div>
-        <div className={view === "list" ? "hidden" : ""}>
-          <div>
-            <DemoMap visible={REAL_DATA_ENABLED ? buildingGroups.map((g) => g.representative) : results} selectedId={selected} onSelect={setSelected} zoom={discover.mapZoom} onZoom={(mapZoom)=>patchDiscover({mapZoom})} buildingMode={REAL_DATA_ENABLED} />
-          </div>
-        </div>
+        {view === "map" ? (
+          <ClientOnly fallback={<MapLoading />}>
+            <Suspense fallback={<MapLoading />}>
+              <GoogleApartmentMap groups={REAL_DATA_ENABLED ? buildingGroups : groupUnitsByBuilding(results)} selectedId={selected} onSelect={setSelected} buildingMode={REAL_DATA_ENABLED} />
+            </Suspense>
+          </ClientOnly>
+        ) : null}
       </div>
     </div>
   );
