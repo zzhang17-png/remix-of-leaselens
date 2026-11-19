@@ -27,7 +27,15 @@ export function TrueCost({ unit }: { unit: Unit }) {
   const privateCosts = usePrivateCosts();
   const a: CostAssumptions = state.costAssumptions[unit.id] ?? defaultAssumptions;
   const presentation = costPresentation(unit.cost, a);
-  const { cost, monthly: rows, upfront } = presentation;
+  const { cost, monthly: rows } = presentation;
+  const displayRows = [
+    rows.find(row => row.label === 'Base rent'),
+    rows.find(row => row.label === 'Required monthly fees'),
+    { label: 'Parking', value: a.parkingOn ? cost.parking : null, excluded: !a.parkingOn, unknown: a.parkingOn && rows.some(row => row.label === 'Parking rent' && row.value === null) },
+    { label: 'Pet rent', value: a.petOn ? cost.petRent : null, excluded: !a.petOn, unknown: a.petOn && rows.some(row => row.label === 'Pet rent' && row.value === null) },
+    rows.find(row => row.label === 'Utilities'),
+    rows.find(row => row.label === 'Insurance'),
+  ].filter(row => row !== undefined);
   const [editing, setEditing] = useState(false);
   const [savedQuestions, setSavedQuestions] = useState(false);
 
@@ -55,41 +63,39 @@ export function TrueCost({ unit }: { unit: Unit }) {
           <Toggle label="Include a pet" checked={a.petOn} onChange={(v) => set({ petOn: v })} />
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Stat label="Monthly cost" value={rows.some(row => row.value !== null) ? money(cost.monthlyTotal) : "Needs confirmation"}
-            note={`${presentation.monthlyLabel}${presentation.monthlyIncomplete ? ` · ${rows.filter(row => row.value === null).map(row => row.label).join(", ")} need confirmation` : ""}`} emphasis />
-          <Stat label="Due at move-in" value={presentation.moveInIncomplete ? "Needs confirmation" : money(presentation.moveInKnown)}
-            note="Includes first month's known payment and listed upfront charges; see breakdown." emphasis />
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <Stat label="Monthly total before concessions" value={money(cost.monthlyTotal)} emphasis />
+          <Stat label="Lease-average monthly cost" value={money(cost.leaseAverage, true)} note={cost.leaseMonths === 0 ? 'Lease term needs confirmation' : ''} emphasis />
+          <Stat label="Monthly payment after credits end" value={money(cost.afterCredits)} note={cost.totalCredits > 0 ? 'Credits apply to rent only' : 'No credits'} />
+          <Stat label="Move-in amount" value={money(cost.moveInTotal)}
+            note={`${money(cost.moveInRefundable)} refundable · ${money(cost.moveInNonRefundable)} nonrefundable · Excludes first month's rent`} />
         </div>
-        <details>
-          <summary className="cursor-pointer text-sm font-semibold">View cost breakdown</summary>
         <div className="overflow-hidden rounded-xl border border-border">
           <table className="w-full text-sm">
             <tbody>
-              {rows.map((r) => (
+              {displayRows.map((r) => (
                 <tr key={r.label} className="border-b border-border last:border-0">
-                  <td className="px-3 py-2">{r.label}</td>
+                  <td className="px-3 py-2">{r.label === 'Utilities' ? 'Estimated utilities' : r.label === 'Insurance' ? 'Renters insurance' : r.label}</td>
                   <td className="px-3 py-2 text-right tnum">
-                    {r.value === null ? (
-                      <span className="text-muted-foreground">Needs confirmation</span>
+                    {'excluded' in r && r.excluded ? (
+                      <span className="text-muted-foreground">Not included</span>
                     ) : (
-                      money(r.value)
+                      <>{money(r.value ?? 0)}{r.value === null || ('unknown' in r && r.unknown) ? <span aria-label="Needs confirmation">*</span> : null}</>
                     )}
                   </td>
                 </tr>
               ))}
               <tr className="bg-secondary/60 font-semibold">
-                <td className="px-3 py-2">{presentation.monthlyLabel}</td>
-                <td className="px-3 py-2 text-right tnum">{rows.some(row => row.value !== null) ? money(cost.monthlyTotal) : "Needs confirmation"}</td>
+                <td className="px-3 py-2">Regular monthly total</td>
+                <td className="px-3 py-2 text-right tnum">{money(cost.monthlyTotal)}</td>
               </tr>
-              <tr className="bg-secondary/40"><th colSpan={2} className="px-3 py-2 text-left">Upfront charges</th></tr>
-              <tr className="border-b border-border"><td className="px-3 py-2">First month's known payment</td><td className="px-3 py-2 text-right tnum">{rows.some(row => row.value !== null) ? money(cost.timeline[0]?.payment ?? cost.monthlyTotal) : "Needs confirmation"}</td></tr>
-              {upfront.map(row => <tr key={row.label} className="border-b border-border"><td className="px-3 py-2">{row.label}</td><td className="px-3 py-2 text-right tnum">{row.value === null ? "Needs confirmation" : money(row.value)}</td></tr>)}
             </tbody>
           </table>
         </div>
-
-        </details>
+        {cost.incomplete ? <p role="note" className="rounded-lg bg-concern/10 px-3 py-2 text-sm text-concern">
+          {cost.unknowns.join(', ')}: Needs confirmation. $0* represents an unpublished amount, not a confirmed zero charge. These totals include known amounts only, so this estimate is incomplete; move-in deposits also need confirmation when unlisted.
+        </p> : null}
+        {!a.petOn && (unit.cost.petRent === 'unknown') ? <p className="text-sm text-muted-foreground">Pet rent for this unit is not published — “Needs confirmation.”</p> : null}
         {presentation.questions.length > 0 ? <div className="flex flex-wrap items-center gap-3 text-sm">
           <span className="text-concern">{presentation.questions.length} {presentation.questions.length === 1 ? "cost" : "costs"} to confirm</span>
           <Button size="sm" variant="outline" disabled={privateCosts.busy || Boolean(renter.user && !privateCosts.ready)} onClick={async () => {
@@ -108,12 +114,6 @@ export function TrueCost({ unit }: { unit: Unit }) {
       </div>
 
       <MyCostEstimate unit={unit} parkingOn={a.parkingOn} petOn={a.petOn} />
-
-      {cost.totalCredits > 0 ? <div className="border-y border-border py-3">
-        <h3 className="font-semibold">Average monthly cost with discounts</h3>
-        <p className="mt-1 tnum">{money(cost.leaseAverage, true)}</p>
-        <p className="text-xs text-muted-foreground">Spreads {money(cost.totalCredits)} in rent discounts across the {cost.leaseMonths}-month lease term. Includes known monthly costs only, not deposits.{presentation.monthlyIncomplete ? " Other costs need confirmation." : ""}</p>
-      </div> : null}
 
       {presentation.varies ? <div className="surface p-4">
         <h3 className="font-semibold">Monthly payment timeline</h3>
