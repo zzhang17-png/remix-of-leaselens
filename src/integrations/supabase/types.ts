@@ -119,6 +119,27 @@ export type Database = {
         }
         Relationships: []
       }
+      unit_cost_notebooks: {
+        Row: {
+          notebook: Json
+          owner_id: string
+          unit_id: string
+          updated_at: string
+        }
+        Insert: {
+          notebook?: Json
+          owner_id: string
+          unit_id: string
+          updated_at?: string
+        }
+        Update: {
+          notebook?: Json
+          owner_id?: string
+          unit_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

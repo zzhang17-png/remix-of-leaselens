@@ -6,6 +6,10 @@ import { Button, Field, Input, Pill, Toggle } from "./ui";
 import { Link } from "@tanstack/react-router";
 import { useDemoTools } from "./DemoToolsProvider";
 import { addCostQuestions, costPresentation } from "@/lib/cost-verification";
+import { useRenter } from './RenterProvider';
+import { usePrivateCosts } from './PrivateCostProvider';
+import { mergeCostQuestions, missingCostQuestions } from '@/lib/private-cost';
+import { MyCostEstimate } from './MyCostEstimate';
 
 const OVERRIDE_FIELDS = [
   { key: "rent", label: "Base rent" },
@@ -19,6 +23,8 @@ const OVERRIDE_FIELDS = [
 export function TrueCost({ unit }: { unit: Unit }) {
   const { state, setAssumptions } = useStore();
   const tools = useDemoTools();
+  const renter = useRenter();
+  const privateCosts = usePrivateCosts();
   const a: CostAssumptions = state.costAssumptions[unit.id] ?? defaultAssumptions;
   const presentation = costPresentation(unit.cost, a);
   const { cost, monthly: rows, upfront } = presentation;
@@ -86,14 +92,22 @@ export function TrueCost({ unit }: { unit: Unit }) {
         </details>
         {presentation.questions.length > 0 ? <div className="flex flex-wrap items-center gap-3 text-sm">
           <span className="text-concern">{presentation.questions.length} {presentation.questions.length === 1 ? "cost" : "costs"} to confirm</span>
-          <Button size="sm" variant="outline" onClick={() => {
-            tools.setState(current => addCostQuestions(current, unit.id, presentation.questions));
-            setSavedQuestions(true);
+          <Button size="sm" variant="outline" disabled={privateCosts.busy || Boolean(renter.user && !privateCosts.ready)} onClick={async () => {
+            if (renter.user) {
+              const ok = await privateCosts.update(unit.id, n => mergeCostQuestions(n, missingCostQuestions(unit.cost, a.parkingOn, a.petOn)));
+              if (ok) setSavedQuestions(true);
+            } else {
+              tools.setState(current => addCostQuestions(current, unit.id, presentation.questions));
+              setSavedQuestions(true);
+            }
           }}>Add all to Verification</Button>
           {savedQuestions ? <Link to="/verification" search={{ unitId: unit.id }} className="text-primary">View Verification</Link> : null}
           {savedQuestions ? <span role="status" className="text-xs text-muted-foreground">Questions saved; duplicates skipped.</span> : null}
         </div> : null}
+        {privateCosts.error ? <p role="alert" className="text-sm text-concern">{privateCosts.error}</p> : null}
       </div>
+
+      <MyCostEstimate unit={unit} parkingOn={a.parkingOn} petOn={a.petOn} />
 
       {cost.totalCredits > 0 ? <div className="border-y border-border py-3">
         <h3 className="font-semibold">Average monthly cost with discounts</h3>
