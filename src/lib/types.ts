@@ -54,7 +54,10 @@ export interface UnitPhoto {
   permission: "granted" | "unknown" | "denied";
 }
 
+export type FurnitureStatus = 'Furnished' | 'Unfurnished' | 'Partially Furnished' | 'Not Specified';
+
 export interface Unit {
+  furnitureStatus?: FurnitureStatus | null;
   id: string;
   building: string;
   unit: string;

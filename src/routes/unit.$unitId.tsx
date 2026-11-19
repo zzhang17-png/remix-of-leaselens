@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 import { useDemoTools } from "@/components/DemoToolsProvider";
 import { verificationStatus } from "@/lib/mock-tools";
 import { coverImageFor } from "@/lib/real-data/cover-images";
+import { furnitureStatus } from '@/lib/furniture-status';
 
 import { UNIT_SECTIONS as SECTIONS } from '@/lib/unit-sections';
 
@@ -220,6 +221,7 @@ function Overview({ unitId, onConcern }: { unitId: string; onConcern: () => void
       <div className="surface p-4">
         <h2 className="font-semibold">This unit</h2>
         <dl className="mt-2 space-y-2 text-sm">
+          <Row label="Furniture status" value={furnitureStatus(unit)} source={furnitureStatus(unit) === 'Not Specified' ? 'Not yet verified' : 'Property-provided'} />
           <Row label="Features" value={unit.features.join(", ")} source="Property-provided" />
           <Row label="Availability" value={unit.availability} source="Property-provided" />
           <Row

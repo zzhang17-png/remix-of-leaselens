@@ -10,6 +10,7 @@ import { DesktopApartmentSearch } from "./DesktopApartmentSearch";
 import { useRenter } from './RenterProvider';
 import { onboardingLocation } from '@/lib/locations';
 import { REAL_DATA_ENABLED } from '@/lib/data';
+import { PREFERENCES_CLEARED_EVENT } from '@/lib/privacy-data';
 
 interface WorkspaceContext {
   chat: ReturnType<typeof useApartmentChat>;
@@ -53,6 +54,13 @@ export function ApartmentWorkspaceProvider({ children }: { children: ReactNode }
   }, []);
   const ids = useRef(units.map((u) => u.id));
   const chat = useApartmentChat(() => ids.current);
+  useEffect(() => {
+    const clear = () => setDiscover(defaultDiscoverState);
+    const remote = (event: StorageEvent) => { if(event.key === 'lease-lens-discover-location-v1' && event.newValue === null) clear(); };
+    window.addEventListener(PREFERENCES_CLEARED_EVENT, clear);
+    window.addEventListener('storage', remote);
+    return () => { window.removeEventListener(PREFERENCES_CLEARED_EVENT, clear); window.removeEventListener('storage', remote); };
+  }, []);
   ids.current = searchApartments(
     units,
     chat.criteria,

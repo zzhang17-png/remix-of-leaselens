@@ -8,6 +8,7 @@ import { useStore } from "@/lib/store";
 import { Button, Pill, SourceTag } from "@/components/ui";
 import type { Unit } from "@/lib/types";
 import { coverImageFor } from "@/lib/real-data/cover-images";
+import { furnitureStatus } from '@/lib/furniture-status';
 
 export const Route = createFileRoute("/apartments/$buildingId")({
   head: ({ params }) => {
@@ -160,6 +161,7 @@ function BuildingPage() {
                   </span>
                 </summary>
                 <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
+                  <div><dt className="text-xs uppercase text-muted-foreground">Furniture status</dt><dd>{furnitureStatus(u)}</dd></div>
                   <div><dt className="text-xs uppercase text-muted-foreground">Price basis</dt><dd>{notListed(u.priceBasis)}</dd></div>
                   <div><dt className="text-xs uppercase text-muted-foreground">Floor</dt><dd>{notListed(u.floor)}</dd></div>
                   <div><dt className="text-xs uppercase text-muted-foreground">Lease term</dt><dd>{u.cost.leaseMonths === null ? "Not listed" : `${u.cost.leaseMonths} months`}</dd></div>

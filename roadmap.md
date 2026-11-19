@@ -1,4 +1,7 @@
 # Lease Lens AI discovery
+- [ ] Recover scoped Profile privacy controls from both historical implementations and verify preservation of unrelated state.
+- [ ] Recover grounded privacy-question AI independently of apartment chat and verify its answers and failure handling.
+- [ ] Recover explicit furniture status on unit and building details while retaining the newer missing-window fix; run regressions.
 - [x] Restore real Email and Calendar from the last pre-revert implementation using the existing named demo connections; preserve current features and personal-account restrictions.
 - [x] Verify both live connection identities, signed-in draft preview/save/readback, Mail receipt loading and complete Calendar review without external actions; 92 integration tests and 10 inventory/layout tests pass.
 - [ ] Verify actual email delivery, a received reply and Calendar creation; requires the renter’s reviewed explicit confirmation. Existing controlled-recipient restriction remains; per-renter personal accounts were not authorized.

@@ -26,6 +26,7 @@ import type {
 import { useDemoTools } from "@/components/DemoToolsProvider";
 import { asTour, addVisit, updateVisit, logActivity } from "./mock-tools";
 import { normalizeCompareIds, toggleCompareId } from "./compare-selection";
+import { clearedStoredPreferences, PREFERENCES_CLEARED_EVENT } from './privacy-data';
 
 const KEY = "lease-lens-v1";
 
@@ -121,7 +122,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         const parsed = JSON.parse(event.newValue) as State;
         if (!Array.isArray(parsed.saved) || !Array.isArray(parsed.compare) || !parsed.saved.every(s => typeof s.unitId === 'string') || !parsed.compare.every(id => typeof id === 'string')) return;
         remoteWrite.current = true;
-        setState(s => ({ ...s, saved: parsed.saved, compare: normalizeCompareIds(parsed.compare) }));
+        setState(s => ({ ...s, saved: parsed.saved, compare: normalizeCompareIds(parsed.compare), ...(parsed.preferences ? { preferences: parsed.preferences } : {}) }));
       } catch { /* ignore invalid remote state */ }
     };
     window.addEventListener('storage', receive);
@@ -155,6 +156,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [state, hydrated]);
 
   const update = useCallback((fn: (s: State) => State) => setState(fn), []);
+  useEffect(() => {
+    const clear = () => setState(s => clearedStoredPreferences(s));
+    window.addEventListener(PREFERENCES_CLEARED_EVENT, clear);
+    return () => window.removeEventListener(PREFERENCES_CLEARED_EVENT, clear);
+  }, []);
 
   const toast = useCallback((message: string, undo?: () => void) => {
     const id = ++toastId.current;
