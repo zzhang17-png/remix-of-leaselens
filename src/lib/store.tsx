@@ -190,19 +190,23 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         return state.savedBuildings.includes(buildingId);
       },
       toggleSavedBuilding(buildingId) {
+        const removing = state.savedBuildings.includes(buildingId);
         setState((s) => ({
           ...s,
           savedBuildings: s.savedBuildings.includes(buildingId)
             ? s.savedBuildings.filter((id) => id !== buildingId)
             : [...s.savedBuildings, buildingId],
         }));
+        if (removing) toast("Removed from Saved", () => setState(s => ({
+          ...s, savedBuildings: s.savedBuildings.includes(buildingId) ? s.savedBuildings : [...s.savedBuildings, buildingId],
+        })));
       },
       toggleSave(unitId) {
         const existing = state.saved.find((s) => s.unitId === unitId);
         if (existing) {
           setState((s) => ({ ...s, saved: s.saved.filter((x) => x.unitId !== unitId) }));
-          toast("Removed from Saved. Tour notes kept.", () =>
-            setState((s) => ({ ...s, saved: [...s.saved, existing] })),
+          toast("Removed from Saved", () =>
+            setState((s) => ({ ...s, saved: s.saved.some(x => x.unitId === unitId) ? s.saved : [...s.saved, existing] })),
           );
         } else {
           const entry: SavedUnit = { unitId, status: "Considering", savedAt: today() };

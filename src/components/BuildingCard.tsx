@@ -26,6 +26,7 @@ export function BuildingCard({
   matchedUnitIds,
   layout = "grid",
   showUnits = false,
+  savedCompareControls,
 }: {
   group: BuildingGroup;
   selected?: boolean;
@@ -38,6 +39,7 @@ export function BuildingCard({
   matchedUnitIds?: string[];
   layout?: "list" | "grid";
   showUnits?: boolean;
+  savedCompareControls?: React.ReactNode;
 }) {
   const { isBuildingSaved, toggleSavedBuilding } = useStore();
   const saved = isBuildingSaved(group.buildingId);
@@ -163,6 +165,7 @@ export function BuildingCard({
             {saved ? "Saved" : "Save building"}
           </Button>
         </div>
+        {savedCompareControls}
         {group.officialUrl ? (
           <a className="inline-block text-xs underline" href={group.officialUrl} target="_blank" rel="noopener noreferrer">
             Official property website

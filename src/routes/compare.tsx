@@ -5,7 +5,10 @@ import { getUnit, units } from "@/lib/data";
 import { moneyOrNA, computeCost, defaultAssumptions, money } from "@/lib/cost";
 import { computeSun, scenarioFromUnit } from "@/lib/sun";
 import { useStore } from "@/lib/store";
-import { Button, Empty, Pill, Toggle } from "@/components/ui";
+import { Button, Pill, Toggle } from "@/components/ui";
+import { SavedCompareUnits } from '@/components/SavedCompareUnits';
+import { canCompareSelected, savedCompareUnits } from '@/lib/saved-compare';
+import { COMPARE_LIMIT } from '@/lib/compare-selection';
 import { cn } from "@/lib/utils";
 import type { Unit } from "@/lib/types";
 import { Trash2, X } from "lucide-react";
@@ -44,6 +47,8 @@ function ComparePage() {
   const [changing, setChanging] = useState(false);
 
   const selected = state.compare.map(getUnit).filter(Boolean) as Unit[];
+  const savedUnits = savedCompareUnits(units, state.saved.map(s => s.unitId), state.savedBuildings);
+  const hasSaved = savedUnits.length > 0;
   const priorities = state.preferences.priorities;
 
   const rows: RowDef[] = useMemo(() => {
@@ -222,41 +227,32 @@ function ComparePage() {
       })
     : rows;
 
-  if (selected.length === 0) {
-    return (
-      <Empty
-        title="Compare"
-        body="No apartments selected yet. Add apartments to Compare to see them side by side."
-        action={
-          <Link
-            to="/"
-            className="mt-2 inline-flex h-9 items-center rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground"
-          >
-            Browse Apartments
-          </Link>
-        }
-      />
-    );
-  }
-
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
         <div className="min-w-0">
           <h1 className="text-2xl font-semibold">Compare</h1>
           <p className="text-sm text-muted-foreground">
-            {selected.length === 1
-              ? "Add a second unit to make this useful."
-              : `${selected.length} units, using the same cost and sunlight calculations as the listings.`}
+            {selected.length} of {COMPARE_LIMIT} selected for comparison
           </p>
         </div>
         <div className="flex flex-wrap justify-end gap-2">
-          <Button size="sm" variant="outline" onClick={() => setChanging(true)}>Change Units</Button>
-          <Button size="sm" variant="ghost" onClick={() => setCompare([])}><Trash2 size={14} />Clear all</Button>
+          {hasSaved && <Button className="min-h-11" aria-expanded={changing} onClick={() => setChanging(v => !v)}>Choose from Saved</Button>}
+          <Link to="/" className={cn('inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-medium', hasSaved ? 'border border-input bg-card hover:bg-secondary/50' : 'bg-primary text-primary-foreground')}>Browse Apartments</Link>
+          {selected.length > 0 && <Button size="sm" variant="ghost" onClick={() => setCompare([])}><Trash2 size={14} />Clear all</Button>}
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-4">
+      {changing && hasSaved && <section aria-label="Choose from Saved" className="border-y border-border py-4">
+        <h2 className="font-semibold">Choose from Saved</h2>
+        <p className="mt-1 text-sm text-muted-foreground">Choose two or three units. Saved buildings include their individual units.</p>
+        <div className="mt-3 max-h-96 overflow-y-auto"><SavedCompareUnits units={savedUnits} /></div>
+        <div className="mt-3 flex flex-wrap items-center gap-3"><Button disabled={!canCompareSelected(state.compare)} onClick={() => setChanging(false)}>Compare selected</Button><Button variant="ghost" onClick={() => setChanging(false)}>Close picker</Button><span className="text-sm text-muted-foreground" role="status">{selected.length} of {COMPARE_LIMIT} selected</span></div>
+      </section>}
+
+      {selected.length < 2 && <div className="py-6 text-sm text-muted-foreground">{selected.length === 0 ? 'No apartments selected yet. Add apartments to Compare to see them side by side.' : 'One apartment selected. Add another using Choose from Saved or Browse Apartments.'}</div>}
+
+      {selected.length > 0 && <><div className="flex flex-wrap gap-4">
         <Toggle label="Highlight Differences" checked={highlight} onChange={setHighlight} />
         <Toggle
           label="Show Priority Rows First"
@@ -265,26 +261,6 @@ function ComparePage() {
         />
       </div>
 
-      {selected.length === 1 ? (
-        <div className="surface p-4 text-sm">
-          <p className="font-medium">Add another unit</p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {units
-              .filter((u) => !state.compare.includes(u.id))
-              .map((u) => (
-                <Button
-                  key={u.id}
-                  size="sm"
-                  variant="outline"
-                  onClick={() => setCompare([...state.compare, u.id])}
-                >
-                  {u.building} {u.unit}
-                </Button>
-              ))}
-          </div>
-        </div>
-      ) : null}
-
       <div className="overflow-x-auto rounded-lg border border-border" role="region" aria-label="Apartment comparison" tabIndex={0}>
         <table className="w-full min-w-[640px] table-fixed text-sm">
           <caption className="sr-only">Manually selected apartments — side-by-side comparison</caption>
@@ -292,11 +268,11 @@ function ComparePage() {
             <tr>
               <th scope="col" className="w-40 px-3 py-4 text-left align-top font-medium text-muted-foreground">Feature<Pill tone="muted" className="mt-2">Demo Data</Pill></th>
               {selected.map(u => <th scope="col" key={u.id} className="border-l border-border px-3 py-4 text-left align-top">
+                <Button size="sm" variant="outline" className="mb-3 h-auto min-h-11 whitespace-normal" aria-label={`Remove ${u.building} ${u.unit} from compare`} onClick={() => toggleCompare(u.id)}><X size={14} />Remove from compare</Button>
                 <SafeImage src={u.photo} alt={u.building} className="mb-3 aspect-[3/2] w-full rounded-lg object-cover" />
                 <Link to="/unit/$unitId" params={{ unitId: u.id }} className="font-semibold hover:underline">{u.building} {u.unit}</Link>
                 <p className="mt-1 text-xs font-normal text-muted-foreground">{u.neighborhood || "Not available"}</p>
                 {u.officialUrl ? <a className="mt-1 block text-xs font-normal underline" href={u.officialUrl} target="_blank" rel="noopener noreferrer">Official property website</a> : null}
-                <Button size="sm" variant="ghost" className="mt-2" aria-label={`Remove ${u.building} from Compare`} onClick={() => toggleCompare(u.id)}><X size={14} />Remove</Button>
               </th>)}
             </tr>
           </thead>
@@ -324,33 +300,7 @@ function ComparePage() {
         ))}
       </div>
 
-      {changing ? (
-        <div className="surface p-4">
-          <p className="font-medium">Choose up to three units</p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {units.map((u) => {
-              const on = state.compare.includes(u.id);
-              return (
-                <Button
-                  key={u.id}
-                  size="sm"
-                  variant={on ? "secondary" : "outline"}
-                  disabled={!on && selected.length >= 3}
-                  onClick={() => toggleCompare(u.id)}
-                >
-                  {u.building} {u.unit}
-                </Button>
-              );
-            })}
-          </div>
-          <p className="mt-2 text-xs text-muted-foreground">
-            Three apartments maximum. Remove one before adding another.
-          </p>
-          <Button className="mt-3" size="sm" onClick={() => setChanging(false)}>
-            Done
-          </Button>
-        </div>
-      ) : null}
+      </>}
     </div>
   );
 }

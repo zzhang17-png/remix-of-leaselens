@@ -6,7 +6,8 @@ import type { Unit } from "@/lib/types";
 import { Button, Pill } from "./ui";
 import { cn } from "@/lib/utils";
 import type { Match } from "@/lib/apartment-search";
-import { CalendarPlus } from "lucide-react";
+import { CalendarPlus, Heart } from "lucide-react";
+import { COMPARE_LIMIT } from '@/lib/compare-selection';
 import { coverImageFor } from "@/lib/real-data/cover-images";
 
 export function UnitCard({
@@ -18,6 +19,7 @@ export function UnitCard({
   fromAISearch = false,
   alternativeReasons = [],
   layout = "grid",
+  savedCompare = false,
 }: {
   unit: Unit;
   selected?: boolean;
@@ -27,6 +29,7 @@ export function UnitCard({
   fromAISearch?: boolean;
   alternativeReasons?: string[];
   layout?: "list" | "grid";
+  savedCompare?: boolean;
 }) {
   const { state, toggleSave, isSaved, toggleCompare, planTour } = useStore();
   const cost =
@@ -129,20 +132,24 @@ export function UnitCard({
           </div>
         )}
 
-        <div className="grid grid-cols-[auto_auto_minmax(0,1fr)] gap-1.5">
+        <div className={cn("gap-1.5", savedCompare ? "flex flex-wrap" : "grid grid-cols-[auto_auto_minmax(0,1fr)]")}>
           <Button
             size="sm"
             variant={isSaved(unit.id) ? "secondary" : "outline"}
             onClick={() => toggleSave(unit.id)}
+            aria-pressed={isSaved(unit.id)}
           >
+            {savedCompare && <Heart className="size-4" />}
             {isSaved(unit.id) ? "Saved" : "Save"}
           </Button>
           <Button
             size="sm"
             variant={inCompare ? "secondary" : "outline"}
             onClick={() => toggleCompare(unit.id)}
+            aria-pressed={inCompare}
+            disabled={savedCompare && !inCompare && state.compare.length >= COMPARE_LIMIT}
           >
-            {inCompare ? "In Compare" : "Compare"}
+            {savedCompare ? (inCompare ? "Remove from compare" : "Add to compare") : (inCompare ? "In Compare" : "Compare")}
           </Button>
           <Link
             to="/unit/$unitId"
