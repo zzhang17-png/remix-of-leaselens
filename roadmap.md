@@ -1,4 +1,5 @@
 # Lease Lens AI discovery
+- [x] Re-verified every requested tour-booking step on all 66 real units at desktop and phone widths in the app's single light theme, including edited date/time and the opened inbox confirmation; no overflows or browser errors.
 - [x] Replace the unit-page Plan a Tour note dialog with sample date/time availability and an AI Tour Assistant review page.
 - [x] Confirm the simulated tour once, create its canonical Calendar visit, and deliver its details to the simulated LeaseLens Inbox without external actions.
 - [x] Add focused booking tests and verify the full desktop/mobile flow, including Edit details, Confirm tour, Open inbox and the Demo booking disclosure.
