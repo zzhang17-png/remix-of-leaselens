@@ -16,7 +16,7 @@ it('replaces old standalone requirements and marks only Whole Foods as nice-to-h
   const turn = conversationalTurn(query, previous, emptyConversation, emptyCriteria);
   expect(turn.criteria).toMatchObject({ location: 'Downtown LA', beds: 2, pet: 'pet-friendly', budget: 3500, amenities: [] });
   expect(destinationRequests(turn.criteria.proximity).map(r => r.destination)).toEqual(['Whole Foods']);
-  expect(priorityItems(turn.criteria).map(i => [i.key, i.importance])).toEqual([['location', 'must'], ['proximity', 'high'], ['budget', 'must'], ['beds', 'must'], ['pet', 'must']]);
+  expect(priorityItems(turn.criteria).map(i => [i.key, i.importance])).toEqual([['location', 'must'], ['proximity', 'flexible'], ['budget', 'must'], ['beds', 'must'], ['pet', 'must']]);
   expect(turn.preferences.pending).toBe('budget');
 });
 it('preserves housing preferences through base-rent clarification and an added pool', () => {
@@ -120,9 +120,9 @@ it('calculates each apartment distance to its own nearest verified branch', () =
   expect(proximityCardSummary(assessDestinations(a, request, null), 'Whole Foods')).toBe('Whole Foods distance unavailable');
 });
 it('keeps an existing required place required when another place is preferred', () => {
-  const first = conversationalTurn('Find an apartment near Vons', emptyCriteria, emptyConversation, emptyCriteria);
+  const first = conversationalTurn('Find an apartment must be near Vons', emptyCriteria, emptyConversation, emptyCriteria);
   const next = conversationalTurn('preferably near Whole Foods', first.criteria, first.preferences, emptyCriteria);
-  expect(priorityItems(next.criteria).filter(i => /proximity|destination:/.test(i.key)).map(i => [i.label, i.importance])).toEqual([['Near Vons', 'must'], ['Near Whole Foods', 'high']]);
+  expect(priorityItems(next.criteria).filter(i => /proximity|destination:/.test(i.key)).map(i => [i.label, i.importance])).toEqual([['Near Vons', 'must'], ['Near Whole Foods', 'flexible']]);
 });
 it('allows explicitly required proximity to replace a previously preferred rule', () => {
   const first = conversationalTurn(query, emptyCriteria, emptyConversation, emptyCriteria);

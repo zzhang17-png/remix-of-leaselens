@@ -6,7 +6,7 @@ export function isStandaloneSearch(text: string) {
   if (/^\s*(?:also|add|keep|instead|actually|change|make|remove|drop|increase|decrease|switch|show (?:me )?(?:cheaper|more)|refresh recommendations)/i.test(query)) return false;
   if (/(?:^|[,;]\s*)\b(?:remove|drop|keep|add|change)\b/i.test(query)) return false;
   return /\b(?:new search|start over|find\b.*\b(?:apartments?|homes?|studio)|(?:looking|searching) for\b.*\b(?:apartments?|homes?|studio))\b/i.test(query)
-    || /^(?:a\s+|an\s+)?(?:pet[- ]friendly|studio|(?:\d+|one|two|three)[- ]?\s*(?:bedrooms?|beds?|br))\b/i.test(query);
+    || /^(?:a\s+|an\s+)?(?:near\s+|pet[- ]friendly|studio|(?:\d+|one|two|three)[- ]?\s*(?:bedrooms?|beds?|br))\b/i.test(query);
 }
 
 /** Clarification answers belong in history, not in the editable search bar. */

@@ -16,7 +16,7 @@ export function SearchPriorityRow({ criteria: c, onChange, disabled, addOnly = f
       const n = Number(value); if (!Number.isFinite(n) || n < 0 || ((kind === 'beds' || kind === 'baths') && n > 10)) return;
       next = { ...next, [kind]: n };
     } else if (kind === 'location') next.location = value.trim();
-    else if (kind === 'proximity') { if (!value.trim()) return; const destinations = destinationRequests(next.proximity); if (destinations.length >= MAX_DESTINATIONS) return; next.proximity = joinDestinations([...destinations, { destination: value.trim(), radiusMi: 1, mode: 'near' }]); }
+    else if (kind === 'proximity') { if (!value.trim()) return; const destinations = destinationRequests(next.proximity); if (destinations.length >= MAX_DESTINATIONS) return; next.proximity = joinDestinations([...destinations, { destination: value.trim(), radiusMi: 1, mode: 'near' }]); next.importance = { ...next.importance, [destinations.length ? `destination:${value.trim()}` : 'proximity']: 'flexible' }; }
     else if (kind === 'pet') next.pet = 'pet-friendly';
     else if (kind === 'parking') next.parking = true;
     else next.amenities = [...new Set([...next.amenities, kind])];

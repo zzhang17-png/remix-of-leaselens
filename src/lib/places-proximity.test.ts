@@ -77,8 +77,8 @@ describe('Google Places proximity resolution', () => {
     const branch = { id: 'market', name: 'Whole Foods Market', address: '788 S Grand Ave, Los Angeles, CA 90017, USA', latitude: 34.0461171, longitude: -118.25748 };
     const halfMile = request('Whole Foods', 0.5);
     const threeMiles = request('Whole Foods', 3);
-    const half = searchApartments(units, { ...emptyCriteria, location: 'Downtown LA', proximity: halfMile }, {}, {}, resolution(halfMile, [branch]));
-    const three = searchApartments(units, { ...emptyCriteria, location: 'Downtown LA', proximity: threeMiles }, {}, {}, resolution(threeMiles, [branch]));
+    const half = searchApartments(units, { ...emptyCriteria, location: 'Downtown LA', proximity: halfMile, importance: { proximity: 'must' } }, {}, {}, resolution(halfMile, [branch]));
+    const three = searchApartments(units, { ...emptyCriteria, location: 'Downtown LA', proximity: threeMiles, importance: { proximity: 'must' } }, {}, {}, resolution(threeMiles, [branch]));
     expect(half.matches.some(match => match.unit.buildingId === 'dtla-milano-lofts')).toBe(true);
     expect(half.matches.some(match => match.unit.buildingId === 'dtla-ava-little-tokyo')).toBe(false);
     expect(three.matches.length).toBeGreaterThan(half.matches.length);

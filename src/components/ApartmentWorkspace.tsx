@@ -10,6 +10,7 @@ import { DesktopApartmentSearch } from "./DesktopApartmentSearch";
 import { useRenter } from './RenterProvider';
 import { onboardingLocation } from '@/lib/locations';
 import { REAL_DATA_ENABLED } from '@/lib/data';
+import { applyFilterPatch, criteriaFilters } from '@/lib/shared-search-filters';
 import { PREFERENCES_CLEARED_EVENT } from '@/lib/privacy-data';
 
 interface WorkspaceContext {
@@ -110,11 +111,12 @@ export function ApartmentWorkspaceProvider({ children }: { children: ReactNode }
         open,
         active,
         openVoice: () => setVoice(true),
-        discover,
+        discover: { ...discover, ...(chat.ready ? criteriaFilters(chat.criteria) : {}) },
         patchDiscover: (patch) => {
           if (patch.location !== undefined && REAL_DATA_ENABLED) {
             try { localStorage.setItem('lease-lens-discover-location-v1', onboardingLocation(patch.location)); } catch { /* Keep the visit-local choice. */ }
           }
+          chat.setCriteria(c => applyFilterPatch(c, patch));
           setDiscover((s) => ({ ...s, ...patch }));
         },
       }}

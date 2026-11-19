@@ -27,7 +27,8 @@ export function isSpecificDestination(destination: string) {
 export function placesTextSearchBody(input: PlacesProximityInput) {
   const area = proximitySearchArea(input.location);
   const specific = input.request.kind === 'specific' || isSpecificDestination(input.request.destination);
-  const destination = input.request.destination.trim();
+  const raw = input.request.destination.trim();
+  const destination = namedChainIdentity(raw) === 'wholefoodsmarket' ? 'Whole Foods Market' : destinationCategory(raw)?.query ?? raw;
   const textQuery = specific
     ? `${destination}${/los angeles/i.test(destination) ? '' : `, ${area.query}`}`
     : `${destination} in ${area.query}`;
@@ -59,6 +60,15 @@ export function namedChainIdentity(destination: string) {
   return aliases[key] ?? key;
 }
 
+/** Explicit supported category aliases require provider type or literal category-name evidence. */
+export function destinationCategory(destination: string) {
+  const key = destination.toLowerCase().trim();
+  if (/^gyms?$/.test(key)) return { query: 'gym', types: ['gym', 'fitness_center'], name: /\b(?:gym|fitness center|fitness centre)\b/i };
+  if (/^(?:movie (?:theatres?|theaters?)|cinemas?)$/.test(key)) return { query: 'movie theater', types: ['movie_theater'], name: /\b(?:cinema|movie theater|movie theatre)\b/i };
+  if (/^parks?$/.test(key)) return { query: 'park', types: ['park'], name: /\bparks?\b/i };
+  return null;
+}
+
 function resolutionBase(input: PlacesProximityInput): Omit<ProximityResolution, 'status' | 'message' | 'branches' | 'candidates'> {
   return { destination: input.request.destination, location: input.location, areaLabel: proximitySearchArea(input.location).label };
 }
@@ -75,7 +85,8 @@ export function resolvePlacesPayload(payload: unknown, input: PlacesProximityInp
     return coordinates.success ? [place.data] : [];
   });
   if (parsed.data.places?.length && !places.length) return { ...base, status: 'failed', branches: [], candidates: [], message: 'Google Places returned locations without valid names, addresses or coordinates. No distances were calculated; try the lookup again.' };
-  const category = /^(?:parks?|church(?:es)?|caf[eé]s?|restaurants?|pharmac(?:y|ies)|grocery stores?|supermarkets?|gyms?|ice cream shops?|metro stations?)$/i.test(input.request.destination);
+  const verifiedCategory = destinationCategory(input.request.destination);
+  const category = Boolean(verifiedCategory) || /^(?:parks?|church(?:es)?|caf[eé]s?|restaurants?|pharmac(?:y|ies)|grocery stores?|supermarkets?|gyms?|ice cream shops?|metro stations?)$/i.test(input.request.destination);
   const specific = input.request.kind === 'specific' || isSpecificDestination(input.request.destination);
   const business = input.request.destination.split(/\s+at\s+\d/i)[0]?.trim() ?? '';
   const identity = namedChainIdentity(business);
@@ -83,7 +94,7 @@ export function resolvePlacesPayload(payload: unknown, input: PlacesProximityInp
   const identityMatch = (name: string) => namedChainIdentity(name) === identity;
   const chain = !specific && !category && (knownChain || places.some(p => identityMatch(p.displayName.text)));
   const namedAddress = specific && !/^\d/.test(business) && Boolean(business);
-  const accepted = places.filter(p => !(chain || namedAddress) || identityMatch(p.displayName.text));
+  const accepted = places.filter(p => verifiedCategory ? Boolean(p.types?.some(type => verifiedCategory.types.includes(type)) || (!p.types?.length && verifiedCategory.name.test(p.displayName.text))) : !(chain || namedAddress) || identityMatch(p.displayName.text));
   const branches = accepted.map(place => placeBranchSchema.parse({
     id: place.id,
     name: place.displayName.text,

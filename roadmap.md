@@ -1,3 +1,8 @@
+# Consolidate search filters and preferences
+- [x] Share the existing full homepage/results filter controls through root conversation criteria; preserve view/selection/scroll and exact pet, parking, size, amenity and budget values.
+- [x] Restore Must-have / High preference / Nice-to-have and required radius edits; apartment evidence precedes optional proximity ranking. Verify gym/park/movie-theatre aliases and Wholefoods identity; map overlays consume only a selected apartment’s nearest verified destinations.
+- [x] Passed 86 real-inventory and 47 demo regression tests. Signed-in desktop/mobile flow verifies exact $3,500/two-bed/pet/DTLA filters, budget clarification, priority/radius edits, homepage sync, fresh studio/movie-theatre queries and no runtime errors or overflow. Preview compilation clean. Live Google lookup/rendering remains unverified in the sandbox; validate on an authorized deployed origin. Nothing published.
+
 # Restore input-driven search
 - [x] Fix short standalone queries inheriting stale criteria, new input hidden by pending questions, unrelated zero-result fallbacks, and ignored two-digit bedroom counts. Explicit follow-ups and classroom behavior remain preserved.
 - [x] Clarify current budget/nearby controls and keep core search usable independently of Places; superseded optional lookups cannot replace new results. Fee explanation appears only after total-cost selection, nearby preferences are removable, and unknown policies remain unconfirmed.

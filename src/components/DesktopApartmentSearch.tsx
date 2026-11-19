@@ -11,7 +11,9 @@ import { Button, Field, Select, Pill } from './ui';
 import { ApartmentConversation } from './ApartmentConversation';
 import { AgentActions } from './DemoToolsProvider';
 import { UnitCard } from './UnitCard';
-import { EssentialFilters } from './EssentialFilters';
+import { ApartmentFilters } from './ApartmentFilters';
+import { applyFilterPatch } from '@/lib/shared-search-filters';
+import { matchedMapDestinations } from '@/lib/matched-map-destinations';
 import { zeroMatchAdjustments } from '@/lib/preference-status';
 import type { SearchCriteria } from '@/lib/apartment-search';
 import { ApartmentSearchBar } from './ApartmentSearchBar';
@@ -26,7 +28,7 @@ import { proximityResolutionSchema } from '@/lib/search-proximity';
 import { latestSearchRequest } from '@/lib/search-request';
 
 export function DesktopApartmentSearch({ onClose }: { onClose?: () => void; onVoice?: () => void }) {
-  const { chat } = useWorkspace();
+  const { chat, discover } = useWorkspace();
   const { state } = useStore();
   const [draft, setDraft] = useState('');
   const main = useRef<HTMLElement>(null);
@@ -76,22 +78,17 @@ export function DesktopApartmentSearch({ onClose }: { onClose?: () => void; onVo
           </div>
           <Button variant="outline" size="sm" onClick={() => setEditing(!editing)} aria-expanded={editing}><SlidersHorizontal className="size-4"/>Filters</Button>
         </section>
-        <section aria-label="Search preferences summary" className="space-y-3 border-y border-border py-3 text-sm">
-          <EssentialFilters disabled={busy} value={{ location: c.location, budget: c.budget, beds: c.beds, pet: c.pet }} onChange={value => updateCriteria({ ...c, ...value, confirmedPetsOnly: false })}/>
-          <div className="flex flex-wrap items-end gap-3"><Field label="Budget type"><Select aria-label="Budget type" value={chat.preferences.budgetConfirmed ? c.budgetBasis : 'unconfirmed'} onChange={e => { if (e.target.value === 'unconfirmed') return; chat.setPreferences({ ...chat.preferences, budgetConfirmed: true, pending: 'none' }); updateCriteria({ ...c, budgetBasis: e.target.value === 'rent' ? 'rent' : 'total' }); }}><option value="unconfirmed">Choose what your budget includes</option><option value="rent">Base rent only</option><option value="total">Estimated total monthly cost</option></Select></Field>{destinationRequests(c.proximity).map((request, index) => <div key={request.destination} className="flex items-center gap-1"><Button variant="outline" size="sm" disabled={busy} aria-expanded={editingPlaces} onClick={() => setEditingPlaces(!editingPlaces)} className="h-auto whitespace-normal text-left">Near {request.destination} · Edit</Button><Button variant="ghost" size="sm" disabled={busy} aria-label={`Remove nearby ${request.destination}`} title={`Remove nearby ${request.destination}`} onClick={() => updateCriteria(removePreference(c, index === 0 ? 'proximity' : `destination:${request.destination}`))}><X className="size-4"/></Button></div>)}</div>
-          {c.proximity && <p>Nearby places: {destinationRequests(c.proximity).map(r => r.destination).join(' · ')}</p>}
-          {c.budget !== null && chat.preferences.budgetConfirmed && c.budgetBasis === 'total' && <p className="text-xs text-muted-foreground">Includes listed recurring fees and utility/insurance estimates. Missing costs remain unconfirmed; totals may increase.</p>}
-          {unresolvedPlace && <p role="status" className="text-xs text-muted-foreground">{unresolvedPlace.destination} distance unavailable. Housing results are unchanged.</p>}
-        </section>
+        {unresolvedPlace && <p role="status" className="text-xs text-muted-foreground">{unresolvedPlace.destination} distance unavailable. Housing results are unchanged.</p>}
         {destinationRequests(c.proximity).filter(() => editingPlaces).map(request => { const index = destinationRequests(c.proximity).findIndex(r => r.destination === request.destination); return <ProximitySearchSummary key={request.destination} request={request} resolution={destinationResolution(proximityResolution, request.destination)} disabled={busy} onChange={rule => updateCriteria({ ...c, proximity: joinDestinations(destinationRequests(c.proximity).map((r, i) => i === index ? rule : r)) })} onRemove={() => updateCriteria({ ...c, proximity: joinDestinations(destinationRequests(c.proximity).filter((_, i) => i !== index)) })} onChoose={place => updateCriteria({ ...c, proximity: joinDestinations(destinationRequests(c.proximity).map((r, i) => i === index ? { ...r, destination: `${place.name} at ${place.address}`, kind: 'specific' } : r)) })} onClarify={value => updateCriteria({ ...c, proximity: joinDestinations(destinationRequests(c.proximity).map((r, i) => i === index ? { ...r, destination: value, kind: 'auto' } : r)) })} onRetry={() => void send('Refresh recommendations using my updated preferences')}/>; })}
         {(chat.error || chat.storageError) && <p role="alert" className="text-sm text-concern">{chat.error || chat.storageError}{chat.error && <Button variant="ghost" size="sm" onClick={chat.retry}><RotateCcw className="size-4"/>Retry</Button>}</p>}
-        {editing && <section aria-label="Additional filters" className="space-y-3 border-y border-border py-3"><label className="text-sm"><input type="checkbox" checked={c.parking} onChange={e => updateCriteria({ ...c, parking: e.target.checked })}/> Parking</label><Button variant="ghost" size="sm" onClick={() => setView('priorities')}>Edit all preferences</Button></section>}
+        {editing && <ApartmentFilters value={discover} budgetConfirmed={chat.preferences.budgetConfirmed || c.budget === null} onBudgetConfirm={() => chat.setPreferences({ ...chat.preferences, budgetConfirmed: true, pending: 'none' })} onChange={patch => updateCriteria(applyFilterPatch(c, patch))}/>}
+
         {view === 'priorities' && <SearchPrioritiesPanel criteria={c} disabled={busy} onApply={next => { updateCriteria(next); setView('results'); }}/>}
         {noMatches && conflicts.length > 0 && <section aria-label="Search conflicts" className="space-y-2 text-sm"><h3 className="font-semibold">Requirements limiting results</h3><ul className="list-disc space-y-1 pl-5 text-muted-foreground">{conflicts.map(reason => <li key={reason}>{reason}</li>)}</ul></section>}
         {activeTurn?.parts.some(part => part.type === 'dynamic-tool' && part.toolName === 'verify_property') && <AgentActions unitId="solana-804" onConfirm={chat.confirmLocal}/>}
         {view === 'results' && (informational ? <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{units.filter(unit => answerIds.includes(unit.id)).map(unit => <UnitCard key={unit.id} unit={unit} fromAI fromAISearch={!onClose}/>)}</div> : noMatches ? <section aria-label="No matching listings" className="space-y-3 py-3"><h3 className="font-semibold">Choose which preferences to change</h3>{adjustments.map(a => <label key={a.key} className="flex items-start gap-2 text-sm"><input type="checkbox" checked={picked.includes(a.key)} onChange={e => setPicked(e.target.checked ? [...picked,a.key] : picked.filter(k => k !== a.key))}/><span>{a.label}<span className="block text-xs text-muted-foreground">{a.reason}</span></span></label>)}{adjustments.length > 0 ? <Button size="sm" disabled={!picked.length || busy} onClick={() => updateCriteria(adjustments.filter(a => picked.includes(a.key)).reduce((x,a) => a.apply(x), c))}>Update search</Button> : <p className="text-sm text-muted-foreground">Try changing several requirements using Filters or your priorities.</p>}</section> : null)}
         {view === 'results' && !informational && matches.length > 0 && <><h3 className="font-semibold">{noMatches ? 'Closest alternatives' : 'Apartment listings'}</h3><SearchBuildingCards matches={matches} criteria={c} dedicated={!onClose}/></>}
-        {view === 'map' && <Suspense fallback={<p role="status">Loading apartment map…</p>}><SearchMap groups={groupUnitsByBuilding(matches.map(m => m.unit))} selectedId={selectedMapId} onSelect={setSelectedMapId}/></Suspense>}
+        {view === 'map' && <Suspense fallback={<p role="status">Loading apartment map…</p>}><SearchMap groups={groupUnitsByBuilding(matches.map(m => m.unit))} selectedId={selectedMapId} onSelect={setSelectedMapId} destinations={matchedMapDestinations(matches.find(m => m.unit.id === selectedMapId)?.proximity ?? null)}/></Suspense>}
       </div>
     </main>
   </div>;

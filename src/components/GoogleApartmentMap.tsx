@@ -9,6 +9,7 @@ import { partitionMapListings, unitCount, type MappedBuilding } from '@/lib/map-
 import { moneyOrNA } from '@/lib/cost';
 import { useStore } from '@/lib/store';
 import { SafeImage } from '@/components/SafeImage';
+import type { PlaceBranch } from '@/lib/search-proximity';
 import { Button, Pill } from '@/components/ui';
 
 let mapsPromise: Promise<void> | null = null;
@@ -72,7 +73,9 @@ function markerIcon(text: string, selected = false, cluster = false): google.map
 function fitMapToListings(map: google.maps.Map, listings: MappedBuilding[]) {
   if (!listings.length) return;
   if (listings.length === 1) {
-    map.setCenter(listings[0]!.position);
+    const first = listings[0];
+    if (!first) return;
+    map.setCenter(first.position);
     map.setZoom(15);
     return;
   }
@@ -89,11 +92,13 @@ export function GoogleApartmentMap({
   selectedId,
   onSelect,
   buildingMode = true,
+  destinations = [],
 }: {
   groups: BuildingGroup[];
   selectedId: string | null;
   onSelect: (id: string) => void;
   buildingMode?: boolean;
+  destinations?: PlaceBranch[];
 }) {
   const container = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<google.maps.Map | null>(null);
@@ -172,6 +177,13 @@ export function GoogleApartmentMap({
       markers.forEach(marker => google.maps.event.clearInstanceListeners(marker));
     };
   }, [map, resultSignature, selectedId]);
+
+  const destinationSignature = destinations.map(b => `${b.id}:${b.latitude},${b.longitude}`).join('|');
+  useEffect(() => {
+    if (!map || !selected || dismissed) return;
+    const markers = destinations.map(branch => new google.maps.Marker({ map, position: { lat: branch.latitude, lng: branch.longitude }, title: `${branch.name} · ${branch.address}`, label: branch.name, zIndex: 1100 }));
+    return () => markers.forEach(marker => marker.setMap(null));
+  }, [map, selectedId, destinationSignature, dismissed]);
 
   useEffect(() => setDismissed(false), [selectedId]);
 

@@ -7,7 +7,7 @@ import { amenityEvidence } from './search-amenities';
 import { proximitySchema, proximityLimitation, assessProximity, type ProximityAssessment, type ProximityResolution } from './search-proximity';
 import { assessDestinations, compareProximity, destinationRequests } from './multi-proximity';
 import { requiredCriteria } from './search-priorities';
-import { petPermission } from './discover-policies';
+import { petPermission, parkingPermission } from './discover-policies';
 
 export const criteriaSchema = z.object({
   importance: z.record(z.string(), z.enum(['must', 'high', 'flexible'])).optional(),
@@ -19,9 +19,11 @@ export const criteriaSchema = z.object({
   baths: z.number().min(0).max(10).nullable().default(null),
   minSize: z.number().nonnegative().default(0),
   moveIn: z.string().max(20).default(""),
-  pet: z.enum(["any", "cats", "dogs", "pet-friendly"]).default("any"),
+  pet: z.enum(["any", "cats", "dogs", "both", "none", "pet-friendly"]).default("any"),
   confirmedPetsOnly: z.boolean().default(false),
   parking: z.boolean().default(false),
+  parkingChoice: z.string().optional(),
+  bedsMin: z.number().optional(),
   amenities: z.array(z.string().max(100)).max(20).default([]),
   sunlight: z.enum(["any", "morning", "afternoon", "bright"]).default("any"),
   priorities: z
@@ -80,7 +82,7 @@ export function searchApartments(
         computeCost(u.cost, {
           ...(assumptions[u.id] ?? defaultAssumptions),
           parkingOn: criteria.parking || Boolean(assumptions[u.id]?.parkingOn),
-          petOn: criteria.pet !== "any" || Boolean(assumptions[u.id]?.petOn),
+          petOn: criteria.pet !== "any" && criteria.pet !== "none" || Boolean(assumptions[u.id]?.petOn),
         }).leaseAverage,
     ),
   );
@@ -89,7 +91,7 @@ export function searchApartments(
     const cost = computeCost(unit.cost, {
       ...a,
       parkingOn: criteria.parking || a.parkingOn,
-      petOn: criteria.pet !== "any" || a.petOn,
+      petOn: criteria.pet !== "any" && criteria.pet !== "none" || a.petOn,
     });
     const price = criteria.budgetBasis === "rent" ? cost.rent : cost.monthlyTotal;
     const violations: string[] = [];
@@ -102,7 +104,7 @@ export function searchApartments(
       violations.push(
         `${money(price)} ${criteria.budgetBasis === "rent" ? "base rent" : "known monthly total"} exceeds ${money(criteria.budget)} budget`,
       );
-    if (criteria.beds !== null && unit.beds !== criteria.beds)
+    if (criteria.beds !== null && (criteria.bedsMin ? unit.beds < criteria.bedsMin : unit.beds !== criteria.beds))
       violations.push("Bedroom count does not match");
     // Unknown (null) facts are never violations and never zero: they become unknowns to verify.
     if (criteria.baths !== null) {
@@ -125,6 +127,11 @@ export function searchApartments(
       } else if (permission === 'unmet') violations.push(criteria.pet === 'dogs' ? 'Dogs not permitted' : criteria.pet === 'cats' ? 'Cats not permitted' : 'Pets not permitted');
       else reasons.push(`Pet policy: ${unit.petPolicy}`);
     }
+    if (criteria.parkingChoice && criteria.parkingChoice !== 'any') {
+      const evidence = parkingPermission(unit, criteria.parkingChoice);
+      if (evidence === 'unmet') violations.push('Parking requirement not met');
+      else if (evidence === 'unknown') unknowns.push('Parking requirement unverified');
+    }
     if (criteria.parking) {
       if (/no parking|not available/.test(unit.parkingPolicy.toLowerCase()))
         violations.push("No parking available");
@@ -143,7 +150,7 @@ export function searchApartments(
       proximity = assessDestinations(unit, requestedProximity, proximityResolution);
       for (const [index, assessment] of (proximity.assessments ?? [proximity]).entries()) {
         const key = index === 0 ? 'proximity' : `destination:${assessment.destination}`;
-        if (assessment.status === 'unmet' && (importance?.[key] ?? 'must') === 'must') violations.push(`Outside the ${assessment.radiusMi}-mile straight-line radius of ${assessment.destination}`);
+        if (assessment.status === 'unmet' && (importance?.[key] ?? 'flexible') === 'must') violations.push(`Outside the ${assessment.radiusMi}-mile straight-line radius of ${assessment.destination}`);
         else if (assessment.status === 'unmet') tradeoffs.push(assessment.label);
         else if (assessment.status === 'unknown') unknowns.push(assessment.label);
         else reasons.push(assessment.label);
@@ -252,7 +259,7 @@ export function searchApartments(
     });
   }
   matches.sort((a, b) =>
-    criteria.proximity && criteria.sort === 'relevance'
+    requestedProximity && criteria.sort === 'relevance'
       ? compareProximity(a.proximity, b.proximity) || a.cost.monthlyTotal - b.cost.monthlyTotal
       : criteria.sort === "cost"
       ? a.cost.leaseAverage - b.cost.leaseAverage

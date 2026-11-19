@@ -17,13 +17,13 @@ describe('editable criterion importance', () => {
     expect(matches.map(m => m.unit.id)).toEqual(['two','one']);
     expect(matches.map(m => m.score)).toEqual([100,0]);
   });
-  it('flexible preferences do not filter or affect preference scores', () => {
+  it('nice-to-have preferences rank without filtering', () => {
     const matches = personalizedSearch([one,two], { ...emptyCriteria, beds: 2, importance: { beds: 'flexible' } }, emptyConversation).matches;
     expect(matches).toHaveLength(2);
-    expect(matches.map(m => m.score)).toEqual([0,0]);
+    expect(matches.map(m => m.score)).toEqual([100,0]);
   });
   it('unknown USC must-have remains unverified instead of confirmed', () => {
-    expect(mustHaveGaps(two, { ...emptyCriteria, beds: 2, location: 'Near USC', proximity: { destination: 'USC', radiusMi: 1, mode: 'near' } }).map(gap => gap.status)).toEqual(['unknown']);
+    expect(mustHaveGaps(two, { ...emptyCriteria, beds: 2, location: 'Near USC', importance: { proximity: 'must' }, proximity: { destination: 'USC', radiusMi: 1, mode: 'near' } }).map(gap => gap.status)).toEqual(['unknown']);
   });
   it('softening one criterion preserves unrelated must-haves', () => {
     const c = requiredCriteria({ ...emptyCriteria, beds: 2, budget: 2500, pet: 'dogs', amenities: ['Gym','Pool'], importance: { 'amenity:Gym': 'flexible' } });

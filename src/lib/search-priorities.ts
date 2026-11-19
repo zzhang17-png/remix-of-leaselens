@@ -1,24 +1,24 @@
 import type { SearchCriteria } from './apartment-search';
 import { computeCost, defaultAssumptions, money } from './cost';
 import { matchesLocation } from './locations';
-import { amenityEvidence } from './search-amenities';
+import { discoverAmenityEvidence as amenityEvidence } from './discover-amenities';
 import type { CostAssumptions, Unit } from './types';
 import { destinationRequests, joinDestinations } from './multi-proximity';
 import type { ProximityAssessment } from './search-proximity';
-import { petPermission } from './discover-policies';
+import { petPermission, parkingPermission } from './discover-policies';
 
 export type Importance = 'must' | 'high' | 'flexible';
-export const importanceLabels: Record<Importance, string> = { must: 'Must-have', high: 'High priority', flexible: 'Flexible' };
+export const importanceLabels: Record<Importance, string> = { must: 'Must-have', high: 'High preference', flexible: 'Nice-to-have' };
 export function removePreference(c: SearchCriteria, key: string): SearchCriteria {
   const next = { ...c, importance: { ...c.importance } };
   delete next.importance[key];
   if (key === 'location') next.location = '';
   if (key === 'budget') next.budget = null;
-  if (key === 'beds') next.beds = null;
+  if (key === 'beds') { next.beds = null; delete next.bedsMin; }
   if (key === 'baths') next.baths = null;
   if (key === 'minSize') next.minSize = 0;
   if (key === 'pet') { next.pet = 'any'; next.confirmedPetsOnly = false; }
-  if (key === 'parking') next.parking = false;
+  if (key === 'parking') { next.parking = false; next.parkingChoice = 'any'; }
   if (key === 'sunlight') { next.sunlight = 'any'; next.priorities = next.priorities.filter(p => p !== 'light'); }
   if (key.startsWith('amenity:')) next.amenities = next.amenities.filter(a => a !== key.slice(8));
   if (key === 'proximity' || key.startsWith('destination:')) {
@@ -26,7 +26,7 @@ export function removePreference(c: SearchCriteria, key: string): SearchCriteria
     const destination = key === 'proximity' ? c.proximity?.destination : key.slice(12);
     const remaining = rules.filter(r => r.destination !== destination);
     if (key === 'proximity' && remaining[0]) {
-      next.importance['proximity'] = c.importance?.[`destination:${remaining[0].destination}`] ?? 'must';
+      next.importance['proximity'] = c.importance?.[`destination:${remaining[0].destination}`] ?? 'flexible';
       delete next.importance[`destination:${remaining[0].destination}`];
     }
     next.proximity = joinDestinations(remaining);
@@ -42,10 +42,10 @@ export function priorityItems(c: SearchCriteria) {
     ...(c.baths !== null ? [{ key: 'baths', label: `${c.baths}+ bathrooms` }] : []),
     ...(c.minSize ? [{ key: 'minSize', label: `${c.minSize}+ sq ft` }] : []),
     ...(c.pet !== 'any' ? [{ key: 'pet', label: c.pet }] : []),
-    ...(c.parking ? [{ key: 'parking', label: 'Parking' }] : []),
+    ...(c.parking || (c.parkingChoice && c.parkingChoice !== 'any') ? [{ key: 'parking', label: 'Parking' }] : []),
     ...c.amenities.map(name => ({ key: `amenity:${name}`, label: name })),
     ...(c.sunlight !== 'any' ? [{ key: 'sunlight', label: `${c.sunlight} sunlight (simulation)` }] : []),
-  ].map(item => ({ ...item, importance: c.importance?.[item.key] ?? (item.key === 'sunlight' ? 'high' : 'must') as Importance }));
+  ].map(item => ({ ...item, importance: c.importance?.[item.key] ?? (item.key === 'sunlight' ? 'high' : item.key === 'proximity' || item.key.startsWith('destination:') ? 'flexible' : 'must') as Importance }));
 }
 export function requiredCriteria(c: SearchCriteria): SearchCriteria {
   const next = { ...c, amenities: [...c.amenities] };
@@ -57,11 +57,11 @@ export function requiredCriteria(c: SearchCriteria): SearchCriteria {
       next.proximity = joinDestinations(destinationRequests(next.proximity).filter(r => r.destination !== destination));
     }
     if (item.key === 'budget') next.budget = null;
-    if (item.key === 'beds') next.beds = null;
+    if (item.key === 'beds') { next.beds = null; delete next.bedsMin; }
     if (item.key === 'baths') next.baths = null;
     if (item.key === 'minSize') next.minSize = 0;
     if (item.key === 'pet') { next.pet = 'any'; next.confirmedPetsOnly = false; }
-    if (item.key === 'parking') next.parking = false;
+    if (item.key === 'parking') { next.parking = false; next.parkingChoice = 'any'; }
     if (item.key.startsWith('amenity:')) next.amenities = next.amenities.filter(name => `amenity:${name}` !== item.key);
   }
   return next;
@@ -73,7 +73,7 @@ export function priorityEvidence(unit: Unit, c: SearchCriteria, key: string, ass
   }
   if (key === 'sunlight') return 'unknown';
   if (key === 'location') return /usc|campus/i.test(c.location) ? 'unknown' : matchesLocation(unit, c.location) ? 'confirmed' : 'unmet';
-  if (key === 'beds') return unit.beds === c.beds ? 'confirmed' : 'unmet';
+  if (key === 'beds') return (c.bedsMin ? unit.beds >= c.bedsMin : unit.beds === c.beds) ? 'confirmed' : 'unmet';
   if (key === 'baths') return unit.baths === null ? 'unknown' : unit.baths >= (c.baths ?? 0) ? 'confirmed' : 'unmet';
   if (key === 'minSize') return unit.sqft === null ? 'unknown' : unit.sqft >= c.minSize ? 'confirmed' : 'unmet';
   if (key === 'budget') {
@@ -87,6 +87,7 @@ export function priorityEvidence(unit: Unit, c: SearchCriteria, key: string, ass
     return petPermission(unit, c.pet);
   }
   if (key === 'parking') {
+    if (c.parkingChoice) return parkingPermission(unit, c.parkingChoice);
     const p = unit.parkingPolicy.toLowerCase();
     return /no parking|not available/.test(p) ? 'unmet' : !p.trim() || /unknown|waitlist|first-come|not listed/.test(p) ? 'unknown' : 'confirmed';
   }

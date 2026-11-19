@@ -58,16 +58,16 @@ export function personalizedSearch(source: Unit[], c: SearchCriteria, p: Convers
     const items = priorityItems(c);
     const scored = items.flatMap(item => {
       const evidence = priorityEvidence(m.unit, c, item.key, assumptions, m.proximity);
-      return evidence === 'unknown' || item.importance === 'flexible' ? [] : [{ weight: item.importance === 'high' ? 3 : 1, value: evidence === 'confirmed' ? 1 : 0 }];
+      return evidence === 'unknown' ? [] : [{ weight: item.importance === 'high' ? 3 : 1, value: evidence === 'confirmed' ? 1 : 0 }];
     });
     const explicitScore = scored.length ? Math.round(100 * scored.reduce((sum, x) => sum + x.weight * x.value, 0) / scored.reduce((sum, x) => sum + x.weight, 0)) : 0;
     const softReasons = items.filter(item => item.importance !== 'must' && priorityEvidence(m.unit, c, item.key, assumptions, m.proximity) === 'confirmed').map(item => `${item.label} (${item.importance === 'high' ? 'high priority' : 'flexible'})`);
     return { ...m, reasons: [...m.reasons, ...softReasons], score: c.importance ? explicitScore : Math.round(Math.max(0, weighted * 100 - Math.min(15, (unknowns.length - 1) * 3))), unknowns };
   }).sort((a, b) => {
     // Confirmed required amenities lead unconfirmed candidates, regardless of soft scores.
-    const missing = (unit: Unit) => requiredCriteria(c).amenities.filter(name => amenityEvidence(unit, name).status !== 'confirmed').length;
+    const missing = (unit: Unit) => priorityItems(c).filter(item => item.importance === 'must' && !['proximity'].includes(item.key) && !item.key.startsWith('destination:') && priorityEvidence(unit, c, item.key, assumptions) !== 'confirmed').length;
     const distance = (match: typeof a) => match.proximity && 'distanceMi' in match.proximity ? match.proximity.distanceMi : Number.POSITIVE_INFINITY;
-    return missing(a.unit) - missing(b.unit) || (c.proximity && c.sort === 'relevance' ? compareProximity(a.proximity, b.proximity) : c.sort === 'cost' ? a.cost.monthlyTotal - b.cost.monthlyTotal : c.sort === 'size' ? (b.unit.sqft ?? -1) - (a.unit.sqft ?? -1) : b.score - a.score || a.cost.monthlyTotal - b.cost.monthlyTotal);
+    return missing(a.unit) - missing(b.unit) || (c.proximity && c.sort === 'relevance' ? b.score - a.score || compareProximity(a.proximity, b.proximity) : c.sort === 'cost' ? a.cost.monthlyTotal - b.cost.monthlyTotal : c.sort === 'size' ? (b.unit.sqft ?? -1) - (a.unit.sqft ?? -1) : b.score - a.score || a.cost.monthlyTotal - b.cost.monthlyTotal);
   });
   return outcome;
 }
@@ -118,13 +118,17 @@ export function conversationalTurn(text: string, current: SearchCriteria, previo
     c.importance = { ...c.importance };
     const preferredClause = text.slice(text.search(/\b(?:preferably|ideally|nice.to.have)\s+(?:near|close to)/i));
     const preferred = destinationRequests(extractDestinations(preferredClause, null)).map(rule => rule.destination);
-    for (const [index, rule] of destinationRequests(c.proximity).entries()) if (preferred.includes(rule.destination)) c.importance[index === 0 ? 'proximity' : `destination:${rule.destination}`] = 'high';
+    for (const [index, rule] of destinationRequests(c.proximity).entries()) if (preferred.includes(rule.destination)) c.importance[index === 0 ? 'proximity' : `destination:${rule.destination}`] = 'flexible';
   }
   if (/\b(?:must|required|need to be)\s+(?:be\s+)?(?:near|close to|within)/i.test(text)) {
     const requiredClause = text.slice(text.search(/\b(?:must|required|need to be)\s+(?:be\s+)?(?:near|close to|within)/i));
     const required = destinationRequests(extractDestinations(requiredClause, null)).map(rule => rule.destination);
     c.importance = { ...c.importance };
     for (const [index, rule] of destinationRequests(c.proximity).entries()) if (required.includes(rule.destination)) c.importance[index === 0 ? 'proximity' : `destination:${rule.destination}`] = 'must';
+  }
+  for (const [index, rule] of destinationRequests(c.proximity).entries()) {
+    const key = index === 0 ? 'proximity' : `destination:${rule.destination}`;
+    c.importance = { ...c.importance, [key]: c.importance?.[key] ?? 'flexible' };
   }
   if (c.proximity && !c.location) c.location = 'Downtown LA';
   if (!/usc|campus|^dtla$|^downtown (?:la|los angeles)$/i.test(c.location)) p.classroom = false;

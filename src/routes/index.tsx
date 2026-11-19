@@ -2,7 +2,8 @@ import { ClientOnly, createFileRoute } from "@tanstack/react-router";
 import { lazy, Suspense, useMemo } from "react";
 import { LayoutGrid, List as ListIcon } from "lucide-react";
 import { units, REAL_DATA_ENABLED } from "@/lib/data";
-import { filterDiscoverUnits, REAL_PRICE_LIMITS } from "@/lib/discover-filter";
+import { personalizedSearch } from '@/lib/conversation-engine';
+import { proximityResolutionSchema } from '@/lib/search-proximity';
 import { DEFAULT_MAX_PRICE } from "@/lib/discover-state";
 import { BuildingCard } from "@/components/BuildingCard";
 import { buildingUnitCountLabel, groupUnitsByBuilding } from "@/lib/real-data/grouping";
@@ -10,12 +11,10 @@ import { computeCost, defaultAssumptions } from "@/lib/cost";
 import { useStore } from "@/lib/store";
 import { UnitCard } from "@/components/UnitCard";
 import { ApartmentSearchEntry } from "@/components/ApartmentSearchEntry";
-import { AmenityChecklist } from '@/components/AmenityChecklist';
-import { amenityOptions } from '@/lib/discover-amenities';
+import { ApartmentFilters } from "@/components/ApartmentFilters";
 import { useWorkspace } from "@/components/ApartmentWorkspace";
-import { LOCATION_OPTIONS, DTLA_LOCATION } from '@/lib/locations';
 
-import { Button, Field, Input, Pill, Select } from "@/components/ui";
+import { Button, Pill } from "@/components/ui";
 
 const GoogleApartmentMap = lazy(() => import("@/components/GoogleApartmentMap").then(module => ({ default: module.GoogleApartmentMap })));
 
@@ -49,7 +48,7 @@ type Sort = "cost" | "size" | "relevance";
 
 function Discover() {
   const { state } = useStore();
-  const { discover, patchDiscover } = useWorkspace();
+  const { discover, patchDiscover, chat } = useWorkspace();
   const {
     location,
     maxPrice,
@@ -83,12 +82,10 @@ function Discover() {
   const priorities = state.preferences.priorities;
 
   const results = useMemo(() => {
-    // Unit-level eligibility first (pure, shared with tests). Buildings are grouped from these units.
-    const filtered = filterDiscoverUnits(
-      units,
-      { location: REAL_DATA_ENABLED ? location : '', maxPrice, priceBasis, q: '', beds, baths, minSize, pets, parking, amenities, moveIn },
-      state.costAssumptions,
-    );
+    const tool = [...chat.messages].reverse().flatMap(m => m.parts).find(p => p.type === 'dynamic-tool' && p.toolName === 'search_apartments' && p.state === 'output-available');
+    const resolution = tool?.type === 'dynamic-tool' && tool.output && typeof tool.output === 'object' ? proximityResolutionSchema.safeParse((tool.output as Record<string, unknown>)['proximityResolution']) : null;
+    const filtered = personalizedSearch(units, chat.criteria, chat.preferences, state.costAssumptions, state.sunScenarios, resolution?.success ? resolution.data : null).matches.map(m => m.unit);
+
 
     const score = (u: (typeof units)[number]) => {
       const cost = computeCost(u.cost, state.costAssumptions[u.id] ?? defaultAssumptions);
@@ -114,22 +111,11 @@ function Discover() {
           computeCost(b.cost, state.costAssumptions[b.id] ?? defaultAssumptions).leaseAverage
         );
       if (sort === "size") return (b.sqft ?? -1) - (a.sqft ?? -1);
-      return score(b) - score(a);
+      return filtered.indexOf(a) - filtered.indexOf(b);
     });
   }, [
-    location,
-    maxPrice,
-    priceBasis,
-    beds,
-    baths,
-    minSize,
-    pets,
-    parking,
-    amenities,
-    moveIn,
-    sort,
-    state.costAssumptions,
-    priorities,
+    chat.criteria, chat.preferences, chat.messages,
+    location, maxPrice, priceBasis, beds, baths, minSize, pets, parking, amenities, moveIn, sort, state.costAssumptions, priorities,
   ]);
 
   const chips = [
@@ -166,111 +152,7 @@ function Discover() {
       <details className="discover-filters border-y border-border py-3">
       <summary className="cursor-pointer text-sm font-medium">Filters & sorting · {resultCount}</summary>
       <section aria-label="Apartment filters" className="pt-4">
-        <div className="grid gap-3 md:grid-cols-4">
-          {REAL_DATA_ENABLED && <Field label="Neighborhood"><Select aria-label="Neighborhood" value={location === DTLA_LOCATION ? '' : location} onChange={e => patchDiscover({ location: e.target.value, q: '', selected: null })}><option value="">Any neighborhood</option>{LOCATION_OPTIONS.filter(area => area !== DTLA_LOCATION).map(area => <option key={area} value={area}>{area}</option>)}</Select></Field>}
-          {REAL_DATA_ENABLED ? (
-            <Field
-              label={`Max ${priceBasis === "rent" ? "base rent" : "monthly total"}`}
-              hint={maxPrice === null ? "No maximum" : `Up to $${maxPrice.toLocaleString("en-US")}`}
-            >
-              <Select
-                value={maxPrice === null ? "none" : String(maxPrice)}
-                onChange={(e) => setMaxPrice(e.target.value === "none" ? null : Number(e.target.value))}
-              >
-                <option value="none">No maximum</option>
-                {REAL_PRICE_LIMITS.flatMap((v) => (v === null ? [] : [v])).map((v) => (
-                  <option key={v} value={v}>
-                    Up to ${v.toLocaleString("en-US")}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-          ) : (
-            <Field
-              label={`Max ${priceBasis === "rent" ? "base rent" : "monthly total"}`}
-              hint={`$${maxPrice ?? 4000}`}
-            >
-              <input
-                type="range"
-                min={1800}
-                max={4000}
-                step={50}
-                value={maxPrice ?? 4000}
-                onChange={(e) => setMaxPrice(Number(e.target.value))}
-                className="w-full accent-[var(--color-primary)]"
-              />
-            </Field>
-          )}
-          <Field label="Price basis" hint="Totals exclude concessions">
-            <Select
-              value={priceBasis}
-              onChange={(e) => setPriceBasis(e.target.value as "rent" | "total")}
-            >
-              <option value="total">Estimated monthly total</option>
-              <option value="rent">Base rent</option>
-            </Select>
-          </Field>
-          <Field label="Move in by">
-            <Input type="date" value={moveIn} onChange={(e) => setMoveIn(e.target.value)} />
-          </Field>
-          <Field label="Bedrooms">
-            <Select aria-label="Bedrooms" value={beds} onChange={(e) => setBeds(e.target.value)}>
-              <option value="any">Any</option>
-              <option value="0">Studio</option>
-              <option value="1">1</option>
-              <option value="2">2</option>
-              <option value="3">3</option>
-              <option value="4">4</option>
-              <option value="5+">5+</option>
-            </Select>
-          </Field>
-          <Field label="Bathrooms">
-            <Select aria-label="Bathrooms" value={baths} onChange={(e) => setBaths(e.target.value)}>
-              <option value="any">Any</option>
-              {[1, 1.5, 2, 2.5, 3, 4].map(value => <option key={value} value={String(value)}>{value}+</option>)}
-            </Select>
-          </Field>
-          <Field label="Minimum size (sq ft)">
-            <Input
-              aria-label="Minimum size (sq ft)"
-              type="number"
-              min={0}
-              step={1}
-              placeholder="No minimum"
-              value={minSize || ''}
-              onChange={(e) => setMinSize(Number(e.target.value))}
-            />
-          </Field>
-          <AmenityChecklist options={amenityOptions(units)} selected={amenities} onChange={setAmenities}/>
-          <Field label="Pets">
-            <Select aria-label="Pets" value={pets} onChange={(e) => setPets(e.target.value)}>
-              <option value="any">No preference</option>
-              <option value="cats">Cats allowed</option>
-              <option value="dogs">Dogs allowed</option>
-              <option value="both">Cats and dogs allowed</option>
-              <option value="none">No pets allowed</option>
-            </Select>
-            <span className="mt-1 block text-xs text-muted-foreground">Species permissions are not verified in current listings.</span>
-          </Field>
-          <Field label="Parking">
-            <Select aria-label="Parking" value={parking} onChange={(e) => setParking(e.target.value)}>
-              <option value="any">No preference</option>
-              <option value="required">Parking available</option>
-              <option value="included">Included parking</option>
-              <option value="assigned">Assigned parking</option>
-              <option value="garage">Covered or garage parking</option>
-              <option value="ev">EV charging</option>
-            </Select>
-            <span className="mt-1 block text-xs text-muted-foreground">Unlisted details are unknown. Garage or EV access does not confirm an included or assigned space.</span>
-          </Field>
-          <Field label="Sort by">
-            <Select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
-              <option value="relevance">Preference relevance</option>
-              <option value="cost">Lease-average cost</option>
-              <option value="size">Size</option>
-            </Select>
-          </Field>
-        </div>
+        <ApartmentFilters value={discover} onChange={patchDiscover} budgetConfirmed={chat.preferences.budgetConfirmed || chat.criteria.budget === null} onBudgetConfirm={() => chat.setPreferences({ ...chat.preferences, budgetConfirmed: true, pending: 'none' })}/>
 
         <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
           <div className="flex min-w-0 flex-wrap items-center gap-1.5">
@@ -283,9 +165,7 @@ function Discover() {
               </button>
             ))}
           </div>
-          <Button size="sm" variant="ghost" onClick={resetAll}>
-            Reset filters
-          </Button>
+
         </div>
       </section>
       </details>

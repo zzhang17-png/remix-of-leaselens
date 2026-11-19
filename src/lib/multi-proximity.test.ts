@@ -62,7 +62,7 @@ describe('all-destination search', () => {
     const request = joinDestinations([{ destination: 'A', radiusMi: 1, mode: 'near' }, { destination: 'B', radiusMi: .5, mode: 'near' }]);
     if (!request) throw new Error('Request missing');
     const found = { ...resolution('A', 0), additional: [resolution('B', .02)] };
-    expect(searchApartments([first], { ...emptyCriteria, proximity: request }, {}, {}, found).matches).toHaveLength(0);
+    expect(searchApartments([first], { ...emptyCriteria, proximity: request, importance: { proximity: 'must', 'destination:B': 'must' } }, {}, {}, found).matches).toHaveLength(0);
     const unknown = assessDestinations(first, request, resolution('A', 0));
     expect(unknown.status).toBe('unknown'); expect(unknown.assessments?.map(a => a.status)).toEqual(['confirmed', 'unknown']);
   });
