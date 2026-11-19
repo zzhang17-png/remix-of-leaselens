@@ -78,7 +78,7 @@ export function assessProximity(unit: Unit, request: ProximityRequest, branches:
   if (request.maxMinutes) return { status: 'unknown' as const, ...nearest, label: `${nearest.distanceMi.toFixed(2)} miles straight-line to ${nearest.branch.name}; requested ${request.maxMinutes}-minute ${request.travelMode?.toLowerCase() ?? 'travel'} limit is unverified — routing data unavailable` };
   const confirmed = request.mode === 'closest' || nearest.distanceMi <= request.radiusMi;
   const rule = request.mode === 'closest' ? 'ranked by closest straight-line distance' : `requested radius ${request.radiusMi} miles`;
-  return { status: confirmed ? 'confirmed' as const : 'unmet' as const, ...nearest, label: `${nearest.distanceMi.toFixed(2)} miles straight-line to ${nearest.branch.name}, ${nearest.branch.address}; ${rule}` };
+  return { status: confirmed ? 'confirmed' as const : 'unmet' as const, ...nearest, label: `${nearest.distanceMi.toFixed(2)} miles straight-line to ${nearest.branch.name}, ${nearest.branch.address}; ${rule}${confirmed ? '' : ' — no verified branch within this radius'}` };
 }
 
 export function proximityLimitation(request: ProximityRequest, resolution: ProximityResolution | null = null) {

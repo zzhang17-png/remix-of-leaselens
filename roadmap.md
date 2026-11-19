@@ -1,3 +1,8 @@
+# Current search update
+- [x] Validate named-chain identity, keep housing results visible during budget clarification and place resolution, and isolate fresh requests from follow-ups.
+- [x] Add synchronized editable filters, Results / Map / Priorities, explicit apply/remove/clear, and labeled closest alternatives.
+- [x] Run 85 focused tests and desktop/mobile non-Maps checks: presentation query, budget answer, editable nearby preference, apply/clear, fresh search, reload, no overflow or runtime errors. Live Google Maps and place identity remain unverified in the sandbox; validate on an authorized deployed origin. Nothing published.
+
 # Lease Lens AI discovery
 - [x] Separate apartment requirements from nearby destinations; default chain/category branches, collapse destination editing, and preserve the original request and budget clarification. All 62 focused tests pass; signed-in desktop/mobile acceptance search resolves Whole Foods and 20 churches, retains pets/two bedrooms/$2,500 after Not sure yet, and preserves the original request after reload without browser errors. Nothing published.
 - [x] Support dynamic multi-destination search (up to eight), independent editable distance rules, provider ambiguity selection, combined worst-distance ranking and preserved refinements. All 84 focused tests and desktop/390px add/remove/reload checks pass with no runtime errors; live Google lookup behavior remains unverified on an authorized deployed origin. Travel-time limits remain explicitly unverified because this integration supplies coordinates, not routing; no publishing or external actions.

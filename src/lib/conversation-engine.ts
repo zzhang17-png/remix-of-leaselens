@@ -1,9 +1,10 @@
 import { z } from 'zod';
-import { searchApartments, type SearchCriteria } from './apartment-search';
+import { emptyCriteria, searchApartments, type SearchCriteria } from './apartment-search';
 import { money } from './cost';
 import type { CostAssumptions, SunScenario, Unit } from './types';
 import { amenityPatterns, amenityEvidence } from './search-amenities';
-import { extractDestinations, compareProximity, apartmentRequirementText } from './multi-proximity';
+import { extractDestinations, destinationRequests, compareProximity, apartmentRequirementText } from './multi-proximity';
+import { isStandaloneSearch } from './search-request';
 import { type ProximityResolution } from './search-proximity';
 import { priorityItems, priorityEvidence, requiredCriteria } from './search-priorities';
 
@@ -56,11 +57,11 @@ export function personalizedSearch(source: Unit[], c: SearchCriteria, p: Convers
     if (p.quietRequired && !unknowns.some(x => /Quietness/.test(x))) unknowns.push('Required quiet living remains unverified; check during a personal visit');
     const items = priorityItems(c);
     const scored = items.flatMap(item => {
-      const evidence = priorityEvidence(m.unit, c, item.key, assumptions);
+      const evidence = priorityEvidence(m.unit, c, item.key, assumptions, m.proximity);
       return evidence === 'unknown' || item.importance === 'flexible' ? [] : [{ weight: item.importance === 'high' ? 3 : 1, value: evidence === 'confirmed' ? 1 : 0 }];
     });
     const explicitScore = scored.length ? Math.round(100 * scored.reduce((sum, x) => sum + x.weight * x.value, 0) / scored.reduce((sum, x) => sum + x.weight, 0)) : 0;
-    const softReasons = items.filter(item => item.importance !== 'must' && priorityEvidence(m.unit, c, item.key, assumptions) === 'confirmed').map(item => `${item.label} (${item.importance === 'high' ? 'high priority' : 'flexible'})`);
+    const softReasons = items.filter(item => item.importance !== 'must' && priorityEvidence(m.unit, c, item.key, assumptions, m.proximity) === 'confirmed').map(item => `${item.label} (${item.importance === 'high' ? 'high priority' : 'flexible'})`);
     return { ...m, reasons: [...m.reasons, ...softReasons], score: c.importance ? explicitScore : Math.round(Math.max(0, weighted * 100 - Math.min(15, (unknowns.length - 1) * 3))), unknowns };
   }).sort((a, b) => {
     // Confirmed required amenities lead unconfirmed candidates, regardless of soft scores.
@@ -75,8 +76,9 @@ export function conversationalTurn(text: string, current: SearchCriteria, previo
   const t = text.toLowerCase();
   const apartmentText = apartmentRequirementText(t);
   const dtlaDemo = /downtown (?:la|los angeles)|dtla/i.test(t) && /fits my lifestyle and budget/i.test(t);
-  let c: SearchCriteria = { ...(/match.*profile|current profile|based on my profile/i.test(t) || dtlaDemo ? profile : current) };
-  const p = { ...previous, low: [...previous.low] };
+  const fresh = isStandaloneSearch(text) && !dtlaDemo;
+  let c: SearchCriteria = { ...(/match.*profile|current profile|based on my profile/i.test(t) || dtlaDemo ? profile : fresh ? emptyCriteria : current) };
+  const p = fresh ? { ...emptyConversation, low: [] as string[] } : { ...previous, low: [...previous.low] };
   let acknowledgement = '';
   if (/usc/i.test(t) && /profile/i.test(t)) p.classroom = true;
   if (dtlaDemo) p.classroom = true;
@@ -108,6 +110,10 @@ export function conversationalTurn(text: string, current: SearchCriteria, previo
   else if (/dtla|downtown (?:los angeles|la)/.test(t)) c.location = 'Downtown LA';
   for (const location of ['Echo Park', 'Westlake', 'Arts District', 'South Park', 'Little Tokyo', 'Financial District', 'Historic Core']) if (t.includes(location.toLowerCase())) c.location = location;
   c.proximity = extractDestinations(text, c.proximity);
+  if (/\b(?:preferably|ideally|nice.to.have)\s+(?:near|close to)/i.test(text)) {
+    c.importance = { ...c.importance };
+    for (const [index, rule] of destinationRequests(c.proximity).entries()) c.importance[index === 0 ? 'proximity' : `destination:${rule.destination}`] = 'high';
+  }
   if (c.proximity && !c.location) c.location = 'Downtown LA';
   if (!/usc|campus|^dtla$|^downtown (?:la|los angeles)$/i.test(c.location)) p.classroom = false;
   if (/studio/.test(t)) c.beds = 0;
@@ -133,7 +139,7 @@ export function conversationalTurn(text: string, current: SearchCriteria, previo
     const clause = t.split(/\bbut\b|[.!]/).find(part => part.includes(keyword)) ?? t;
     const low = new RegExp(`(?:remove|drop|without|don.t (?:really )?(?:need|care)|do not (?:really )?(?:need|care)|no need|low priorit)[^.!]*${keyword}|${keyword}[^.!]*(?:optional|low priorit)`).test(clause);
     if (low) { p.low = [...new Set([...p.low, name])]; c.amenities = c.amenities.filter(x => x.toLowerCase() !== name.toLowerCase()); }
-    else if (new RegExp(`(?:must|need|required|really want|with|having)[^.!]*${keyword}`).test(clause)) { c.amenities = [...new Set([...c.amenities, name])]; p.low = p.low.filter(x => x !== name); if (name === 'Gym' || name === 'Pool') p.flexible = 'none'; }
+    else if (new RegExp(`(?:must|need|required|really want|with|having|also add|add)[^.!]*${keyword}`).test(clause)) { c.amenities = [...new Set([...c.amenities, name])]; p.low = p.low.filter(x => x !== name); if (name === 'Gym' || name === 'Pool') p.flexible = 'none'; }
   }
   if (p.classroom && p.low.includes('Gym') && p.low.includes('Pool')) { p.flexibleAnswered = true; p.flexible = 'amenities'; }
   if (p.flexible === 'amenities') { p.low = [...new Set([...p.low, 'Gym', 'Pool'])]; c.amenities = c.amenities.filter(x => !/^(gym|pool)$/i.test(x)); }
@@ -156,6 +162,10 @@ export function conversationalTurn(text: string, current: SearchCriteria, previo
 export function conversationalRecommendations(source: Unit[], c: SearchCriteria, p: ConversationPreferences, assumptions: Record<string, CostAssumptions> = {}, scenarios: Record<string, SunScenario> = {}, proximityResolution: ProximityResolution | null = null) {
   const outcome = personalizedSearch(source, c, p, assumptions, scenarios, proximityResolution);
   const eligible = outcome.matches.map(m => ({ ...m, alternativeReasons: [] as string[] }));
+  if (!eligible.length && !p.classroom) {
+    const relaxed = personalizedSearch(source, { ...emptyCriteria, proximity: c.proximity, importance: Object.fromEntries(destinationRequests(c.proximity).map((r, i) => [i === 0 ? 'proximity' : `destination:${r.destination}`, 'high' as const])) }, emptyConversation, assumptions, scenarios, proximityResolution);
+    return relaxed.matches.map(m => ({ ...m, score: Math.min(m.score, 59), alternativeReasons: outcome.excluded.find(e => e.id === m.unit.id)?.reasons ?? ['Must-haves need confirmation'] })).sort((a, b) => a.alternativeReasons.length - b.alternativeReasons.length).slice(0, 3);
+  }
   if (!p.classroom || !/usc|campus|^dtla$|^downtown (?:la|los angeles)$/i.test(c.location) || !p.flexibleAnswered || !p.priorityAnswered || p.topPriority !== 'light' || p.flexible !== 'amenities' || c.sort !== 'relevance') return eligible.slice(0, 3);
   const olive = source.find(u => u.id === 'olive-306');
   if (!olive) return eligible.slice(0, 3);

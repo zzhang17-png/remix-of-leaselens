@@ -17,7 +17,8 @@ const resolution = (value: ProximityRequest, branches: ProximityResolution['bran
 
 describe('Google Places proximity resolution', () => {
   it.each(['Whole Foods', 'Vons', 'parks', 'churches'])('automatically uses matching branches for %s', destination => {
-    const found = resolvePlacesPayload({ places: [place('a', `${destination} Central`, '100 Grand Ave', 34.045, -118.25), place('b', `${destination} East`, '200 Grand Ave', 34.05, -118.24)] }, input(destination));
+    const name = destination === 'Whole Foods' ? 'Whole Foods Market' : destination === 'Vons' ? 'Vons' : destination;
+    const found = resolvePlacesPayload({ places: [place('a', name, '100 Grand Ave', 34.045, -118.25), place('b', name, '200 Grand Ave', 34.05, -118.24)] }, input(destination));
     expect(found.status).toBe('resolved'); expect(found.branches.map(b => b.id)).toEqual(['a', 'b']);
     expect(found.candidates).toEqual([]);
   });

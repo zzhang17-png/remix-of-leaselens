@@ -52,6 +52,13 @@ function addressKey(address: string) {
   return address.toLowerCase().replace(/[^a-z0-9]/g, '');
 }
 
+/** Match provider place identity, not text mentions or a keyword substring. */
+export function namedChainIdentity(destination: string) {
+  const key = destination.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const aliases: Record<string, string> = { wholefoods: 'wholefoodsmarket', wholefoodsmarket: 'wholefoodsmarket', traderjoes: 'traderjoes', cvs: 'cvspharmacy' };
+  return aliases[key] ?? key;
+}
+
 function resolutionBase(input: PlacesProximityInput): Omit<ProximityResolution, 'status' | 'message' | 'branches' | 'candidates'> {
   return { destination: input.request.destination, location: input.location, areaLabel: proximitySearchArea(input.location).label };
 }
@@ -60,21 +67,25 @@ export function resolvePlacesPayload(payload: unknown, input: PlacesProximityInp
   const parsed = providerResponseSchema.safeParse(payload);
   const base = resolutionBase(input);
   if (!parsed.success) return { ...base, status: 'failed', branches: [], candidates: [], message: 'Google Places returned an unreadable response. Distances were not calculated; try the lookup again.' };
-  const branches = (parsed.data.places ?? []).map(place => placeBranchSchema.parse({
+  const category = /^(?:parks?|church(?:es)?|caf[eé]s?|restaurants?|pharmac(?:y|ies)|grocery stores?|supermarkets?|gyms?|ice cream shops?|metro stations?)$/i.test(input.request.destination);
+  const specific = input.request.kind === 'specific' || isSpecificDestination(input.request.destination);
+  const identity = namedChainIdentity(input.request.destination);
+  const knownChain = /^(?:wholefoodsmarket|vons|ralphs|traderjoes|target|costco|starbucks|cvspharmacy|walgreens)$/.test(identity);
+  const identityMatch = (name: string) => namedChainIdentity(name) === identity;
+  const chain = !specific && !category && (knownChain || (parsed.data.places ?? []).some(p => identityMatch(p.displayName.text)));
+  const accepted = (parsed.data.places ?? []).filter(p => !chain || identityMatch(p.displayName.text));
+  const branches = accepted.map(place => placeBranchSchema.parse({
     id: place.id,
     name: place.displayName.text,
     address: place.formattedAddress,
     latitude: place.location.latitude,
     longitude: place.location.longitude,
   })).filter((place, index, all) => all.findIndex(other => other.id === place.id) === index);
-  if (!branches.length) return { ...base, status: 'not_found', branches: [], candidates: [], message: `Google Places found no results for “${input.request.destination}” in ${base.areaLabel}. No apartment proximity match has been confirmed. Try a more specific place or another supported DTLA area.` };
+  if (!branches.length) return { ...base, status: 'not_found', branches: [], candidates: [], message: `No verified ${input.request.destination} branch was found in the ${base.areaLabel} search area. No unrelated business was substituted; apartment requirements are unchanged.` };
   const requested = input.request.destination.toLowerCase().replace(/[^a-z0-9]/g, '');
   const named = branches.filter(b => b.name.toLowerCase().replace(/[^a-z0-9]/g, '').includes(requested));
   const names = new Set(named.map(b => b.name.toLowerCase().replace(/[^a-z0-9]/g, '')));
-  const category = /^(?:parks?|church(?:es)?|caf[eé]s?|restaurants?|pharmac(?:y|ies)|grocery stores?|supermarkets?|gyms?|ice cream shops?|metro stations?)$/i.test(input.request.destination);
-  const chain = /^(?:whole\s*foods(?:\s+market)?|vons|ralphs|trader joe'?s|target|costco|starbucks|cvs|walgreens)$/i.test(input.request.destination);
   const typeMatch = (parsed.data.places ?? []).some(p => p.types?.some(type => type.replaceAll('_', '').includes(requested.replace(/s$/, ''))));
-  const specific = input.request.kind === 'specific' || isSpecificDestination(input.request.destination);
   const ambiguousName = !specific && input.request.kind !== 'multiple' && !category && !chain && !typeMatch && branches.length > 1 && (named.length === 0 || names.size > 1);
   if (ambiguousName) return { ...base, status: 'ambiguous', branches: [], candidates: branches.slice(0, 5), message: `Several places could mean “${input.request.destination}”. Choose an exact destination, or clarify that any matching branch or category is acceptable.` };
   if (specific) {

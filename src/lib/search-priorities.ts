@@ -8,6 +8,30 @@ import type { ProximityAssessment } from './search-proximity';
 
 export type Importance = 'must' | 'high' | 'flexible';
 export const importanceLabels: Record<Importance, string> = { must: 'Must-have', high: 'High priority', flexible: 'Flexible' };
+export function removePreference(c: SearchCriteria, key: string): SearchCriteria {
+  const next = { ...c, importance: { ...c.importance } };
+  delete next.importance[key];
+  if (key === 'location') next.location = '';
+  if (key === 'budget') next.budget = null;
+  if (key === 'beds') next.beds = null;
+  if (key === 'baths') next.baths = null;
+  if (key === 'minSize') next.minSize = 0;
+  if (key === 'pet') { next.pet = 'any'; next.confirmedPetsOnly = false; }
+  if (key === 'parking') next.parking = false;
+  if (key === 'sunlight') { next.sunlight = 'any'; next.priorities = next.priorities.filter(p => p !== 'light'); }
+  if (key.startsWith('amenity:')) next.amenities = next.amenities.filter(a => a !== key.slice(8));
+  if (key === 'proximity' || key.startsWith('destination:')) {
+    const rules = destinationRequests(c.proximity);
+    const destination = key === 'proximity' ? c.proximity?.destination : key.slice(12);
+    const remaining = rules.filter(r => r.destination !== destination);
+    if (key === 'proximity' && remaining[0]) {
+      next.importance['proximity'] = c.importance?.[`destination:${remaining[0].destination}`] ?? 'must';
+      delete next.importance[`destination:${remaining[0].destination}`];
+    }
+    next.proximity = joinDestinations(remaining);
+  }
+  return next;
+}
 export function priorityItems(c: SearchCriteria) {
   return [
     ...(c.location && !(c.proximity && /usc|campus/i.test(c.location) && /usc|campus/i.test(c.proximity.destination)) ? [{ key: 'location', label: c.location }] : []),

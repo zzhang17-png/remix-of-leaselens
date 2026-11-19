@@ -5,7 +5,7 @@ import { destinationRequests, joinDestinations, MAX_DESTINATIONS } from '@/lib/m
 import type { SearchCriteria } from '@/lib/apartment-search';
 import { Button, Field, Input, Select } from './ui';
 
-export function SearchPriorityRow({ criteria: c, onChange, disabled }: { criteria: SearchCriteria; onChange: (next: SearchCriteria) => void; disabled: boolean }) {
+export function SearchPriorityRow({ criteria: c, onChange, disabled, addOnly = false }: { criteria: SearchCriteria; onChange: (next: SearchCriteria) => void; disabled: boolean; addOnly?: boolean }) {
   const [active, setActive] = useState('');
   const [adding, setAdding] = useState(false);
   const [kind, setKind] = useState('beds');
@@ -23,8 +23,8 @@ export function SearchPriorityRow({ criteria: c, onChange, disabled }: { criteri
     onChange(next); setAdding(false);
   };
   return <section aria-label="Your priorities" className="border-y border-border py-3">
-    <div className="flex flex-wrap items-center gap-2"><h2 className="mr-1 text-sm font-semibold">Your priorities</h2>
-      {priorityItems(c).map(item => <div key={item.key} className="relative">
+    <div className="flex flex-wrap items-center gap-2">{!addOnly && <h2 className="mr-1 text-sm font-semibold">Your priorities</h2>}
+      {!addOnly && priorityItems(c).map(item => <div key={item.key} className="relative">
         <Button variant="secondary" size="sm" disabled={disabled} aria-expanded={active === item.key} onClick={() => setActive(active === item.key ? '' : item.key)} className="h-auto min-h-9 max-w-full flex-wrap whitespace-normal rounded-full py-1.5 text-left">{item.label}<span className="text-xs font-normal">· {importanceLabels[item.importance]}</span><ChevronDown className="size-3"/></Button>
         {active === item.key && <div className="absolute left-0 top-full z-20 mt-1 w-60 rounded-lg border border-border bg-card p-2 shadow-float" role="menu" aria-label={`${item.label} importance`}>
           {(['must', 'high', 'flexible'] as Importance[]).map(importance => <Button key={importance} role="menuitem" variant={importance === item.importance ? 'secondary' : 'ghost'} className="h-auto w-full flex-col items-start whitespace-normal py-2 text-left" onClick={() => { onChange({ ...c, importance: { ...c.importance, [item.key]: importance } }); setActive(''); }}><span>{importanceLabels[importance]}</span><span className="text-xs font-normal text-muted-foreground">{importance === 'must' ? 'Required for a confirmed match' : importance === 'high' ? 'Affects ranking' : 'Optional preference'}</span></Button>)}

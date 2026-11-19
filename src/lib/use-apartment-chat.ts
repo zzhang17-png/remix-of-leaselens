@@ -110,6 +110,11 @@ export function useApartmentChat(visibleIds: string[] | (() => string[]), compar
       }
       const turn = conversationalTurn(content, criteria, preferences, renter.preferences);
       setCriteria(turn.criteria); setPreferences(turn.preferences);
+      // Publish housing candidates first; Places uncertainty never replaces the listings.
+      const provisional = conversationalRecommendations(units, turn.criteria, turn.preferences, state.costAssumptions, state.sunScenarios);
+      const provisionalTool: UIMessage['parts'][number] = { type: 'dynamic-tool', toolName: 'search_apartments', toolCallId: id, state: 'output-available', input: turn.criteria, output: { matchedIds: provisional.map(m => m.unit.id), criteria: turn.criteria, personalization: turn.preferences, assumptions: state.costAssumptions, scenarios: state.sunScenarios, proximityResolution: null } };
+      messagesRef.current = [...history, { id, role: 'assistant', parts: [{ type: 'text', text: turn.text }, ...(turn.clarify ? [{ type: 'data-question' as const, data: turn.preferences.pending }] : []), provisionalTool] }];
+      setMessages(messagesRef.current);
       let proximityResolution: ProximityResolution | null = null;
       if (!turn.clarify && turn.criteria.proximity) {
         const resolutions: ProximityResolution[] = [];
@@ -140,7 +145,7 @@ export function useApartmentChat(visibleIds: string[] | (() => string[]), compar
         proximityResolution = first ? { ...first, ...(additional.length ? { additional } : {}) } : null;
       }
       let parts: UIMessage['parts'] = [{ type: 'text', text: turn.text }];
-      if (turn.clarify) parts.push({ type: 'data-question', data: turn.preferences.pending });
+      if (turn.clarify) parts.push({ type: 'data-question', data: turn.preferences.pending }, provisionalTool);
       if (!turn.clarify) {
         const outcome = personalizedSearch(units, turn.criteria, turn.preferences, state.costAssumptions, comparisonMode ? state.compareScenarios : state.sunScenarios, proximityResolution);
         const ordered = idsRef.current.length ? idsRef.current : comparisonMode ? state.compare : typeof visibleIds === 'function' ? visibleIds() : visibleIds;
@@ -153,7 +158,7 @@ export function useApartmentChat(visibleIds: string[] | (() => string[]), compar
         const action = save || compare || tour;
         const recommendations = conversationalRecommendations(units, turn.criteria, turn.preferences, state.costAssumptions, comparisonMode ? state.compareScenarios : state.sunScenarios, proximityResolution);
         const recommended = compare ? targets.flatMap(target => { const m = recommendations.find(m => m.unit.id === target); return m ? [m] : []; }) : recommendations;
-        const chosen = [proximityResolution, ...(proximityResolution?.additional ?? [])].some(r => r && ['ambiguous', 'not_found'].includes(r.status)) ? [] : recommended;
+        const chosen = recommended;
         if (!action) idsRef.current = chosen.map(m => m.unit.id);
         const changes = [save && targets.length ? 'Saved your selected home to Saved listings.' : '', tour && targets.length ? 'Added an unscheduled personal tour plan to Tour Plan and Calendar. Choose a date and time there; no appointment is booked.' : '', compare && targets.length ? 'Use Add to Compare on each apartment card to select homes for the comparison table. Your existing selections are unchanged.' : ''].filter(Boolean).join(' ');
         const explanation = proximityResolution?.status === 'ambiguous'
