@@ -1,4 +1,8 @@
 # Lease Lens AI discovery
+- [x] Enlarge Discover List/Map controls to 44px and add accessible compact-list/grid toggles; verified filters, sorting, results and saved state survive layout changes.
+- [x] Correct counts to 15 buildings · 66 units and expose 66 unique unit links through building cards and document scrolling; no batches or duplicates.
+- [x] Fix stale guest placeholders with saved-name/metadata/email fallbacks, authentication loading and logout clearing; add editable display name, HTTPS profile photo and 240-character bio.
+- [x] Verify desktop/mobile layouts, no horizontal overflow, identity after refresh/navigation/logout, photo rendering and bio persistence; 59 focused tests pass. Map connection and proximity search remain pending.
 - [x] Remove More; preserve the full interactive issue narrative as Why LeaseLens? within Leasing Insights and redirect its old URL. Personal Verification stays unchanged in the right-aligned account menu. Verified hover bridge, keyboard/Escape, touch toggling/outside dismissal, mobile fit and 36 focused tests; avatar photo/initial fallback covered by tests, no account data changed.
 - [x] Promote Community and preserve its local-only posting tools; expose existing Preferences/Tours & Notes in Profile dropdown and shared Saved shortcuts. Verified desktop hover, keyboard/Escape, outside dismissal, 390px touch and building/unit-to-Mail context with editable preview; 41 regression tests passed. No email sent or data services changed.
 - [x] Update only Discover Filters: optional neighborhood, ignore cleared retired text filter, exact bedrooms/minimum bathrooms, unrestricted numeric size and searchable grouped all-required amenities; verified desktop/mobile, unknown facts and selection/removal.

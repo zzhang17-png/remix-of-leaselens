@@ -23,6 +23,8 @@ export function BuildingCard({
   unknowns,
   score,
   matchedUnitIds,
+  layout = "grid",
+  showUnits = false,
 }: {
   group: BuildingGroup;
   selected?: boolean;
@@ -33,6 +35,8 @@ export function BuildingCard({
   score?: number;
   /** unit IDs that matched, highlighted in the card */
   matchedUnitIds?: string[];
+  layout?: "list" | "grid";
+  showUnits?: boolean;
 }) {
   const { isBuildingSaved, toggleSavedBuilding } = useStore();
   const saved = isBuildingSaved(group.buildingId);
@@ -44,16 +48,20 @@ export function BuildingCard({
     <article
       onMouseEnter={onSelect}
       aria-label={`${group.building} building`}
-      className={cn("surface overflow-hidden transition-shadow", selected && "ring-2 ring-primary")}
+      className={cn(
+        "surface overflow-hidden transition-shadow",
+        layout === "list" && "md:grid md:grid-cols-[280px_minmax(0,1fr)]",
+        selected && "ring-2 ring-primary",
+      )}
     >
-      <div className="relative">
+      <div className={cn("relative", layout === "list" && "md:h-full")}>
         <SafeImage
           src={group.photo}
           alt={cover ? cover.alt : `${group.building} · photo not available`}
           loading="lazy"
           width={1280}
           height={864}
-          className="aspect-[16/10] w-full object-cover"
+          className={cn("aspect-[16/10] w-full object-cover", layout === "list" && "md:aspect-auto md:h-full md:min-h-[240px]")}
         />
         <span className="absolute left-3 top-3 rounded-full bg-card/95 px-2 py-1 text-[10px] font-medium text-muted-foreground">
           Official listing
@@ -94,6 +102,22 @@ export function BuildingCard({
           {highlightedUnits.length} {highlightedUnits.length === 1 ? "unit" : "units"}
           {matchedUnitIds ? " matching" : " available"}
         </p>
+
+        {showUnits ? (
+          <details className="text-sm">
+            <summary className="min-h-11 cursor-pointer content-center font-medium text-primary">View matching units ({group.units.length})</summary>
+            <ul className="divide-y divide-border border-y border-border" aria-label={`Matching units at ${group.building}`}>
+              {group.units.map(unit => (
+                <li key={unit.id}>
+                  <Link to="/unit/$unitId" params={{ unitId: unit.id }} className="flex min-h-11 items-center justify-between gap-3 py-2 hover:bg-secondary/40">
+                    <span className="min-w-0"><span className="font-medium">{unit.unit}</span><span className="block text-xs text-muted-foreground">{unit.beds === 0 ? "Studio" : `${unit.beds} bd`} · {unit.baths ?? "?"} ba{unit.sqft === null ? "" : ` · ${unit.sqft} sq ft`}</span></span>
+                    <span className="shrink-0 tnum">{moneyOrNA(unit.cost.rent)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </details>
+        ) : null}
 
         {highlightedUnits.length > 0 && matchedUnitIds ? (
           <ul className="space-y-1 text-sm" aria-label="Matching units">

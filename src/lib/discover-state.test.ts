@@ -10,6 +10,14 @@ describe("independent discovery states", () => {
     expect(restored.mapZoom).toBe(2);
     expect(restored.selected).toBe("solana-804");
     expect(restored.view).toBe("map");
+    expect(restored.listingLayout).toBe("grid");
+  });
+
+  it("preserves the chosen listing layout independently of results and filters", () => {
+    const state = discoverStateSchema.parse({ listingLayout: "list", beds: "2", sort: "size" });
+    expect(state.listingLayout).toBe("list");
+    expect(state.beds).toBe("2");
+    expect(state.sort).toBe("size");
   });
   it("preserves manual 2-bedroom $3,000 map criteria while AI searches 1-bedroom $2,500", () => {
     const manual = {

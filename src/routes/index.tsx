@@ -1,10 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo } from "react";
+import { LayoutGrid, List as ListIcon } from "lucide-react";
 import { units, REAL_DATA_ENABLED } from "@/lib/data";
 import { filterDiscoverUnits, REAL_PRICE_LIMITS } from "@/lib/discover-filter";
 import { DEFAULT_MAX_PRICE } from "@/lib/discover-state";
 import { BuildingCard } from "@/components/BuildingCard";
-import { groupUnitsByBuilding } from "@/lib/real-data/grouping";
+import { buildingUnitCountLabel, groupUnitsByBuilding } from "@/lib/real-data/grouping";
 import { computeCost, defaultAssumptions } from "@/lib/cost";
 import { useStore } from "@/lib/store";
 import { DemoMap } from "@/components/DemoMap";
@@ -58,6 +59,7 @@ function Discover() {
     sort,
     selected,
     view,
+    listingLayout,
   } = discover;
   const setMaxPrice = (maxPrice: number | null) => patchDiscover({ maxPrice });
   const setPriceBasis = (priceBasis: "rent" | "total") => patchDiscover({ priceBasis });
@@ -71,6 +73,7 @@ function Discover() {
   const setSort = (sort: Sort) => patchDiscover({ sort });
   const setSelected = (selected: string | null) => patchDiscover({ selected });
   const setView = (view: "list" | "map") => patchDiscover({ view });
+  const setListingLayout = (listingLayout: "list" | "grid") => patchDiscover({ listingLayout });
 
   const priorities = state.preferences.priorities;
 
@@ -150,12 +153,13 @@ function Discover() {
 
   // Real-data mode: group eligible (already filtered) units by building. Mock mode is unchanged.
   const buildingGroups = REAL_DATA_ENABLED ? groupUnitsByBuilding(results) : [];
+  const resultCount = REAL_DATA_ENABLED ? buildingUnitCountLabel(buildingGroups.length, results.length) : `${results.length} ${results.length === 1 ? "unit" : "units"}`;
   return (
     <div className="space-y-6">
       <ApartmentSearchEntry />
       <h2 id="discover" className="text-xl font-semibold">Discover Apartments</h2>
       <details className="discover-filters border-y border-border py-3">
-      <summary className="cursor-pointer text-sm font-medium">Filters & sorting · {results.length} homes</summary>
+      <summary className="cursor-pointer text-sm font-medium">Filters & sorting · {resultCount}</summary>
       <section aria-label="Apartment filters" className="pt-4">
         <div className="grid gap-3 md:grid-cols-4">
           {REAL_DATA_ENABLED && <Field label="Neighborhood"><Select aria-label="Neighborhood" value={location === DTLA_LOCATION ? '' : location} onChange={e => patchDiscover({ location: e.target.value, q: '', selected: null })}><option value="">Any neighborhood</option>{LOCATION_OPTIONS.filter(area => area !== DTLA_LOCATION).map(area => <option key={area} value={area}>{area}</option>)}</Select></Field>}
@@ -281,22 +285,36 @@ function Discover() {
       </section>
       </details>
 
-      <div className="flex gap-2">
+      <div className="flex gap-2" role="group" aria-label="Results view">
         <Button
-          size="sm"
+          size="md"
           variant={view === "list" ? "secondary" : "outline"}
+          className="h-11 min-w-20 px-4 text-sm"
+          aria-pressed={view === "list"}
           onClick={() => setView("list")}
         >
           List
         </Button>
         <Button
-          size="sm"
+          size="md"
           variant={view === "map" ? "secondary" : "outline"}
+          className="h-11 min-w-20 px-4 text-sm"
+          aria-pressed={view === "map"}
           onClick={() => setView("map")}
         >
           Map
         </Button>
       </div>
+
+      {view === "list" && results.length > 0 ? (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-muted-foreground" role="status">Showing {resultCount}</p>
+          <div className="ml-auto flex gap-1 rounded-lg border border-border bg-card p-1" role="group" aria-label="Listing layout">
+            <Button variant={listingLayout === "list" ? "secondary" : "ghost"} className="size-11 p-0" aria-label="Show compact list layout" aria-pressed={listingLayout === "list"} title="Compact list" onClick={() => setListingLayout("list")}><ListIcon className="size-5" /></Button>
+            <Button variant={listingLayout === "grid" ? "secondary" : "ghost"} className="size-11 p-0" aria-label="Show grid layout" aria-pressed={listingLayout === "grid"} title="Grid" onClick={() => setListingLayout("grid")}><LayoutGrid className="size-5" /></Button>
+          </div>
+        </div>
+      ) : null}
 
       <div aria-label="Apartment results" className="grid gap-5">
         <div className={view === "map" ? "hidden" : ""}>
@@ -312,22 +330,25 @@ function Discover() {
               </Button>
             </div>
           ) : REAL_DATA_ENABLED ? (
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div className={listingLayout === "grid" ? "grid gap-4 sm:grid-cols-2 xl:grid-cols-3" : "grid gap-4"}>
               {buildingGroups.map((g) => (
                 <BuildingCard
                   key={g.buildingId}
                   group={g}
+                  layout={listingLayout}
+                  showUnits
                   selected={g.units.some((u) => u.id === selected)}
                   onSelect={() => setSelected(g.representative.id)}
                 />
               ))}
             </div>
           ) : (
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div className={listingLayout === "grid" ? "grid gap-4 sm:grid-cols-2 xl:grid-cols-3" : "grid gap-4"}>
               {results.map((u) => (
                 <UnitCard
                   key={u.id}
                   unit={u}
+                  layout={listingLayout}
                   selected={selected === u.id}
                   onSelect={() => setSelected(u.id)}
                 />

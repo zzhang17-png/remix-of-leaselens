@@ -17,6 +17,7 @@ export function UnitCard({
   fromAI = false,
   fromAISearch = false,
   alternativeReasons = [],
+  layout = "grid",
 }: {
   unit: Unit;
   selected?: boolean;
@@ -25,6 +26,7 @@ export function UnitCard({
   fromAI?: boolean;
   fromAISearch?: boolean;
   alternativeReasons?: string[];
+  layout?: "list" | "grid";
 }) {
   const { state, toggleSave, isSaved, toggleCompare, planTour } = useStore();
   const cost =
@@ -34,24 +36,28 @@ export function UnitCard({
   return (
     <article
       onMouseEnter={onSelect}
-      className={cn("surface overflow-hidden transition-shadow", selected && "ring-2 ring-primary")}
+      className={cn(
+        "surface overflow-hidden transition-shadow",
+        layout === "list" && "md:grid md:grid-cols-[280px_minmax(0,1fr)]",
+        selected && "ring-2 ring-primary",
+      )}
     >
       <Link
         to="/unit/$unitId"
         params={{ unitId: unit.id }}
         search={fromAI ? { fromAI: true, fromAISearch } : {}}
-        className="block"
+        className={cn("block", layout === "list" && "md:h-full")}
       >
-        <div className="relative"><SafeImage
+        <div className={cn("relative", layout === "list" && "md:h-full")}><SafeImage
           src={unit.photo}
           alt={`${unit.building} unit ${unit.unit}`}
           loading="lazy"
           width={1280}
           height={864}
-          className="aspect-[16/10] w-full object-cover"
+          className={cn("aspect-[16/10] w-full object-cover", layout === "list" && "md:aspect-auto md:h-full md:min-h-[240px]")}
         /><span className="absolute left-3 top-3 rounded-full bg-card/95 px-2 py-1 text-[10px] font-medium text-muted-foreground">{unit.dataSource === "official" ? "Official listing" : "Demo Data"}</span>{coverImageFor(unit.buildingId ?? "")?.kind === "rendering" ? <span className="absolute right-3 top-3 rounded-full bg-concern/95 px-2 py-1 text-[10px] font-medium text-white">Rendering, not a photo</span> : null}</div>
       </Link>
-      <div className="space-y-3 p-4">
+      <div className={cn("space-y-3 p-4", layout === "list" && "md:min-w-0")}>
         {match && (
           <div className="flex items-center justify-between gap-2">
             <Pill tone={alternativeReasons.length ? "concern" : "sage"}>{match.score}% Estimated {alternativeReasons.length ? "Alternative Fit" : "Match"}</Pill>

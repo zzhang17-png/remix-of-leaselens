@@ -20,6 +20,7 @@ export const discoverStateSchema = z.object({
   sort: z.enum(["cost", "size", "relevance"]).default("relevance"),
   selected: z.string().nullable().default(null),
   view: z.enum(["list", "map"]).default("list"),
+  listingLayout: z.enum(["list", "grid"]).default("grid"),
   mapZoom: z.number().min(1).max(3).default(1),
 });
 export type DiscoverState = z.infer<typeof discoverStateSchema>;

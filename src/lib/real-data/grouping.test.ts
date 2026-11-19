@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import pilot from "../../../data/real-dtla/pilot-buildings.json";
 import { realUnitsFromDataset, type PilotDataset } from "./adapter";
-import { groupUnitsByBuilding, bedLabel, bathLabel } from "./grouping";
+import { groupUnitsByBuilding, bedLabel, bathLabel, buildingUnitCountLabel } from "./grouping";
 import { units as mockUnits } from "../data";
 import { searchApartments, criteriaSchema } from "../apartment-search";
 
@@ -14,6 +14,11 @@ describe("building grouping", () => {
     expect(groups.length).toBe(15);
     expect(groups.reduce((n, g) => n + g.units.length, 0)).toBe(66);
     expect(new Set(groups.map((g) => g.buildingId)).size).toBe(15);
+    expect(buildingUnitCountLabel(groups.length, units.length)).toBe("15 buildings · 66 units");
+  });
+
+  it("uses singular building and unit labels for a filtered result", () => {
+    expect(buildingUnitCountLabel(1, 1)).toBe("1 building · 1 unit");
   });
 
   it("keeps original unit IDs and unit data intact", () => {

@@ -67,6 +67,10 @@ export function groupUnitsByBuilding(units: Unit[]): BuildingGroup[] {
   });
 }
 
+export function buildingUnitCountLabel(buildingCount: number, unitCount: number) {
+  return `${buildingCount} ${buildingCount === 1 ? 'building' : 'buildings'} · ${unitCount} ${unitCount === 1 ? 'unit' : 'units'}`;
+}
+
 /** Human label for a bed/bath mix, e.g. "Studio · 1 bath", "1 bed · 1 bath". */
 export function bedLabel(beds: number[]): string {
   return beds.map((b) => (b === 0 ? "Studio" : `${b} bed`)).join(", ");
