@@ -1,4 +1,8 @@
 # Lease Lens AI discovery
+- [x] Add compact SVG LeaseLens branding and five timed examples; verified visible backspacing, focus, reduced motion, Search/Enter and mobile overflow.
+- [x] Improve combined amenity extraction, synonym evidence, unit-vs-property uncertainty and candidate labels; verify inclusion/exclusion against official inventory and regression suites.
+- [x] Preserve named destinations and adjustable one-mile default radius, with explicit unresolved-proximity warnings; verify mathematical nearest-branch/radius fixtures, not live business results.
+- [ ] Enable live place resolution, branch disambiguation and distance-filtered results; blocked by missing Google Maps connection and workspace role denying connection creation. A workspace member with connection-creation permission must link Google Maps; authenticated bounded Places integration and authorized-origin verification remain required.
 - [x] Simplify Discover search controls; verify all three character-by-character backspacing cycles, focus/reduced motion, 24px gap, mobile fit and Enter/Search results. All 65 focused tests pass with demo suites using their mock-data mode.
 - [x] Recover scoped Profile privacy controls; verified cancellation, signed-in temporary renter account readback, preserved shortlist/costs and persisted chat clearing.
 - [x] Recover grounded privacy-question AI independently of apartment chat; verified live sourced answer and tested request isolation and failure handling.

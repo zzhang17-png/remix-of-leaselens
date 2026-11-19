@@ -1,7 +1,9 @@
 export const SEARCH_EXAMPLES = [
-  '3-bedroom apartment in Downtown LA, pet-friendly',
-  'Studio in Little Tokyo under $2,500',
-  '2-bedroom apartment in the Arts District with parking',
+  '2-bedroom apartment in DTLA with parking and a balcony',
+  'Pet-friendly studio in Little Tokyo with in-unit laundry',
+  '1-bedroom apartment near USC with air conditioning and parking',
+  'Apartment in the Arts District with a gym and a pool',
+  'Studio in Downtown LA near a Trader Joe’s with a balcony',
 ] as const;
 export const STATIC_SEARCH_PLACEHOLDER = 'Describe your ideal apartment…';
 export type PlaceholderFrame = { example: number; length: number; phase: 'typing' | 'holding' | 'deleting' | 'empty' };

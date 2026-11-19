@@ -67,7 +67,7 @@ export function BuildingCard({
       <div className="space-y-3 p-4">
         {typeof score === "number" && (
           <div className="flex items-center justify-between gap-2">
-            <Pill tone="sage">{score}% Estimated Match</Pill>
+            <Pill tone="sage">{score}% Estimated {unknowns?.some(x => /needs confirmation|inclusion in unit|not guaranteed|eligibility|proximity is unconfirmed/i.test(x)) ? 'Candidate · unconfirmed' : 'Match'}</Pill>
           </div>
         )}
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">

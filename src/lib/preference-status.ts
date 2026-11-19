@@ -2,6 +2,8 @@ import { computeCost, defaultAssumptions, money } from './cost';
 import { searchApartments, type SearchCriteria } from './apartment-search';
 import { matchesLocation } from './locations';
 import type { CostAssumptions, Unit } from './types';
+import { amenityEvidence } from './search-amenities';
+import { assessProximity } from './search-proximity';
 
 export interface PreferenceStatus { confirmed: string[]; unmet: string[]; needsConfirmation: string[] }
 
@@ -30,6 +32,11 @@ export function preferenceStatus(unit: Unit, c: SearchCriteria, assumptions: Rec
     else if (!p.trim() || /waitlist|first-come|unknown|not listed/.test(p)) s.needsConfirmation.push('Parking needs confirmation');
     else s.confirmed.push(`Parking: ${unit.parkingPolicy}`);
   }
+  for (const name of c.amenities) {
+    const evidence = amenityEvidence(unit, name);
+    s[evidence.status === 'confirmed' ? 'confirmed' : evidence.status === 'unmet' ? 'unmet' : 'needsConfirmation'].push(evidence.label);
+  }
+  if (c.proximity) s.needsConfirmation.push(assessProximity(unit, c.proximity, []).label);
   return s;
 }
 

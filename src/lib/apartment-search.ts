@@ -3,9 +3,12 @@ import { computeCost, defaultAssumptions, money } from "./cost";
 import { computeSun, scenarioFromUnit } from "./sun";
 import type { CostAssumptions, SunScenario, Unit } from "./types";
 import { matchesLocation } from './locations';
+import { amenityEvidence } from './search-amenities';
+import { proximitySchema, proximityLimitation } from './search-proximity';
 
 export const criteriaSchema = z.object({
   location: z.string().max(200).default(""),
+  proximity: proximitySchema.nullable().default(null),
   budget: z.number().nonnegative().nullable().default(null),
   budgetBasis: z.enum(["rent", "total"]).default("total"),
   beds: z.number().int().min(0).max(10).nullable().default(null),
@@ -107,7 +110,7 @@ export function searchApartments(
     }
     const policy = unit.petPolicy.toLowerCase();
     if (criteria.pet !== "any") {
-      if (policy === "unknown") {
+      if (!policy.trim() || /unknown|not listed|needs confirmation/.test(policy)) {
         unknowns.push("Pet eligibility and restrictions need confirmation");
         if (criteria.confirmedPetsOnly) violations.push("Pet eligibility not confirmed");
       } else if (criteria.pet === "dogs" && /cats only|no dogs/.test(policy))
@@ -120,19 +123,17 @@ export function searchApartments(
     if (criteria.parking) {
       if (/no parking|not available/.test(unit.parkingPolicy.toLowerCase()))
         violations.push("No parking available");
-      else if (/waitlist|first-come|unknown|not listed/.test(unit.parkingPolicy.toLowerCase()))
+      else if (!unit.parkingPolicy.trim() || /waitlist|first-come|unknown|not listed/.test(unit.parkingPolicy.toLowerCase()))
         unknowns.push(`Parking is not guaranteed: ${unit.parkingPolicy}`);
       else reasons.push(unit.parkingPolicy);
     }
     for (const amenity of criteria.amenities) {
-      if (
-        ![...unit.amenities, ...unit.features].some(
-          (a) => a.toLowerCase() === amenity.toLowerCase(),
-        )
-      )
-        violations.push(`Required amenity not listed: ${amenity}`);
-      else reasons.push(amenity);
+      const evidence = amenityEvidence(unit, amenity);
+      if (evidence.status === 'unmet') violations.push(evidence.label);
+      else if (evidence.status === 'unknown') unknowns.push(evidence.label);
+      else reasons.push(evidence.label);
     }
+    if (criteria.proximity) unknowns.push(proximityLimitation(criteria.proximity));
     // Yearless demo availability is not a confirmed current date.
     if (criteria.moveIn) {
       const fullDate = unit.availability.match(/\d{4}-\d{2}-\d{2}/)?.[0];
@@ -247,6 +248,7 @@ export function searchApartments(
 export function preferenceLabels(c: SearchCriteria) {
   return [
     c.location,
+    c.proximity ? `Near ${c.proximity.destination} · ${c.proximity.radiusMi} mi · unconfirmed` : '',
     c.budget === null
       ? ""
       : `${money(c.budget)} ${c.budgetBasis === "rent" ? "base rent" : "all-in"}`,

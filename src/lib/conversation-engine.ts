@@ -2,6 +2,8 @@ import { z } from 'zod';
 import { searchApartments, type SearchCriteria } from './apartment-search';
 import { money } from './cost';
 import type { CostAssumptions, SunScenario, Unit } from './types';
+import { amenityPatterns, amenityEvidence } from './search-amenities';
+import { extractProximity } from './search-proximity';
 
 export const conversationSchema = z.object({
   budgetConfirmed: z.boolean().default(false),
@@ -51,7 +53,11 @@ export function personalizedSearch(source: Unit[], c: SearchCriteria, p: Convers
     if (usc) unknowns.unshift('USC proximity and commute estimate unavailable; neighborhood data is not campus routing');
     if (p.quietRequired && !unknowns.some(x => /Quietness/.test(x))) unknowns.push('Required quiet living remains unverified; check during a personal visit');
     return { ...m, score: Math.round(Math.max(0, weighted * 100 - Math.min(15, (unknowns.length - 1) * 3))), unknowns };
-  }).sort((a, b) => c.sort === 'cost' ? a.cost.monthlyTotal - b.cost.monthlyTotal : c.sort === 'size' ? (b.unit.sqft ?? -1) - (a.unit.sqft ?? -1) : b.score - a.score || a.cost.monthlyTotal - b.cost.monthlyTotal);
+  }).sort((a, b) => {
+    // Confirmed required amenities lead unconfirmed candidates, regardless of soft scores.
+    const missing = (unit: Unit) => c.amenities.filter(name => amenityEvidence(unit, name).status !== 'confirmed').length;
+    return missing(a.unit) - missing(b.unit) || (c.sort === 'cost' ? a.cost.monthlyTotal - b.cost.monthlyTotal : c.sort === 'size' ? (b.unit.sqft ?? -1) - (a.unit.sqft ?? -1) : b.score - a.score || a.cost.monthlyTotal - b.cost.monthlyTotal);
+  });
   return outcome;
 }
 
@@ -90,6 +96,7 @@ export function conversationalTurn(text: string, current: SearchCriteria, previo
   if (/usc|campus/.test(t)) { c.location = 'Near USC'; c.lifestyle = [...new Set([...c.lifestyle.filter(x => !/USC/.test(x)), 'USC commute: estimate unavailable'])]; }
   else if (/dtla|downtown (?:los angeles|la)/.test(t)) c.location = 'Downtown LA';
   for (const location of ['Echo Park', 'Westlake', 'Arts District', 'South Park', 'Little Tokyo', 'Financial District', 'Historic Core']) if (t.includes(location.toLowerCase())) c.location = location;
+  c.proximity = extractProximity(text, c.proximity);
   if (!/usc|campus|^dtla$|^downtown (?:la|los angeles)$/i.test(c.location)) p.classroom = false;
   if (/studio/.test(t)) c.beds = 0;
   const beds = t.match(/\b(\d|one|two|three)[- ]?(?:bedrooms?|beds?|br)\b/); if (beds) c.beds = ({ one: 1, two: 2, three: 3 } as Record<string, number>)[beds[1] ?? ''] ?? Number(beds[1]);
@@ -103,12 +110,13 @@ export function conversationalTurn(text: string, current: SearchCriteria, previo
   if (duration && /commute|campus|usc/i.test(t + c.location)) c.lifestyle = [...new Set([...c.lifestyle.filter(x => !/Requested commute/.test(x)), `Requested commute under ${duration[1]} minutes · unverified`])];
   if (/pet.friendly|\bcats?\b|\bdogs?\b/.test(t)) c.pet = /\bcats?\b/.test(t) ? 'cats' : /\bdogs?\b/.test(t) ? 'dogs' : 'pet-friendly';
   if (/parking/.test(t)) c.parking = !/no parking|don.t need parking/.test(t);
-  for (const [keyword, name] of [['gym', 'Gym'], ['pool', 'Pool'], ['balcony', 'Balcony'], ['in-unit laundry', 'In-unit laundry']] as const) {
-    if (!t.includes(keyword)) continue;
+  for (const { pattern, name } of amenityPatterns) {
+    const keyword = t.match(pattern)?.[0];
+    if (!keyword) continue;
     const clause = t.split(/\bbut\b|[.!]/).find(part => part.includes(keyword)) ?? t;
     const low = new RegExp(`(?:don.t (?:really )?(?:need|care)|do not (?:really )?(?:need|care)|no need|low priorit)[^.!]*${keyword}|${keyword}[^.!]*(?:optional|low priorit)`).test(clause);
     if (low) { p.low = [...new Set([...p.low, name])]; c.amenities = c.amenities.filter(x => x.toLowerCase() !== name.toLowerCase()); }
-    else if (new RegExp(`(?:must|need|required|really want)[^.!]*${keyword}`).test(clause)) { c.amenities = [...new Set([...c.amenities, name])]; p.low = p.low.filter(x => x !== name); }
+    else if (new RegExp(`(?:must|need|required|really want|with|having)[^.!]*${keyword}`).test(clause)) { c.amenities = [...new Set([...c.amenities, name])]; p.low = p.low.filter(x => x !== name); if (name === 'Gym' || name === 'Pool') p.flexible = 'none'; }
   }
   if (p.classroom && p.low.includes('Gym') && p.low.includes('Pool')) { p.flexibleAnswered = true; p.flexible = 'amenities'; }
   if (p.flexible === 'amenities') { p.low = [...new Set([...p.low, 'Gym', 'Pool'])]; c.amenities = c.amenities.filter(x => !/^(gym|pool)$/i.test(x)); }

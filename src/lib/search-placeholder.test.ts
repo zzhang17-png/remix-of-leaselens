@@ -22,11 +22,11 @@ describe('search placeholder sequence', () => {
     }
     expect(frame.phase).toBe('empty');
   });
-  it('pauses empty for 400ms then cycles through all three examples', () => {
-    for (let example = 0; example < 3; example++) {
+  it('pauses empty for 400ms then cycles through all five examples', () => {
+    for (let example = 0; example < 5; example++) {
       const frame = { example, length: 0, phase: 'empty' as const };
       expect(placeholderDelay(frame)).toBe(400);
-      expect(nextPlaceholderFrame(frame)).toEqual({ example: (example + 1) % 3, length: 0, phase: 'typing' });
+      expect(nextPlaceholderFrame(frame)).toEqual({ example: (example + 1) % 5, length: 0, phase: 'typing' });
     }
   });
 });
