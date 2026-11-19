@@ -32,17 +32,18 @@ export function LayoutSection({ unit }: { unit: Unit }) {
   const [upload, setUpload] = useState<string | null>(null);
   const [calibrated, setCalibrated] = useState(false);
   const [knownLength, setKnownLength] = useState("12");
-  const [preset, setPreset] = useState(PRESETS[0]!.name);
+  const [preset, setPreset] = useState("Queen bed");
   const [customW, setCustomW] = useState("");
   const [customH, setCustomH] = useState("");
-  const [activeWindow, setActiveWindow] = useState(unit.windows[0]!.id);
+  const [activeWindow, setActiveWindow] = useState(unit.windows[0]?.id ?? null);
   const [dragId, setDragId] = useState<string | null>(null);
   const planRef = useRef<HTMLDivElement>(null);
 
-  const win = unit.windows.find((w) => w.id === activeWindow)!;
+  const win = unit.windows.find((w) => w.id === activeWindow) ?? unit.windows[0];
 
   const add = () => {
-    const p = PRESETS.find((x) => x.name === preset)!;
+    const p = PRESETS.find((x) => x.name === preset);
+    if (!p) return;
     const w = customW ? Number(customW) : p.w;
     const h = customH ? Number(customH) : p.h;
     setItems((s) => [
@@ -136,6 +137,7 @@ export function LayoutSection({ unit }: { unit: Unit }) {
             </Button>
           ))}
         </div>
+        {win ? <>
         <div className="mt-3 overflow-hidden rounded-xl border border-border">
           <WindowView unit={unit} wall={win.wall} />
         </div>
@@ -149,6 +151,9 @@ export function LayoutSection({ unit }: { unit: Unit }) {
             Illustrative surroundings preview—not the actual view from this unit.
           </Disclaimer>
         </div>
+        </> : <p className="mt-3 text-sm text-muted-foreground">
+          Window layout and views are not provided for this listing. Confirm them with the property before relying on a window preview.
+        </p>}
       </div>
 
       <div className="surface p-4">
