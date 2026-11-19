@@ -3,7 +3,7 @@ import { searchApartments, type SearchCriteria } from './apartment-search';
 import { matchesLocation } from './locations';
 import type { CostAssumptions, Unit } from './types';
 import { amenityEvidence } from './search-amenities';
-import { assessProximity } from './search-proximity';
+import { assessProximity, type ProximityResolution } from './search-proximity';
 
 export interface PreferenceStatus { confirmed: string[]; unmet: string[]; needsConfirmation: string[] }
 
@@ -40,17 +40,24 @@ export function preferenceStatus(unit: Unit, c: SearchCriteria, assumptions: Rec
   return s;
 }
 
-export type Adjustment = { key: 'budget' | 'location' | 'beds' | 'pet' | 'parking'; label: string; reason: string; count: number; apply: (c: SearchCriteria) => SearchCriteria };
+export type Adjustment = { key: 'budget' | 'location' | 'beds' | 'pet' | 'parking' | 'proximity'; label: string; reason: string; count: number; apply: (c: SearchCriteria) => SearchCriteria };
 
 /** Suggests one relaxation per active preference, only when relaxing it alone would surface listings. */
-export function zeroMatchAdjustments(source: Unit[], c: SearchCriteria, assumptions: Record<string, CostAssumptions> = {}): Adjustment[] {
-  const count = (x: SearchCriteria) => searchApartments(source, x, assumptions).matches.length;
+export function zeroMatchAdjustments(source: Unit[], c: SearchCriteria, assumptions: Record<string, CostAssumptions> = {}, proximityResolution: ProximityResolution | null = null): Adjustment[] {
+  const count = (x: SearchCriteria) => searchApartments(source, x, assumptions, {}, proximityResolution).matches.length;
   const out: Adjustment[] = [];
   if (c.budget !== null) {
-    const without = searchApartments(source, { ...c, budget: null }, assumptions).matches;
+    const without = searchApartments(source, { ...c, budget: null }, assumptions, {}, proximityResolution).matches;
     if (without.length) {
       const min = Math.ceil(Math.min(...without.map(m => c.budgetBasis === 'rent' ? m.cost.rent : m.cost.monthlyTotal)) / 50) * 50;
       out.push({ key: 'budget', label: `Increase budget to ${money(min)}`, reason: `Your ${money(c.budget)} budget is below every listing that meets your other preferences.`, count: count({ ...c, budget: min }), apply: x => ({ ...x, budget: min }) });
+    }
+  }
+  if (c.proximity && proximityResolution?.status === 'resolved') {
+    const nextRadius = Math.min(100, Math.max(1, c.proximity.radiusMi * 2));
+    if (c.proximity.mode === 'near' && nextRadius > c.proximity.radiusMi) {
+      const n = count({ ...c, proximity: { ...c.proximity, radiusMi: nextRadius } });
+      if (n) out.push({ key: 'proximity', label: `Increase radius to ${nextRadius} miles`, reason: `No listing meets your other preferences within ${c.proximity.radiusMi} miles straight-line.`, count: n, apply: x => ({ ...x, proximity: x.proximity ? { ...x.proximity, mode: 'near', radiusMi: nextRadius } : null }) });
     }
   }
   if (c.location.trim()) { const n = count({ ...c, location: '' }); if (n) out.push({ key: 'location', label: 'Expand to all of Downtown LA', reason: `No listings in ${c.location} meet your other preferences.`, count: n, apply: x => ({ ...x, location: '' }) }); }

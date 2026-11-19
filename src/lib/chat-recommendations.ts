@@ -3,6 +3,7 @@ import { criteriaSchema, searchApartments } from "./apartment-search";
 import type { CostAssumptions, SunScenario, Unit } from "./types";
 import { chatRequestSchema } from "./chat-contract";
 import { conversationSchema, conversationalRecommendations } from "./conversation-engine";
+import { proximityResolutionSchema } from './search-proximity';
 
 const recommendationSchema = z.object({
   matchedIds: z.array(z.string()),
@@ -10,6 +11,7 @@ const recommendationSchema = z.object({
   criteria: criteriaSchema,
   assumptions: chatRequestSchema.shape.assumptions.optional(),
   scenarios: chatRequestSchema.shape.scenarios.optional(),
+  proximityResolution: proximityResolutionSchema.nullable().optional(),
 });
 
 export function chatRecommendations(
@@ -20,9 +22,10 @@ export function chatRecommendations(
 ) {
   const parsed = recommendationSchema.safeParse(output);
   if (!parsed.success) return [];
+  const proximityResolution = parsed.data.proximityResolution ?? null;
   const matches = (parsed.data.personalization
-    ? { matches: conversationalRecommendations(source, parsed.data.criteria, parsed.data.personalization, parsed.data.assumptions ?? assumptions, parsed.data.scenarios ?? scenarios) }
-    : { matches: searchApartments(source, parsed.data.criteria, parsed.data.assumptions ?? assumptions, parsed.data.scenarios ?? scenarios).matches.map(m => ({ ...m, alternativeReasons: [] as string[] })) }).matches;
+    ? { matches: conversationalRecommendations(source, parsed.data.criteria, parsed.data.personalization, parsed.data.assumptions ?? assumptions, parsed.data.scenarios ?? scenarios, proximityResolution) }
+    : { matches: searchApartments(source, parsed.data.criteria, parsed.data.assumptions ?? assumptions, parsed.data.scenarios ?? scenarios, proximityResolution).matches.map(m => ({ ...m, alternativeReasons: [] as string[] })) }).matches;
   return parsed.data.matchedIds
     .flatMap((id) => {
       const match = matches.find((m) => m.unit.id === id);

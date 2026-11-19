@@ -3,7 +3,7 @@ export const SEARCH_EXAMPLES = [
   'Pet-friendly studio in Little Tokyo with in-unit laundry',
   '1-bedroom apartment near USC with air conditioning and parking',
   'Apartment in the Arts District with a gym and a pool',
-  'Studio in Downtown LA near a Trader Joe’s with a balcony',
+  'Studio in Downtown LA near a Whole Foods with a balcony',
 ] as const;
 export const STATIC_SEARCH_PLACEHOLDER = 'Describe your ideal apartment…';
 export type PlaceholderFrame = { example: number; length: number; phase: 'typing' | 'holding' | 'deleting' | 'empty' };

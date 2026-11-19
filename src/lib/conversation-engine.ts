@@ -3,7 +3,7 @@ import { searchApartments, type SearchCriteria } from './apartment-search';
 import { money } from './cost';
 import type { CostAssumptions, SunScenario, Unit } from './types';
 import { amenityPatterns, amenityEvidence } from './search-amenities';
-import { extractProximity } from './search-proximity';
+import { extractProximity, type ProximityResolution } from './search-proximity';
 import { priorityItems, priorityEvidence, requiredCriteria } from './search-priorities';
 
 export const conversationSchema = z.object({
@@ -21,9 +21,9 @@ export const conversationSchema = z.object({
 export type ConversationPreferences = z.infer<typeof conversationSchema>;
 export const emptyConversation = conversationSchema.parse({});
 
-export function personalizedSearch(source: Unit[], c: SearchCriteria, p: ConversationPreferences, assumptions: Record<string, CostAssumptions> = {}, scenarios: Record<string, SunScenario> = {}) {
+export function personalizedSearch(source: Unit[], c: SearchCriteria, p: ConversationPreferences, assumptions: Record<string, CostAssumptions> = {}, scenarios: Record<string, SunScenario> = {}, proximityResolution: ProximityResolution | null = null) {
   const usc = /usc|campus/i.test(c.location + c.lifestyle.join(' '));
-  const outcome = searchApartments(source, { ...c, location: usc ? '' : c.location, commuteMax: null, priorities: c.priorities.filter(x => x !== 'commute') }, assumptions, scenarios);
+  const outcome = searchApartments(source, { ...c, location: usc ? '' : c.location, commuteMax: null, priorities: c.priorities.filter(x => x !== 'commute') }, assumptions, scenarios, proximityResolution);
   const maxSpace = Math.max(1, ...source.flatMap(u => u.sqft === null ? [] : [u.sqft]));
   outcome.matches = outcome.matches.filter(m => {
     if (p.quietRequired && /street noise|traffic noise|noisy/i.test(m.unit.noiseNote ?? '')) {
@@ -64,7 +64,8 @@ export function personalizedSearch(source: Unit[], c: SearchCriteria, p: Convers
   }).sort((a, b) => {
     // Confirmed required amenities lead unconfirmed candidates, regardless of soft scores.
     const missing = (unit: Unit) => requiredCriteria(c).amenities.filter(name => amenityEvidence(unit, name).status !== 'confirmed').length;
-    return missing(a.unit) - missing(b.unit) || (c.sort === 'cost' ? a.cost.monthlyTotal - b.cost.monthlyTotal : c.sort === 'size' ? (b.unit.sqft ?? -1) - (a.unit.sqft ?? -1) : b.score - a.score || a.cost.monthlyTotal - b.cost.monthlyTotal);
+    const distance = (match: typeof a) => match.proximity && 'distanceMi' in match.proximity ? match.proximity.distanceMi : Number.POSITIVE_INFINITY;
+    return missing(a.unit) - missing(b.unit) || (c.proximity?.mode === 'closest' ? distance(a) - distance(b) : c.sort === 'cost' ? a.cost.monthlyTotal - b.cost.monthlyTotal : c.sort === 'size' ? (b.unit.sqft ?? -1) - (a.unit.sqft ?? -1) : b.score - a.score || a.cost.monthlyTotal - b.cost.monthlyTotal);
   });
   return outcome;
 }
@@ -105,6 +106,7 @@ export function conversationalTurn(text: string, current: SearchCriteria, previo
   else if (/dtla|downtown (?:los angeles|la)/.test(t)) c.location = 'Downtown LA';
   for (const location of ['Echo Park', 'Westlake', 'Arts District', 'South Park', 'Little Tokyo', 'Financial District', 'Historic Core']) if (t.includes(location.toLowerCase())) c.location = location;
   c.proximity = extractProximity(text, c.proximity);
+  if (c.proximity && !c.location) c.location = 'Downtown LA';
   if (!/usc|campus|^dtla$|^downtown (?:la|los angeles)$/i.test(c.location)) p.classroom = false;
   if (/studio/.test(t)) c.beds = 0;
   const beds = t.match(/\b(\d|one|two|three)[- ]?(?:bedrooms?|beds?|br)\b/); if (beds) c.beds = ({ one: 1, two: 2, three: 3 } as Record<string, number>)[beds[1] ?? ''] ?? Number(beds[1]);
@@ -149,15 +151,15 @@ export function conversationalTurn(text: string, current: SearchCriteria, previo
 }
 
 // Olive Yard is a transparent handoff alternative, never allowed into eligible results by relaxing criteria silently.
-export function conversationalRecommendations(source: Unit[], c: SearchCriteria, p: ConversationPreferences, assumptions: Record<string, CostAssumptions> = {}, scenarios: Record<string, SunScenario> = {}) {
-  const outcome = personalizedSearch(source, c, p, assumptions, scenarios);
+export function conversationalRecommendations(source: Unit[], c: SearchCriteria, p: ConversationPreferences, assumptions: Record<string, CostAssumptions> = {}, scenarios: Record<string, SunScenario> = {}, proximityResolution: ProximityResolution | null = null) {
+  const outcome = personalizedSearch(source, c, p, assumptions, scenarios, proximityResolution);
   const eligible = outcome.matches.map(m => ({ ...m, alternativeReasons: [] as string[] }));
   if (!p.classroom || !/usc|campus|^dtla$|^downtown (?:la|los angeles)$/i.test(c.location) || !p.flexibleAnswered || !p.priorityAnswered || p.topPriority !== 'light' || p.flexible !== 'amenities' || c.sort !== 'relevance') return eligible.slice(0, 3);
   const olive = source.find(u => u.id === 'olive-306');
   if (!olive) return eligible.slice(0, 3);
   const existing = eligible.find(m => m.unit.id === olive.id);
   if (existing) return [existing, ...eligible.filter(m => m.unit.id !== olive.id)].slice(0, 3);
-  const assessment = personalizedSearch(source, { ...c, location: '', budget: null, beds: null, baths: null, minSize: 0, moveIn: '', pet: 'any', parking: false, amenities: [] }, { ...p, quietRequired: false }, assumptions, scenarios).matches.find(m => m.unit.id === olive.id);
+  const assessment = personalizedSearch(source, { ...c, location: '', budget: null, beds: null, baths: null, minSize: 0, moveIn: '', pet: 'any', parking: false, amenities: [] }, { ...p, quietRequired: false }, assumptions, scenarios, proximityResolution).matches.find(m => m.unit.id === olive.id);
   if (!assessment) return eligible.slice(0, 3);
   const alternativeReasons = outcome.excluded.find(e => e.id === olive.id)?.reasons ?? ['Does not satisfy all requested requirements'];
   return [{ ...assessment, score: Math.min(assessment.score, 59), reasons: [`${olive.sqft} sq ft, ${olive.features.join(', ')}; worth comparing if these features matter more than a full preference fit`], alternativeReasons }, ...eligible.filter(m => m.unit.id !== olive.id).slice(0, 2)];

@@ -23,7 +23,7 @@ describe('editable criterion importance', () => {
     expect(matches.map(m => m.score)).toEqual([0,0]);
   });
   it('unknown USC must-have remains unverified instead of confirmed', () => {
-    expect(mustHaveGaps(two, { ...emptyCriteria, beds: 2, location: 'Near USC', proximity: { destination: 'USC', radiusMi: 1 } }).map(gap => gap.status)).toEqual(['unknown']);
+    expect(mustHaveGaps(two, { ...emptyCriteria, beds: 2, location: 'Near USC', proximity: { destination: 'USC', radiusMi: 1, mode: 'near' } }).map(gap => gap.status)).toEqual(['unknown']);
   });
   it('softening one criterion preserves unrelated must-haves', () => {
     const c = requiredCriteria({ ...emptyCriteria, beds: 2, budget: 2500, pet: 'dogs', amenities: ['Gym','Pool'], importance: { 'amenity:Gym': 'flexible' } });

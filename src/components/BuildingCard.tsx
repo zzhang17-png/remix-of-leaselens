@@ -5,6 +5,7 @@ import { Heart } from "lucide-react";
 import { moneyOrNA } from "@/lib/cost";
 import { useStore } from "@/lib/store";
 import type { Unit } from "@/lib/types";
+import type { ProximityAssessment } from '@/lib/search-proximity';
 import type { BuildingGroup } from "@/lib/real-data/grouping";
 import { coverImageFor } from "@/lib/real-data/cover-images";
 import { bedLabel, bathLabel, buildingKeyOf, groupUnitsByBuilding } from "@/lib/real-data/grouping";
@@ -179,6 +180,7 @@ export interface BuildingMatchInput {
   reasons: string[];
   unknowns: string[];
   alternativeReasons?: string[];
+  proximity?: ProximityAssessment | null;
 }
 
 /**

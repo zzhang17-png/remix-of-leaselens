@@ -1,4 +1,4 @@
 - Keep amenity evidence and proximity math pure and shared between search and preference labels; missing facts stay unknown, property-level apartment features do not establish unit inclusion, and only provider-resolved places may establish destination proximity.
-- Preserve unresolved destination and radius in chat criteria; without a linked place service show unconfirmed candidates, never fabricated coordinates or silently relaxed requirements.
+- Resolve Places through the authenticated bounded backend and snapshot branches in message results; deterministic straight-line math owns radius eligibility and closest ranking, while ambiguous, failed, not-found and missing-coordinate states stay unconfirmed without relaxing other requirements.
 - Persist per-criterion importance in shared search criteria; pure helpers remove only explicitly softened hard filters and score known high-priority evidence, so cards and chat use the same eligibility rules.
 - Discover Filters use pure unit-level count, size, normalized all-selected amenity and policy evidence; unknown facts never confirm selected requirements, and the retired text field is ignored.

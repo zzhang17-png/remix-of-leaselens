@@ -1,0 +1,107 @@
+import { z } from 'zod';
+import { locationChoice, DTLA_LOCATION, type LocationChoice } from './locations';
+import { placeBranchSchema, proximitySchema, straightLineMiles, type PlaceBranch, type ProximityResolution } from './search-proximity';
+
+export const placesProximityInputSchema = z.object({
+  request: proximitySchema,
+  location: z.string().max(200).default(''),
+});
+export type PlacesProximityInput = z.infer<typeof placesProximityInputSchema>;
+
+const AREAS: Record<LocationChoice, { label: string; query: string; latitude: number; longitude: number; radius: number }> = {
+  'Downtown Los Angeles (DTLA)': { label: 'Downtown Los Angeles', query: 'Downtown Los Angeles, CA', latitude: 34.0407, longitude: -118.2468, radius: 8000 },
+  'Arts District': { label: 'Arts District', query: 'Arts District, Los Angeles, CA', latitude: 34.0405, longitude: -118.2345, radius: 3500 },
+  'Little Tokyo': { label: 'Little Tokyo', query: 'Little Tokyo, Los Angeles, CA', latitude: 34.0505, longitude: -118.2395, radius: 3000 },
+  'South Park': { label: 'South Park', query: 'South Park, Los Angeles, CA', latitude: 34.0403, longitude: -118.263, radius: 3500 },
+  'Financial District': { label: 'Financial District', query: 'Financial District, Los Angeles, CA', latitude: 34.0505, longitude: -118.255, radius: 3000 },
+};
+
+export function proximitySearchArea(location: string) {
+  return AREAS[locationChoice(location) ?? DTLA_LOCATION];
+}
+
+export function isSpecificDestination(destination: string) {
+  return /\bat\s+\d{1,6}\s+/i.test(destination) || /^\d{1,6}\s+\S+/.test(destination.trim());
+}
+
+export function placesTextSearchBody(input: PlacesProximityInput) {
+  const area = proximitySearchArea(input.location);
+  const specific = isSpecificDestination(input.request.destination);
+  const destination = input.request.destination.trim();
+  const textQuery = specific
+    ? `${destination}${/los angeles/i.test(destination) ? '' : `, ${area.query}`}`
+    : `${destination} in ${area.query}`;
+  const circle = { center: { latitude: area.latitude, longitude: area.longitude }, radius: area.radius };
+  return {
+    textQuery,
+    pageSize: specific ? 5 : 20,
+    locationBias: { circle },
+  };
+}
+
+const providerPlaceSchema = z.object({
+  id: z.string(),
+  displayName: z.object({ text: z.string() }).passthrough(),
+  formattedAddress: z.string(),
+  location: z.object({ latitude: z.number(), longitude: z.number() }),
+});
+const providerResponseSchema = z.object({ places: z.array(providerPlaceSchema).max(20).optional() });
+
+function addressKey(address: string) {
+  return address.toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+function resolutionBase(input: PlacesProximityInput): Omit<ProximityResolution, 'status' | 'message' | 'branches' | 'candidates'> {
+  return { destination: input.request.destination, location: input.location, areaLabel: proximitySearchArea(input.location).label };
+}
+
+export function resolvePlacesPayload(payload: unknown, input: PlacesProximityInput): ProximityResolution {
+  const parsed = providerResponseSchema.safeParse(payload);
+  const base = resolutionBase(input);
+  if (!parsed.success) return { ...base, status: 'failed', branches: [], candidates: [], message: 'Google Places returned an unreadable response. Distances were not calculated; try the lookup again.' };
+  const branches = (parsed.data.places ?? []).map(place => placeBranchSchema.parse({
+    id: place.id,
+    name: place.displayName.text,
+    address: place.formattedAddress,
+    latitude: place.location.latitude,
+    longitude: place.location.longitude,
+  })).filter((place, index, all) => all.findIndex(other => other.id === place.id) === index);
+  if (!branches.length) return { ...base, status: 'not_found', branches: [], candidates: [], message: `Google Places found no results for “${input.request.destination}” in ${base.areaLabel}. No apartment proximity match has been confirmed. Try a more specific place or another supported DTLA area.` };
+  if (isSpecificDestination(input.request.destination)) {
+    const streetNumber = input.request.destination.match(/\b(\d{1,6})\s+\S+/)?.[1];
+    const exactNumber = streetNumber ? branches.filter(branch => branch.address.match(/^\s*(\d{1,6})\b/)?.[1] === streetNumber) : [];
+    const destinationBranches = exactNumber.length ? exactNumber : branches;
+    const groups = new Map<string, PlaceBranch[]>();
+    for (const branch of destinationBranches) {
+      const key = addressKey(branch.address);
+      groups.set(key, [...(groups.get(key) ?? []), branch]);
+    }
+    if (groups.size > 1) {
+      const candidates = [...groups.values()].map(group => group[0]).filter((place): place is PlaceBranch => Boolean(place)).slice(0, 5);
+      return { ...base, status: 'ambiguous', branches: [], candidates, message: `Google Places returned more than one address for “${input.request.destination}”. Choose the exact destination before distances are calculated.` };
+    }
+    const firstAddress = destinationBranches[0]!.address;
+    const sameAddress = destinationBranches.filter(branch => addressKey(branch.address) === addressKey(firstAddress));
+    return { ...base, status: 'resolved', branches: sameAddress, candidates: [], message: `Resolved ${sameAddress[0]?.name ?? input.request.destination} at ${sameAddress[0]?.address ?? base.areaLabel}. Distances use Google Places coordinates and verified apartment coordinates.` };
+  }
+  const area = proximitySearchArea(input.location);
+  const nearbyBranches = branches.filter(branch => straightLineMiles({ latitude: area.latitude, longitude: area.longitude }, branch) * 1609.344 <= area.radius);
+  if (!nearbyBranches.length) return { ...base, status: 'not_found', branches: [], candidates: [], message: `Google Places found no results for “${input.request.destination}” within the supported ${base.areaLabel} search area. No apartment proximity match has been confirmed.` };
+  return { ...base, status: 'resolved', branches: nearbyBranches, candidates: [], message: `Resolved ${nearbyBranches.length} Google Places ${nearbyBranches.length === 1 ? 'location' : 'locations'} for “${input.request.destination}” in ${base.areaLabel}. Each apartment is measured to its nearest returned location.` };
+}
+
+export function placesProviderError(status: number, body: string) {
+  let reason = '';
+  let message = '';
+  try {
+    const data = JSON.parse(body) as { error?: { message?: string; details?: { reason?: string }[] }; message?: string };
+    reason = data.error?.details?.find(detail => detail.reason)?.reason ?? '';
+    message = data.error?.message ?? data.message ?? '';
+  } catch { /* Provider responses are untrusted and may not be JSON. */ }
+  if (status === 403 && reason === 'API_KEY_HTTP_REFERRER_BLOCKED') return 'Google Maps server key is referrer-restricted. In Google Cloud Console, set the server key application restrictions to None or IP addresses.';
+  if (status === 403 && reason === 'API_KEY_SERVICE_BLOCKED') return 'Google Maps server key does not allow Places API (New). Add Places API (New) to the server key allowed-APIs list in Google Cloud Console.';
+  if (status === 403) return 'Google Places denied the request (403). Check the Google Maps server key restrictions and Places API (New) access.';
+  if (status === 401) return 'Google Places authorization failed. Check the linked Google Maps connection.';
+  if (status === 429) return 'Google Places is temporarily rate-limited. Your filters are preserved; try again shortly.';
+  return `Google Places lookup failed (${status})${message ? `: ${message.slice(0, 240)}` : ''}. No distances were calculated.`;
+}

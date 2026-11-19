@@ -4,7 +4,7 @@ import { computeSun, scenarioFromUnit } from "./sun";
 import type { CostAssumptions, SunScenario, Unit } from "./types";
 import { matchesLocation } from './locations';
 import { amenityEvidence } from './search-amenities';
-import { proximitySchema, proximityLimitation } from './search-proximity';
+import { proximitySchema, proximityLimitation, assessProximity, type ProximityAssessment, type ProximityResolution } from './search-proximity';
 import { requiredCriteria } from './search-priorities';
 
 export const criteriaSchema = z.object({
@@ -42,6 +42,7 @@ export interface Match {
   cost: ReturnType<typeof computeCost>;
   /** null = sunlight not measured for this listing */
   light: { morning: number; afternoon: number; daytime: number } | null;
+  proximity: ProximityAssessment | null;
 }
 export interface SearchOutcome {
   matches: Match[];
@@ -64,6 +65,7 @@ export function searchApartments(
   criteria: SearchCriteria,
   assumptions: Record<string, CostAssumptions> = {},
   scenarios: Record<string, SunScenario> = {},
+  proximityResolution: ProximityResolution | null = null,
 ): SearchOutcome {
   criteria = requiredCriteria(criteria);
   const matches: Match[] = [];
@@ -136,7 +138,13 @@ export function searchApartments(
       else if (evidence.status === 'unknown') unknowns.push(evidence.label);
       else reasons.push(evidence.label);
     }
-    if (criteria.proximity) unknowns.push(proximityLimitation(criteria.proximity));
+    let proximity: ProximityAssessment | null = null;
+    if (criteria.proximity) {
+      proximity = assessProximity(unit, criteria.proximity, proximityResolution?.status === 'resolved' ? proximityResolution.branches : []);
+      if (proximity.status === 'unmet') violations.push(`Outside the ${criteria.proximity.radiusMi}-mile straight-line radius of ${criteria.proximity.destination}`);
+      else if (proximity.status === 'unknown') unknowns.push(proximityResolution?.status === 'resolved' ? proximity.label : proximityLimitation(criteria.proximity, proximityResolution));
+      else reasons.push(proximity.label);
+    }
     // Yearless demo availability is not a confirmed current date.
     if (criteria.moveIn) {
       const fullDate = unit.availability.match(/\d{4}-\d{2}-\d{2}/)?.[0];
@@ -236,10 +244,13 @@ export function searchApartments(
       reasons: reasons.length ? reasons : ["Candidate on available listing information; verify required facts"],
       tradeoffs,
       unknowns,
+      proximity,
     });
   }
   matches.sort((a, b) =>
-    criteria.sort === "cost"
+    criteria.proximity?.mode === 'closest'
+      ? (a.proximity && 'distanceMi' in a.proximity ? a.proximity.distanceMi : Number.POSITIVE_INFINITY) - (b.proximity && 'distanceMi' in b.proximity ? b.proximity.distanceMi : Number.POSITIVE_INFINITY) || a.cost.monthlyTotal - b.cost.monthlyTotal
+      : criteria.sort === "cost"
       ? a.cost.leaseAverage - b.cost.leaseAverage
       : criteria.sort === "size"
         ? (b.unit.sqft ?? -1) - (a.unit.sqft ?? -1)
@@ -251,7 +262,7 @@ export function searchApartments(
 export function preferenceLabels(c: SearchCriteria) {
   return [
     c.location,
-    c.proximity ? `Near ${c.proximity.destination} · ${c.proximity.radiusMi} mi · unconfirmed` : '',
+    c.proximity ? c.proximity.mode === 'closest' ? `Closest to ${c.proximity.destination} · straight-line` : `Near ${c.proximity.destination} · ${c.proximity.radiusMi} mi straight-line` : '',
     c.budget === null
       ? ""
       : `${money(c.budget)} ${c.budgetBasis === "rent" ? "base rent" : "all-in"}`,

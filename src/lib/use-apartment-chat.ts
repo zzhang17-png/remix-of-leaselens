@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useServerFn } from '@tanstack/react-start';
 import type { UIMessage, ChatStatus } from 'ai';
 import { criteriaSchema, emptyCriteria, type SearchCriteria } from './apartment-search';
 import { useStore } from './store';
@@ -8,7 +9,8 @@ import { conversationSchema, emptyConversation, conversationalTurn, personalized
 import { money } from './cost';
 import { answerApartmentQuestion } from './apartment-answers';
 import { clearedChatRecord } from './privacy-data';
-import { proximityLimitation } from './search-proximity';
+import { failedProximity, proximityCacheKey, proximityLimitation, proximityResolutionSchema, proximityRuleLabel, type ProximityResolution } from './search-proximity';
+import { resolveApartmentProximity } from './places-proximity.functions';
 import { amenityEvidence } from './search-amenities';
 import { mustHaveGaps } from './search-priorities';
 
@@ -16,6 +18,8 @@ const KEY = 'lease-lens-ai-search-v1';
 export function useApartmentChat(visibleIds: string[] | (() => string[]), comparisonMode = false) {
   const { state, toggleSave, isSaved, planTour } = useStore();
   const renter = useRenter();
+  const lookupProximity = useServerFn(resolveApartmentProximity);
+  const proximityCache = useRef(new Map<string, ProximityResolution>());
   const [messages, setMessages] = useState<UIMessage[]>([]);
   const [criteria, setCriteria] = useState<SearchCriteria>(emptyCriteria);
   const [preferences, setPreferences] = useState<ConversationPreferences>(emptyConversation);
@@ -85,7 +89,7 @@ export function useApartmentChat(visibleIds: string[] | (() => string[]), compar
     failedRequest.current = { content, messageId: user.id };
     const history = [...messagesRef.current, user]; messagesRef.current = history; setMessages(history);
     try {
-      // Simulated typing only; no network or paid model request.
+      // Local conversational delay; only proximity requests use the authenticated Places lookup.
       await new Promise<void>(resolve => { const timer = setTimeout(resolve, 380); controller.signal.addEventListener('abort', () => { clearTimeout(timer); resolve(); }, { once: true }); });
       if (controller.signal.aborted) return;
       const { units } = await import('./data');
@@ -105,10 +109,37 @@ export function useApartmentChat(visibleIds: string[] | (() => string[]), compar
       }
       const turn = conversationalTurn(content, criteria, preferences, renter.preferences);
       setCriteria(turn.criteria); setPreferences(turn.preferences);
+      let proximityResolution: ProximityResolution | null = null;
+      if (!turn.clarify && turn.criteria.proximity) {
+        const request = turn.criteria.proximity;
+        const cacheKey = proximityCacheKey(request, turn.criteria.location);
+        proximityResolution = proximityCache.current.get(cacheKey) ?? null;
+        if (!proximityResolution) {
+          for (const message of [...history].reverse()) {
+            for (const part of message.parts) {
+              if (part.type !== 'dynamic-tool' || part.toolName !== 'search_apartments' || part.state !== 'output-available' || typeof part.output !== 'object' || part.output === null) continue;
+              const saved = proximityResolutionSchema.safeParse((part.output as Record<string, unknown>)['proximityResolution']);
+              if (saved.success && saved.data.status !== 'failed' && proximityCacheKey({ destination: saved.data.destination, radiusMi: 1, mode: 'near' }, saved.data.location) === cacheKey) {
+                proximityResolution = saved.data;
+                break;
+              }
+            }
+            if (proximityResolution) break;
+          }
+        }
+        if (!proximityResolution) {
+          try {
+            proximityResolution = await lookupProximity({ data: { request, location: turn.criteria.location } });
+          } catch {
+            proximityResolution = failedProximity(request, turn.criteria.location, 'Downtown Los Angeles', 'Sign in to use real Google Places lookups. No destination or distance was verified; your other filters are unchanged.');
+          }
+        }
+        if (proximityResolution.status !== 'failed') proximityCache.current.set(cacheKey, proximityResolution);
+      }
       let parts: UIMessage['parts'] = [{ type: 'text', text: turn.text }];
       if (turn.clarify) parts.push({ type: 'data-question', data: turn.preferences.pending });
       if (!turn.clarify) {
-        const outcome = personalizedSearch(units, turn.criteria, turn.preferences, state.costAssumptions, comparisonMode ? state.compareScenarios : state.sunScenarios);
+        const outcome = personalizedSearch(units, turn.criteria, turn.preferences, state.costAssumptions, comparisonMode ? state.compareScenarios : state.sunScenarios, proximityResolution);
         const ordered = idsRef.current.length ? idsRef.current : comparisonMode ? state.compare : typeof visibleIds === 'function' ? visibleIds() : visibleIds;
         const targets = resolveTargets(content, ordered, units);
         const save = /\bsave\b|saved list/i.test(content);
@@ -117,25 +148,31 @@ export function useApartmentChat(visibleIds: string[] | (() => string[]), compar
         if (save) targets.forEach(target => { if (!isSaved(target)) toggleSave(target); });
         if (tour) targets.forEach(target => { if (!state.tours.some(t => t.unitId === target && !t.completed)) planTour(target, '', ''); });
         const action = save || compare || tour;
-        const recommendations = conversationalRecommendations(units, turn.criteria, turn.preferences, state.costAssumptions, comparisonMode ? state.compareScenarios : state.sunScenarios);
-        const chosen = compare ? targets.flatMap(target => { const m = recommendations.find(m => m.unit.id === target); return m ? [m] : []; }) : recommendations;
+        const recommendations = conversationalRecommendations(units, turn.criteria, turn.preferences, state.costAssumptions, comparisonMode ? state.compareScenarios : state.sunScenarios, proximityResolution);
+        const recommended = compare ? targets.flatMap(target => { const m = recommendations.find(m => m.unit.id === target); return m ? [m] : []; }) : recommendations;
+        const chosen = proximityResolution && ['ambiguous', 'not_found'].includes(proximityResolution.status) ? [] : recommended;
         if (!action) idsRef.current = chosen.map(m => m.unit.id);
         const changes = [save && targets.length ? 'Saved your selected home to Saved listings.' : '', tour && targets.length ? 'Added an unscheduled personal tour plan to Tour Plan and Calendar. Choose a date and time there; no appointment is booked.' : '', compare && targets.length ? 'Use Add to Compare on each apartment card to select homes for the comparison table. Your existing selections are unchanged.' : ''].filter(Boolean).join(' ');
-        const explanation = chosen.length ? `Here ${chosen.length === 1 ? 'is your eligible match' : `are ${chosen.length} eligible demo homes`}. ${chosen.map(m => `${m.unit.building}: ${money(m.cost.monthlyTotal)} known monthly total, ${m.score}% estimated fit`).join('; ')}. ${turn.criteria.sunlight !== 'any' ? 'Sunlight ranking uses the existing simulation, not measured performance. ' : ''}${/USC/i.test(turn.criteria.location) ? 'USC commute estimates are unavailable, so I cannot identify a fastest campus commute or confirm these homes are near USC. ' : ''}${chosen[0]?.tradeoffs[0] ? `A trade-off for the first home: ${chosen[0].tradeoffs[0]}.` : 'Availability and quietness need verification.'}` : `No demo homes satisfy the known constraints. ${[...new Set(outcome.excluded.flatMap(e => e.reasons))].slice(0, 3).join('; ')}. You can revise a must-have, raise the budget, or consider a studio; I have not relaxed your requirements.`;
+        const explanation = proximityResolution?.status === 'ambiguous'
+          ? `${proximityResolution.message} ${proximityResolution.candidates.map(place => `${place.name} — ${place.address}`).join('; ')}. Your apartment requirements are preserved.`
+          : proximityResolution?.status === 'not_found'
+            ? proximityResolution.message
+            : chosen.length ? `Here ${chosen.length === 1 ? 'is your eligible match' : `are ${chosen.length} eligible demo homes`}. ${chosen.map(m => `${m.unit.building}: ${money(m.cost.monthlyTotal)} known monthly total, ${m.score}% estimated fit`).join('; ')}. ${turn.criteria.sunlight !== 'any' ? 'Sunlight ranking uses the existing simulation, not measured performance. ' : ''}${/USC/i.test(turn.criteria.location) ? 'USC commute estimates are unavailable, so I cannot identify a fastest campus commute or confirm these homes are near USC. ' : ''}${chosen[0]?.tradeoffs[0] ? `A trade-off for the first home: ${chosen[0].tradeoffs[0]}.` : 'Availability and quietness need verification.'}` : `No demo homes satisfy the known constraints. ${[...new Set(outcome.excluded.flatMap(e => e.reasons))].slice(0, 3).join('; ')}. You can revise a must-have, raise the budget, adjust the distance radius, or consider a studio; I have not relaxed your requirements.`;
         const olive = chosen.find(m => m.unit.id === 'olive-306');
         const classroomExplanation = `Here are ${chosen.length} demo options to compare. Olive Yard is ${olive?.alternativeReasons.length ? `an alternative, not a full match: ${olive.alternativeReasons.join('; ')}` : 'included using its existing listing facts'}.${olive ? ` ${olive.unit.sunlightSummary}.` : ''} ${/usc|campus/i.test(turn.criteria.location) ? "USC proximity and travel times remain unverified." : "Destination-specific travel times remain unavailable."}`;
-        const unconfirmed = chosen.some(m => mustHaveGaps(m.unit, turn.criteria, state.costAssumptions).length > 0 || m.unknowns.some(x => /needs confirmation|inclusion in unit|not guaranteed|eligibility|proximity is unconfirmed/i.test(x)));
+        const unconfirmed = chosen.some(m => mustHaveGaps(m.unit, turn.criteria, state.costAssumptions, m.proximity).length > 0 || m.unknowns.some(x => /needs confirmation|inclusion in unit|not guaranteed|eligibility|proximity is unconfirmed/i.test(x)));
         const qualifiedExplanation = unconfirmed ? explanation.replace(/eligible demo homes/g, 'candidate homes — not confirmed full matches').replace(/eligible match/g, 'candidate — not a confirmed full match') : explanation;
         const noConfirmedAmenities = turn.criteria.amenities.length > 0 && !outcome.matches.some(m => turn.criteria.amenities.every(name => amenityEvidence(m.unit, name).status === 'confirmed'));
-        const text = [turn.acknowledgement, changes, turn.criteria.proximity ? proximityLimitation(turn.criteria.proximity) : '', noConfirmedAmenities ? `No listing confirms all required amenities: ${turn.criteria.amenities.join(', ')}. Some source records omit amenities or advertise apartment features only at property level. You can choose to change an amenity requirement in a follow-up; I have not removed any.` : '', unconfirmed ? 'Required amenities or eligibility with missing information remain unconfirmed; check each card’s preference details. No requirements were removed.' : '', action && !targets.length ? 'There is no recommendation selected yet. Find a match first.' : '', !action || compare ? turn.preferences.classroom && chosen.some(m => m.unit.id === 'olive-306') ? classroomExplanation : qualifiedExplanation : 'This action is saved in this browser only.'].filter(Boolean).join('\n\n');
+        const proximityText = turn.criteria.proximity ? proximityResolution?.status === 'resolved' ? `${proximityResolution.message} ${proximityRuleLabel(turn.criteria.proximity)}. Distances are straight-line, not travel routes.` : proximityLimitation(turn.criteria.proximity, proximityResolution) : '';
+        const text = [turn.acknowledgement, changes, proximityText, noConfirmedAmenities ? `No listing confirms all required amenities: ${turn.criteria.amenities.join(', ')}. Some source records omit amenities or advertise apartment features only at property level. You can choose to change an amenity requirement in a follow-up; I have not removed any.` : '', unconfirmed ? 'Required amenities or eligibility with missing information remain unconfirmed; check each card’s preference details. No requirements were removed.' : '', action && !targets.length ? 'There is no recommendation selected yet. Find a match first.' : '', !action || compare ? turn.preferences.classroom && chosen.some(m => m.unit.id === 'olive-306') ? classroomExplanation : qualifiedExplanation : 'This action is saved in this browser only.'].filter(Boolean).join('\n\n');
         parts = [{ type: 'text', text }];
-        if (!action || compare) parts.push({ type: 'dynamic-tool', toolName: 'search_apartments', toolCallId: id, state: 'output-available', input: turn.criteria, output: { matchedIds: chosen.map(m => m.unit.id), criteria: turn.criteria, personalization: turn.preferences, assumptions: state.costAssumptions, scenarios: comparisonMode ? state.compareScenarios : state.sunScenarios, excluded: outcome.excluded, action: compare ? 'compare' : 'search' } });
+        if (!action || compare) parts.push({ type: 'dynamic-tool', toolName: 'search_apartments', toolCallId: id, state: 'output-available', input: turn.criteria, output: { matchedIds: chosen.map(m => m.unit.id), criteria: turn.criteria, personalization: turn.preferences, assumptions: state.costAssumptions, scenarios: comparisonMode ? state.compareScenarios : state.sunScenarios, proximityResolution, excluded: outcome.excluded, action: compare ? 'compare' : 'search' } });
       }
       const reply: UIMessage = { id, role: 'assistant', parts };
       messagesRef.current = [...history, reply]; setMessages(messagesRef.current); failedRequest.current = null;
     } catch { setError('The local assistant could not finish. Your conversation is preserved.'); }
     finally { abort.current = null; setStatus('ready'); }
-  }, [criteria, preferences, renter.preferences, state, visibleIds, comparisonMode, toggleSave, isSaved, planTour]);
+  }, [criteria, preferences, renter.preferences, state, visibleIds, comparisonMode, toggleSave, isSaved, planTour, lookupProximity]);
   const retry = () => {
     const request = failedRequest.current;
     if (!request || abort.current) return;

@@ -3,13 +3,14 @@ import { computeCost, defaultAssumptions, money } from './cost';
 import { matchesLocation } from './locations';
 import { amenityEvidence } from './search-amenities';
 import type { CostAssumptions, Unit } from './types';
+import type { ProximityAssessment } from './search-proximity';
 
 export type Importance = 'must' | 'high' | 'flexible';
 export const importanceLabels: Record<Importance, string> = { must: 'Must-have', high: 'High priority', flexible: 'Flexible' };
 export function priorityItems(c: SearchCriteria) {
   return [
     ...(c.location && !(c.proximity && /usc|campus/i.test(c.location) && /usc|campus/i.test(c.proximity.destination)) ? [{ key: 'location', label: c.location }] : []),
-    ...(c.proximity ? [{ key: 'proximity', label: `Near ${c.proximity.destination}` }] : []),
+    ...(c.proximity ? [{ key: 'proximity', label: `${c.proximity.mode === 'closest' ? 'Closest to' : 'Near'} ${c.proximity.destination}` }] : []),
     ...(c.budget !== null ? [{ key: 'budget', label: `Under ${money(c.budget)} ${c.budgetBasis === 'rent' ? 'rent' : 'total'}` }] : []),
     ...(c.beds !== null ? [{ key: 'beds', label: c.beds === 0 ? 'Studio' : `${c.beds} bedrooms` }] : []),
     ...(c.baths !== null ? [{ key: 'baths', label: `${c.baths}+ bathrooms` }] : []),
@@ -36,8 +37,9 @@ export function requiredCriteria(c: SearchCriteria): SearchCriteria {
   }
   return next;
 }
-export function priorityEvidence(unit: Unit, c: SearchCriteria, key: string, assumptions: Record<string, CostAssumptions> = {}): 'confirmed' | 'unmet' | 'unknown' {
-  if (key === 'proximity' || key === 'sunlight') return 'unknown';
+export function priorityEvidence(unit: Unit, c: SearchCriteria, key: string, assumptions: Record<string, CostAssumptions> = {}, proximity: ProximityAssessment | null = null): 'confirmed' | 'unmet' | 'unknown' {
+  if (key === 'proximity') return proximity?.status ?? 'unknown';
+  if (key === 'sunlight') return 'unknown';
   if (key === 'location') return /usc|campus/i.test(c.location) ? 'unknown' : matchesLocation(unit, c.location) ? 'confirmed' : 'unmet';
   if (key === 'beds') return unit.beds === c.beds ? 'confirmed' : 'unmet';
   if (key === 'baths') return unit.baths === null ? 'unknown' : unit.baths >= (c.baths ?? 0) ? 'confirmed' : 'unmet';
@@ -61,9 +63,9 @@ export function priorityEvidence(unit: Unit, c: SearchCriteria, key: string, ass
   if (key.startsWith('amenity:')) return amenityEvidence(unit, key.slice(8)).status;
   return 'unknown';
 }
-export function mustHaveGaps(unit: Unit, c: SearchCriteria, assumptions: Record<string, CostAssumptions> = {}) {
+export function mustHaveGaps(unit: Unit, c: SearchCriteria, assumptions: Record<string, CostAssumptions> = {}, proximity: ProximityAssessment | null = null) {
   return priorityItems(c).filter(item => item.importance === 'must').flatMap(item => {
-    const status = priorityEvidence(unit, c, item.key, assumptions);
+    const status = priorityEvidence(unit, c, item.key, assumptions, proximity);
     return status === 'confirmed' ? [] : [{ ...item, status, message: `${item.label} — ${status === 'unmet' ? 'not met' : 'unverified'}` }];
   });
 }

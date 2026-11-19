@@ -45,17 +45,19 @@ describe('grounded search accuracy', () => {
   });
   it('extracts arbitrary destinations, defaults to one mile and retains requirements on radius refinement', () => {
     const c = turn('Studio in Downtown LA near a Trader Joe’s with a balcony').criteria;
-    expect(c.proximity).toEqual({ destination: 'Trader Joe’s', radiusMi: 1 });
+    expect(c.proximity).toEqual({ destination: 'Trader Joe’s', radiusMi: 1, mode: 'near' });
     expect(c.amenities).toEqual(['Balcony']);
     const next = conversationalTurn('within 0.5 miles', c, emptyConversation, emptyCriteria).criteria;
     expect(next.proximity?.radiusMi).toBe(0.5);
     expect(next.amenities).toEqual(['Balcony']);
     expect(extractProximity('near 123 Example Street with parking', null)?.destination).toBe('123 Example Street');
-    expect(extractProximity('near a museum with a pool', c.proximity)).toEqual({ destination: 'museum', radiusMi: 1 });
+    expect(extractProximity('near a museum with a pool', c.proximity)).toEqual({ destination: 'museum', radiusMi: 1, mode: 'near' });
+    expect(turn('2-bedroom apartment in DTLA within half a mile of Whole Foods').criteria.proximity).toEqual({ destination: 'Whole Foods', radiusMi: 0.5, mode: 'near' });
+    expect(turn('Apartments in DTLA closest to Whole Foods at 788 S Grand Avenue').criteria.proximity).toEqual({ destination: 'Whole Foods at 788 S Grand Avenue', radiusMi: 1, mode: 'closest' });
   });
   it('retains unresolved destinations as unknown, not confirmed proximity', () => {
-    expect(assessProximity(ava, { destination: 'Unresolved address', radiusMi: 1 }, []).status).toBe('unknown');
-    expect(searchApartments([ava], { ...emptyCriteria, proximity: { destination: 'Unresolved address', radiusMi: 1 } }).matches[0]?.unknowns.some(x => x.includes('Google Maps Places is not connected'))).toBe(true);
+    expect(assessProximity(ava, { destination: 'Unresolved address', radiusMi: 1, mode: 'near' }, []).status).toBe('unknown');
+    expect(searchApartments([ava], { ...emptyCriteria, proximity: { destination: 'Unresolved address', radiusMi: 1, mode: 'near' } }).matches[0]?.unknowns.some(x => x.includes('Google Places has not resolved'))).toBe(true);
   });
   it('calculates straight-line distance, nearest branch, changed destination and radius against official coordinates', () => {
     // These are explicit mathematical fixtures, NOT provider-resolved businesses.
@@ -63,13 +65,13 @@ describe('grounded search accuracy', () => {
     const branches = [{ id: 'fixture-a', name: 'Coordinate fixture A', address: ava.buildingAddress ?? '', ...origin }, { id: 'fixture-b', name: 'Coordinate fixture B', address: 'Test coordinate only', latitude: origin.latitude + 0.03, longitude: origin.longitude }];
     expect(straightLineMiles(origin, origin)).toBe(0);
     expect(straightLineMiles(origin, branches[1] ?? origin)).toBeCloseTo(2.073, 2);
-    const nearest = assessProximity(ava, { destination: 'Fixture', radiusMi: 1 }, branches);
+    const nearest = assessProximity(ava, { destination: 'Fixture', radiusMi: 1, mode: 'near' }, branches);
     expect('branch' in nearest ? nearest.branch.id : null).toBe('fixture-a');
-    expect(assessProximity(milano, { destination: 'Fixture', radiusMi: 0.1 }, branches.slice(0,1)).status).toBe('unmet');
-    expect(assessProximity(ava, { destination: 'Changed fixture', radiusMi: 1 }, branches.slice(1)).status).toBe('unmet');
-    expect(assessProximity(ava, { destination: 'Changed fixture', radiusMi: 3 }, branches.slice(1)).status).toBe('confirmed');
+    expect(assessProximity(milano, { destination: 'Fixture', radiusMi: 0.1, mode: 'near' }, branches.slice(0,1)).status).toBe('unmet');
+    expect(assessProximity(ava, { destination: 'Changed fixture', radiusMi: 1, mode: 'near' }, branches.slice(1)).status).toBe('unmet');
+    expect(assessProximity(ava, { destination: 'Changed fixture', radiusMi: 3, mode: 'near' }, branches.slice(1)).status).toBe('confirmed');
     const { latitude: omitted, ...withoutLocation } = ava;
-    expect(assessProximity(withoutLocation, { destination: 'Fixture', radiusMi: 3 }, branches).status).toBe('unknown');
-    expect(assessProximity({ ...ava, dataSource: 'demo' }, { destination: 'Fixture', radiusMi: 3 }, branches).status).toBe('unknown');
+    expect(assessProximity(withoutLocation, { destination: 'Fixture', radiusMi: 3, mode: 'near' }, branches).status).toBe('unknown');
+    expect(assessProximity({ ...ava, dataSource: 'demo' }, { destination: 'Fixture', radiusMi: 3, mode: 'near' }, branches).status).toBe('unknown');
   });
 });
