@@ -1,4 +1,7 @@
 # Lease Lens AI discovery
+- [x] Replace the unit-page Plan a Tour note dialog with sample date/time availability and an AI Tour Assistant review page.
+- [x] Confirm the simulated tour once, create its canonical Calendar visit, and deliver its details to the simulated LeaseLens Inbox without external actions.
+- [x] Add focused booking tests and verify the full desktop/mobile flow, including Edit details, Confirm tour, Open inbox and the Demo booking disclosure.
 - [x] Replace only the schematic Discover map with linked Google Maps Platform; use official-page coordinates for all 15 buildings/66 units, synchronize filters and counts, fit results, preserve exploration, cluster price markers, open property summaries and expose connection errors without a demo fallback. Typecheck, 58 focused tests and list-only desktop/mobile regressions pass.
 - [ ] Verify live Google Maps loading, panning, zooming, clustering and marker accuracy on an authorized deployed origin; live Maps rendering and API checks are unsupported in the agent sandbox. No geocoding was needed because every active building has validated official-page coordinates.
 - [x] Enlarge Discover List/Map controls to 44px and add accessible compact-list/grid toggles; verified filters, sorting, results and saved state survive layout changes.

@@ -2,7 +2,7 @@ import { Mail } from "lucide-react";
 import { SafeImage } from "@/components/SafeImage";
 import { ReplyEvidence } from "@/components/ReplyEvidence";
 import { PropertyVisits } from "@/components/DemoCalendarPanel";
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { getUnit, units } from "@/lib/data";
 import { computeCost, defaultAssumptions, money, moneyOrNA } from "@/lib/cost";
@@ -19,6 +19,7 @@ import { coverImageFor } from "@/lib/real-data/cover-images";
 import { furnitureStatus } from '@/lib/furniture-status';
 
 import { UNIT_SECTIONS as SECTIONS } from '@/lib/unit-sections';
+import { formatTourDate, formatTourTime, sampleTourAvailability } from '@/lib/tour-booking';
 
 type SectionKey = (typeof SECTIONS)[number]["key"];
 
@@ -387,35 +388,65 @@ function NeighborhoodSection({ unitId }: { unitId: string }) {
 }
 
 function TourDialog({ unitId, onClose }: { unitId: string; onClose: () => void }) {
-  const { planTour } = useStore();
+  const navigate = useNavigate();
+  const availability = sampleTourAvailability();
   const [date, setDate] = useState("");
-  const [time, setTime] = useState("11:00");
+  const [time, setTime] = useState("");
+  const times = availability.find(option => option.date === date)?.times ?? [];
   return (
-    <Dialog title="Plan a tour" onClose={onClose}>
-      <p className="mb-3 text-sm text-muted-foreground">
-        This records a plan in your own notes. It does not book anything with the property.
-      </p>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Date">
-          <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-        </Field>
-        <Field label="Time">
-          <Input type="time" value={time} onChange={(e) => setTime(e.target.value)} />
-        </Field>
-      </div>
-      <div className="mt-4 flex justify-end gap-2">
-        <Button variant="ghost" onClick={onClose}>
-          Cancel
-        </Button>
-        <Button
-          disabled={!date}
-          onClick={() => {
-            planTour(unitId, date, time);
-            onClose();
-          }}
-        >
-          Save tour plan
-        </Button>
+    <Dialog title="Plan a Tour" onClose={onClose}>
+      <div className="space-y-5">
+        <div>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-semibold">Choose sample availability</h3>
+            <Pill tone="muted">Demo times</Pill>
+          </div>
+          <p className="mt-1 text-sm text-muted-foreground">Select a date and time for this apartment.</p>
+        </div>
+        <fieldset>
+          <legend className="mb-2 text-xs font-medium uppercase text-muted-foreground">Date</legend>
+          <div className="grid gap-2 sm:grid-cols-3">
+            {availability.map(option => (
+              <button
+                key={option.date}
+                type="button"
+                aria-pressed={date === option.date}
+                onClick={() => { setDate(option.date); setTime(""); }}
+                className={cn("min-h-14 rounded-xl border px-3 py-2 text-sm font-medium", date === option.date ? "border-primary bg-secondary text-secondary-foreground" : "border-input bg-card hover:bg-secondary/50")}
+              >
+                {formatTourDate(option.date)}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+        {date ? <fieldset>
+          <legend className="mb-2 text-xs font-medium uppercase text-muted-foreground">Time</legend>
+          <div className="grid grid-cols-3 gap-2">
+            {times.map(option => (
+              <button
+                key={option}
+                type="button"
+                aria-pressed={time === option}
+                onClick={() => setTime(option)}
+                className={cn("min-h-11 rounded-xl border px-3 text-sm font-medium", time === option ? "border-primary bg-secondary text-secondary-foreground" : "border-input bg-card hover:bg-secondary/50")}
+              >
+                {formatTourTime(option)}
+              </button>
+            ))}
+          </div>
+        </fieldset> : null}
+        <div className="flex flex-col-reverse gap-2 border-t border-border pt-4 sm:flex-row sm:justify-end">
+          <Button variant="ghost" onClick={onClose}>Cancel</Button>
+          <Button
+            disabled={!date || !time}
+            onClick={() => {
+              onClose();
+              void navigate({ to: '/tour-assistant', search: { unitId, date, time } });
+            }}
+          >
+            Continue to AI Tour Assistant
+          </Button>
+        </div>
       </div>
     </Dialog>
   );

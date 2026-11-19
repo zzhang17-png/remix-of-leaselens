@@ -24,6 +24,7 @@ import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as RealListingsRouteImport } from './routes/real-listings'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SavedRouteImport } from './routes/saved'
+import { Route as TourAssistantRouteImport } from './routes/tour-assistant'
 import { Route as VerificationRouteImport } from './routes/verification'
 import { Route as ApartmentsBuildingIdRouteImport } from './routes/apartments.$buildingId'
 import { Route as ApiLeaseChatRouteImport } from './routes/api.lease-chat'
@@ -104,6 +105,11 @@ const SavedRoute = SavedRouteImport.update({
   path: '/saved',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TourAssistantRoute = TourAssistantRouteImport.update({
+  id: '/tour-assistant',
+  path: '/tour-assistant',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const VerificationRoute = VerificationRouteImport.update({
   id: '/verification',
   path: '/verification',
@@ -141,6 +147,7 @@ export interface FileRoutesByFullPath {
   '/real-listings': typeof RealListingsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/saved': typeof SavedRoute
+  '/tour-assistant': typeof TourAssistantRoute
   '/verification': typeof VerificationRoute
   '/apartments/$buildingId': typeof ApartmentsBuildingIdRoute
   '/api/lease-chat': typeof ApiLeaseChatRoute
@@ -162,6 +169,7 @@ export interface FileRoutesByTo {
   '/real-listings': typeof RealListingsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/saved': typeof SavedRoute
+  '/tour-assistant': typeof TourAssistantRoute
   '/verification': typeof VerificationRoute
   '/apartments/$buildingId': typeof ApartmentsBuildingIdRoute
   '/api/lease-chat': typeof ApiLeaseChatRoute
@@ -184,6 +192,7 @@ export interface FileRoutesById {
   '/real-listings': typeof RealListingsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/saved': typeof SavedRoute
+  '/tour-assistant': typeof TourAssistantRoute
   '/verification': typeof VerificationRoute
   '/apartments/$buildingId': typeof ApartmentsBuildingIdRoute
   '/api/lease-chat': typeof ApiLeaseChatRoute
@@ -207,6 +216,7 @@ export interface FileRouteTypes {
     | '/real-listings'
     | '/reset-password'
     | '/saved'
+    | '/tour-assistant'
     | '/verification'
     | '/apartments/$buildingId'
     | '/api/lease-chat'
@@ -228,6 +238,7 @@ export interface FileRouteTypes {
     | '/real-listings'
     | '/reset-password'
     | '/saved'
+    | '/tour-assistant'
     | '/verification'
     | '/apartments/$buildingId'
     | '/api/lease-chat'
@@ -249,6 +260,7 @@ export interface FileRouteTypes {
     | '/real-listings'
     | '/reset-password'
     | '/saved'
+    | '/tour-assistant'
     | '/verification'
     | '/apartments/$buildingId'
     | '/api/lease-chat'
@@ -271,6 +283,7 @@ export interface RootRouteChildren {
   RealListingsRoute: typeof RealListingsRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SavedRoute: typeof SavedRoute
+  TourAssistantRoute: typeof TourAssistantRoute
   VerificationRoute: typeof VerificationRoute
   ApartmentsBuildingIdRoute: typeof ApartmentsBuildingIdRoute
   ApiLeaseChatRoute: typeof ApiLeaseChatRoute
@@ -384,6 +397,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SavedRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tour-assistant': {
+      id: '/tour-assistant'
+      path: '/tour-assistant'
+      fullPath: '/tour-assistant'
+      preLoaderRoute: typeof TourAssistantRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/verification': {
       id: '/verification'
       path: '/verification'
@@ -431,6 +451,7 @@ const rootRouteChildren: RootRouteChildren = {
   RealListingsRoute: RealListingsRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SavedRoute: SavedRoute,
+  TourAssistantRoute: TourAssistantRoute,
   VerificationRoute: VerificationRoute,
   ApartmentsBuildingIdRoute: ApartmentsBuildingIdRoute,
   ApiLeaseChatRoute: ApiLeaseChatRoute,

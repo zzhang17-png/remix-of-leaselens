@@ -8,7 +8,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { defaultPreferences, generateChecklist, seedCommunity } from "./data";
+import { defaultPreferences, generateChecklist, getUnit, seedCommunity } from "./data";
+import { confirmTourBooking, type TourBookingDetails } from './tour-booking';
 import type {
   ChecklistItem,
   CommunityPost,
@@ -90,6 +91,7 @@ interface Ctx {
   updateObservation: (id: string, patch: Partial<Observation>) => void;
   removeObservation: (id: string) => void;
   planTour: (unitId: string, date: string, time: string) => void;
+  confirmTour: (input: TourBookingDetails) => string | null;
   updateTour: (id: string, patch: Partial<Tour>) => void;
   updateChecklistItem: (tourId: string, itemId: string, patch: Partial<ChecklistItem>) => void;
   addChecklistItem: (tourId: string, question: string, topic: string) => void;
@@ -281,6 +283,26 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           if (existing)
             setState((s) => ({ ...s, observations: [...s.observations, existing] }));
         });
+      },
+      confirmTour(input) {
+        const unit = getUnit(input.unitId);
+        if (!unit) return null;
+        const checklist: ChecklistItem[] = generateChecklist(input.unitId).map((q) => ({
+          id: uid(),
+          topic: q.topic,
+          question: q.question,
+          status: "To check",
+          answer: "",
+        }));
+        tools.setState(s => confirmTourBooking(s, unit, { ...input, checklist }));
+        setState((s) => ({
+          ...s,
+          saved: s.saved.some((x) => x.unitId === input.unitId)
+            ? s.saved.map((x) => (x.unitId === input.unitId ? { ...x, status: "Tour planned" } : x))
+            : [...s.saved, { unitId: input.unitId, status: "Tour planned", savedAt: today() }],
+        }));
+        toast("Demo tour confirmed. Confirmation added to your LeaseLens Inbox.");
+        return input.id;
       },
       planTour(unitId, date, time) {
         const checklist: ChecklistItem[] = generateChecklist(unitId).map((q) => ({

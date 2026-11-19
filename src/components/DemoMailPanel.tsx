@@ -8,10 +8,11 @@ import { Button, Field, Textarea, Select, Pill } from './ui';
 import { Dialog } from './Shell';
 import { GmailCommunicationHistory } from './GmailCommunicationHistory';
 type Folder='inbox'|'sent'|'drafts'|'conversations';
-export function DemoMailPanel({propertyUnitId}:{propertyUnitId?:string|undefined}){
+export function DemoMailPanel({propertyUnitId,initialThreadId}:{propertyUnitId?:string|undefined;initialThreadId?:string|undefined}){
  const {state,setState,openAction,notice}=useDemoTools();const [folder,setFolder]=useState<Folder>('inbox');const [selected,setSelected]=useState<string|null>(null);const [analyzed,setAnalyzed]=useState<string|null>(null);const [compose,setCompose]=useState(false);const [unitId,setUnitId]=useState(propertyUnitId??units[0]?.id??'');const [request,setRequest]=useState('Could you clarify availability, all recurring fees, pet policy and parking?');
- const property=units.find(u=>u.id===propertyUnitId);
+ const property=units.find(u=>u.id===propertyUnitId);const handledThread=useRef<string|null>(null);
  useEffect(()=>{if(propertyUnitId&&units.some(u=>u.id===propertyUnitId))setUnitId(propertyUnitId);},[propertyUnitId]);
+ useEffect(()=>{if(!initialThreadId||handledThread.current===initialThreadId||!state.threads.some(t=>t.id===initialThreadId))return;handledThread.current=initialThreadId;setFolder('inbox');setSelected(initialThreadId);},[initialThreadId,state.threads]);
  const thread=state.threads.find(t=>t.id===selected);const draft=state.drafts.find(d=>d.id===selected);const analysis=thread&&analyzed===thread.id?analyzeReply(thread):null;
  const analysisPanel=useRef<HTMLElement>(null);useEffect(()=>{if(analyzed)analysisPanel.current?.scrollIntoView({behavior:'instant',block:'start'});},[analyzed]);
  const threads=state.threads.filter(t=>folder==='conversations'||t.messages.some(m=>m.direction===(folder==='sent'?'outgoing':'incoming')));
