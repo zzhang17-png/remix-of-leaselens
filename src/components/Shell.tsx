@@ -4,6 +4,7 @@ import { useRenter } from "./RenterProvider";
 import { useStore } from "@/lib/store";
 import { Button, Field, Input, Select, Textarea } from "./ui";
 import { cn } from "@/lib/utils";
+import { ProfileMenu } from './ProfileMenu';
 
 const tabs = [
   {to: "/", label: "Discover", icon: "M3 11l9-7 9 7v9H14v-6h-4v6H3z"},
@@ -64,7 +65,7 @@ export function Shell({ children }: { children: ReactNode }) {
               </span>
             </Link>
             <nav aria-label="Main navigation" className="hidden xl:flex xl:items-center xl:gap-1">
-              {tabs.map((t) => (
+              {tabs.filter(t => t.to !== '/profile').map((t) => (
                 <Link
                   key={t.to}
                   to={t.to}
@@ -79,6 +80,7 @@ export function Shell({ children }: { children: ReactNode }) {
                   ) : null}
                 </Link>
               ))}
+              <ProfileMenu/>
               <details className="relative"><summary className={cn("flex min-h-10 cursor-pointer items-center justify-center rounded-lg px-3 py-2 text-sm font-medium", ["/my-space","/community","/verification","/problem"].includes(pathname) ? "bg-secondary text-secondary-foreground" : "text-muted-foreground hover:bg-secondary/60")}>More</summary><div className="absolute right-0 top-full z-40 grid w-48 gap-1 rounded-lg border border-border bg-card p-2 shadow-[var(--shadow-float)]"><Link to="/my-space" className="px-3 py-2 text-sm">My Space</Link><Link to="/community" className="px-3 py-2 text-sm">Community</Link><Link to="/verification" className="px-3 py-2 text-sm">Verification</Link><Link to="/problem" className="px-3 py-2 text-sm">The Problem</Link></div></details>
               <Link to="/leasing-insights" className="inline-flex min-h-10 items-center justify-center rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground data-[status=active]:bg-secondary data-[status=active]:text-secondary-foreground">Leasing Insights</Link>
             </nav>
@@ -100,7 +102,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <main className="px-4 py-5">{children}</main>
 
       <nav className="bottom-nav xl:hidden fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-border bg-card">
-        {tabs.map((t) => (
+        {tabs.filter(t => t.to !== '/profile').map((t) => (
           <Link
             key={t.to}
             to={t.to}
@@ -111,6 +113,7 @@ export function Shell({ children }: { children: ReactNode }) {
             {t.label}
           </Link>
         ))}
+        <ProfileMenu mobile/>
       </nav>
 
       <div className="pointer-events-none fixed inset-x-0 bottom-20 z-40 flex flex-col items-center gap-2 px-4 md:bottom-6">

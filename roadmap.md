@@ -1,4 +1,5 @@
 # Lease Lens AI discovery
+- [x] Replace results logo and remove duplicate entry filter state; verified homepage return, expandable budget/bedroom/pet updates, Profile hover bridge, keyboard/Escape/outside dismissal, touch toggling, separate pages, old tab URL compatibility and actual unit contact handoff. Focused regression suites passed; no external actions.
 - [x] Move Mail and Calendar into Profile tabs; verified actual apartment contact handoff, legacy redirects, draft persistence, Calendar controls, original preferences/privacy and desktop/mobile/tablet navigation. All 56 focused tests passed; no external sends or event creation.
 - [x] Streamline results with shared editable search, Discover history, directly weighted priority chips and compact building cards; verified edits, priority ranking, history reopening, honest USC alternatives, 300×220 desktop photos and 200px mobile photos. Relevant regression suites passed; live destination distances remain unavailable as previously recorded.
 - [x] Add compact SVG LeaseLens branding and five timed examples; verified visible backspacing, focus, reduced motion, Search/Enter and mobile overflow.

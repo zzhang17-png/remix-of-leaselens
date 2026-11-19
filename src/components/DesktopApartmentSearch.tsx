@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { ArrowLeft, House, RotateCcw, SlidersHorizontal } from 'lucide-react';
+import { ArrowLeft, RotateCcw, SlidersHorizontal } from 'lucide-react';
+import { LeaseLensLogo } from './LeaseLensLogo';
 import { useWorkspace } from './ApartmentWorkspace';
 import { useStore } from '@/lib/store';
 import { units } from '@/lib/data';
@@ -50,7 +51,7 @@ export function DesktopApartmentSearch({ onClose }: { onClose?: () => void; onVo
   const text = activeTurn?.parts.filter(part => part.type === 'text').map(part => part.text).join('\n') ?? '';
   return <div className="desktop-ai flex flex-col bg-background">
     <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border bg-card px-5 py-3">
-      <div className="flex items-center gap-2 text-primary"><House className="size-6"/><h1 className="text-lg font-semibold">LeaseLens</h1></div>
+      <Link to="/" onClick={onClose} aria-label="LeaseLens homepage" className="flex items-center gap-2 text-primary"><LeaseLensLogo/></Link>
       <div className="flex items-center gap-2"><Pill tone="sage">Local demo</Pill>{onClose ? <Button variant="ghost" size="sm" onClick={onClose}><ArrowLeft className="size-4"/>Back</Button> : <Link to="/" className="inline-flex min-h-10 items-center gap-2 text-sm"><ArrowLeft className="size-4"/>Discover</Link>}</div>
     </header>
     <main ref={main} aria-label="Apartment search content" className="desktop-ai-main min-h-0 flex-1 overflow-y-auto">

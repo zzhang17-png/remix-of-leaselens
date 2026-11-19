@@ -6,5 +6,5 @@ export const profileSearchSchema = z.object({
 });
 
 export function profileToolSearch(tab: 'mail' | 'calendar', unitId?: string) {
-  return profileSearchSchema.parse({ tab, ...(unitId ? { unitId } : {}) });
+  return { to: tab === 'mail' ? '/demo-mail' as const : '/demo-calendar' as const, search: unitId ? { unitId } : {} };
 }
