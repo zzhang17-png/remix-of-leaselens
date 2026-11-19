@@ -50,3 +50,4 @@
 - Separate nearby-clause modifiers from apartment requirements in pure parsing, and derive the editable search request from question-aware history so clarification answers cannot replace it.
 
 - Search views share root conversation criteria and message-bound results; publish housing candidates before bounded Places resolution, validate chain place identities, and stage priority edits until explicit apply so missing destinations never hide housing results.
+- Search card distance summaries use shared coordinate assessments; named-address businesses require the same identity validation as chains, and search pet evidence reuses the unit policy helper to prevent unsupported confirmations.

@@ -7,6 +7,7 @@ import { amenityEvidence } from './search-amenities';
 import { proximitySchema, proximityLimitation, assessProximity, type ProximityAssessment, type ProximityResolution } from './search-proximity';
 import { assessDestinations, compareProximity, destinationRequests } from './multi-proximity';
 import { requiredCriteria } from './search-priorities';
+import { petPermission } from './discover-policies';
 
 export const criteriaSchema = z.object({
   importance: z.record(z.string(), z.enum(['must', 'high', 'flexible'])).optional(),
@@ -116,16 +117,12 @@ export function searchApartments(
       else if (unit.commuteMin > criteria.commuteMax)
         violations.push("Estimated demo-workplace commute exceeds limit");
     }
-    const policy = unit.petPolicy.toLowerCase();
     if (criteria.pet !== "any") {
-      if (!policy.trim() || /unknown|not listed|needs confirmation/.test(policy)) {
+      const permission = petPermission(unit, criteria.pet);
+      if (permission === 'unknown') {
         unknowns.push("Pet policy needs confirmation.");
         if (criteria.confirmedPetsOnly) violations.push("Pet eligibility not confirmed");
-      } else if (criteria.pet === "dogs" && /cats only|no dogs/.test(policy))
-        violations.push("Dogs not permitted");
-      else if (criteria.pet === "cats" && /dogs only|no cats/.test(policy))
-        violations.push("Cats not permitted");
-      else if (/no pets|not allowed/.test(policy)) violations.push("Pets not permitted");
+      } else if (permission === 'unmet') violations.push(criteria.pet === 'dogs' ? 'Dogs not permitted' : criteria.pet === 'cats' ? 'Cats not permitted' : 'Pets not permitted');
       else reasons.push(`Pet policy: ${unit.petPolicy}`);
     }
     if (criteria.parking) {
@@ -166,7 +163,7 @@ export function searchApartments(
     }
     if (criteria.budget !== null)
       reasons.push(
-        `Within ${money(criteria.budget)} ${criteria.budgetBasis === "rent" ? "base-rent" : "all-in"} ceiling on known costs`,
+        unit.cost.rent === null ? 'Base rent unlisted; budget eligibility needs confirmation' : criteria.budgetBasis === 'total' && cost.incomplete ? `Known monthly subtotal under ${money(criteria.budget)}; total-budget eligibility needs confirmation` : `Within ${money(criteria.budget)} ${criteria.budgetBasis === "rent" ? "base-rent" : "estimated monthly total"} ceiling on known costs`,
       );
     if (criteria.beds !== null) reasons.push(`${unit.beds}-bedroom layout`);
     const light = lightOf(unit, scenarios[unit.id]);

@@ -5,6 +5,7 @@ import { amenityEvidence } from './search-amenities';
 import type { CostAssumptions, Unit } from './types';
 import { destinationRequests, joinDestinations } from './multi-proximity';
 import type { ProximityAssessment } from './search-proximity';
+import { petPermission } from './discover-policies';
 
 export type Importance = 'must' | 'high' | 'flexible';
 export const importanceLabels: Record<Importance, string> = { must: 'Must-have', high: 'High priority', flexible: 'Flexible' };
@@ -83,9 +84,7 @@ export function priorityEvidence(unit: Unit, c: SearchCriteria, key: string, ass
     return price > (c.budget ?? Infinity) ? 'unmet' : c.budgetBasis === 'total' && cost.unknowns.length ? 'unknown' : 'confirmed';
   }
   if (key === 'pet') {
-    const p = unit.petPolicy.toLowerCase();
-    if (!p.trim() || /unknown|not listed|needs confirmation/.test(p)) return 'unknown';
-    return /no pets|not allowed/.test(p) || c.pet === 'dogs' && /cats only|no dogs/.test(p) || c.pet === 'cats' && /dogs only|no cats/.test(p) ? 'unmet' : 'confirmed';
+    return petPermission(unit, c.pet);
   }
   if (key === 'parking') {
     const p = unit.parkingPolicy.toLowerCase();

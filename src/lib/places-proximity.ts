@@ -69,11 +69,13 @@ export function resolvePlacesPayload(payload: unknown, input: PlacesProximityInp
   if (!parsed.success) return { ...base, status: 'failed', branches: [], candidates: [], message: 'Google Places returned an unreadable response. Distances were not calculated; try the lookup again.' };
   const category = /^(?:parks?|church(?:es)?|caf[eé]s?|restaurants?|pharmac(?:y|ies)|grocery stores?|supermarkets?|gyms?|ice cream shops?|metro stations?)$/i.test(input.request.destination);
   const specific = input.request.kind === 'specific' || isSpecificDestination(input.request.destination);
-  const identity = namedChainIdentity(input.request.destination);
+  const business = input.request.destination.split(/\s+at\s+\d/i)[0]?.trim() ?? '';
+  const identity = namedChainIdentity(business);
   const knownChain = /^(?:wholefoodsmarket|vons|ralphs|traderjoes|target|costco|starbucks|cvspharmacy|walgreens)$/.test(identity);
   const identityMatch = (name: string) => namedChainIdentity(name) === identity;
   const chain = !specific && !category && (knownChain || (parsed.data.places ?? []).some(p => identityMatch(p.displayName.text)));
-  const accepted = (parsed.data.places ?? []).filter(p => !chain || identityMatch(p.displayName.text));
+  const namedAddress = specific && !/^\d/.test(business) && Boolean(business);
+  const accepted = (parsed.data.places ?? []).filter(p => !(chain || namedAddress) || identityMatch(p.displayName.text));
   const branches = accepted.map(place => placeBranchSchema.parse({
     id: place.id,
     name: place.displayName.text,
@@ -88,6 +90,7 @@ export function resolvePlacesPayload(payload: unknown, input: PlacesProximityInp
   const typeMatch = (parsed.data.places ?? []).some(p => p.types?.some(type => type.replaceAll('_', '').includes(requested.replace(/s$/, ''))));
   const ambiguousName = !specific && input.request.kind !== 'multiple' && !category && !chain && !typeMatch && branches.length > 1 && (named.length === 0 || names.size > 1);
   if (ambiguousName) return { ...base, status: 'ambiguous', branches: [], candidates: branches.slice(0, 5), message: `Several places could mean “${input.request.destination}”. Choose an exact destination, or clarify that any matching branch or category is acceptable.` };
+  if (!specific && !category && !chain && !typeMatch && input.request.kind !== 'multiple') return { ...base, status: 'not_found', branches: [], candidates: [], message: `No verified ${input.request.destination} business was found. No similarly named business was substituted; apartment requirements are unchanged.` };
   if (specific) {
     const streetNumber = input.request.destination.match(/\b(\d{1,6})\s+\S+/)?.[1];
     const exactNumber = streetNumber ? branches.filter(branch => branch.address.match(/^\s*(\d{1,6})\b/)?.[1] === streetNumber) : [];

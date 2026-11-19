@@ -33,6 +33,14 @@ export type ProximityResolution = z.infer<typeof proximityResolutionSchema>;
 export type DestinationAssessment = ReturnType<typeof assessProximity> & { destination?: string; radiusMi?: number };
 export type ProximityAssessment = DestinationAssessment & { assessments?: DestinationAssessment[] };
 
+/** Card summaries only expose distances computed from verified coordinate evidence. */
+export function proximityCardSummary(assessment: DestinationAssessment, destination: string) {
+  if ('branch' in assessment && 'distanceMi' in assessment && Number.isFinite(assessment.distanceMi)) {
+    return `${assessment.branch.name} · ${assessment.distanceMi.toFixed(1)} miles away · straight-line distance`;
+  }
+  return `${destination} distance unavailable`;
+}
+
 const DISTANCE = String.raw`(\d+(?:\.\d+)?|half(?:\s+a)?|a\s+half)`;
 const UNITS = String.raw`(miles?|mi\b|kilometers?|km\b)`;
 const DESTINATION_END = String.raw`(?=\s+(?:with|under|for under|including|based on|that fits|within|in\s+(?:dtla|downtown\s+(?:la|los angeles)|little tokyo|arts district|south park|financial district))\b|\s+and\s+(?:a\s+|an\s+)?(?:gym|pool|parking|balcony)\b|[,.!?]|$)`;

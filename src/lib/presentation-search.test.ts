@@ -6,6 +6,8 @@ import { conversationalTurn, conversationalRecommendations, emptyConversation, p
 import { destinationRequests } from './multi-proximity';
 import { resolvePlacesPayload } from './places-proximity';
 import { mustHaveGaps, priorityItems, removePreference } from './search-priorities';
+import { assessDestinations } from './multi-proximity';
+import { proximityCardSummary } from './search-proximity';
 
 const units = realUnitsFromDataset(dataset);
 const query = 'Find a pet-friendly, two-bedroom apartment in Downtown Los Angeles under $3,500 per month, preferably near Whole Foods.';
@@ -58,4 +60,58 @@ it('removes preferences explicitly and preserves the next destination priority',
   expect(removed.amenities).toEqual([]);
   expect(removed.proximity?.destination).toBe('park');
   expect(removed.importance?.['proximity']).toBe('high');
+});
+it('keeps destination modifiers out of apartment bedrooms and location', () => {
+  const turn = conversationalTurn('Find an apartment in DTLA near Two Bedrooms Studio', emptyCriteria, emptyConversation, emptyCriteria);
+  expect(turn.criteria.beds).toBeNull();
+  expect(turn.criteria.location).toBe('Downtown LA');
+  expect(turn.criteria.proximity?.destination).toBe('Two Bedrooms Studio');
+});
+it('preserves all extracted preferences through total-budget clarification', () => {
+  const first = conversationalTurn(query, emptyCriteria, emptyConversation, emptyCriteria);
+  const next = conversationalTurn('All-inclusive', first.criteria, first.preferences, emptyCriteria);
+  expect(next.criteria).toEqual({ ...first.criteria, budgetBasis: 'total' });
+  expect(next.preferences.pending).toBe('none');
+  expect(next.preferences.budgetConfirmed).toBe(true);
+});
+it('does not substitute a single similarly named result for an unfamiliar business', () => {
+  const found = resolvePlacesPayload({ places: [{ id: 'other', displayName: { text: 'Coffee near Zora Noodle Lab' }, formattedAddress: 'Test address', location: { latitude: 34.045, longitude: -118.25 } }] }, { request: { destination: 'Zora Noodle Lab', radiusMi: 1, mode: 'near' }, location: '' });
+  expect(found.status).toBe('not_found');
+  expect(found.branches).toEqual([]);
+});
+it('calculates each apartment distance to its own nearest verified branch', () => {
+  const a = units[0], b = units.find(u => u.buildingId !== a?.buildingId);
+  if (!a || !b || a.latitude === undefined || a.longitude === undefined || b.latitude === undefined || b.longitude === undefined) throw new Error('Missing official coordinates');
+  const request = { destination: 'Whole Foods', radiusMi: 1, mode: 'near' as const };
+  const found = resolvePlacesPayload({ places: [a, b].map((u, i) => ({ id: String(i), displayName: { text: 'Whole Foods Market' }, formattedAddress: 'Coordinate test fixture', location: { latitude: u.latitude, longitude: u.longitude } })) }, { request, location: 'Downtown LA' });
+  expect(found.status).toBe('resolved');
+  expect(found.candidates).toEqual([]);
+  const aa = assessDestinations(a, request, found), bb = assessDestinations(b, request, found);
+  expect('branch' in aa ? aa.branch.id : null).toBe('0');
+  expect('branch' in bb ? bb.branch.id : null).toBe('1');
+  expect('distanceMi' in aa ? aa.distanceMi : null).toBe(0);
+  expect(proximityCardSummary(aa, 'Whole Foods')).toBe('Whole Foods Market · 0.0 miles away · straight-line distance');
+  expect(proximityCardSummary(assessDestinations(a, request, null), 'Whole Foods')).toBe('Whole Foods distance unavailable');
+});
+it('keeps an existing required place required when another place is preferred', () => {
+  const first = conversationalTurn('Find an apartment near Vons', emptyCriteria, emptyConversation, emptyCriteria);
+  const next = conversationalTurn('preferably near Whole Foods', first.criteria, first.preferences, emptyCriteria);
+  expect(priorityItems(next.criteria).filter(i => /proximity|destination:/.test(i.key)).map(i => [i.label, i.importance])).toEqual([['Near Vons', 'must'], ['Near Whole Foods', 'high']]);
+});
+it('allows explicitly required proximity to replace a previously preferred rule', () => {
+  const first = conversationalTurn(query, emptyCriteria, emptyConversation, emptyCriteria);
+  const next = conversationalTurn('must be within 0.5 miles of Whole Foods', first.criteria, first.preferences, emptyCriteria);
+  expect(next.criteria.importance?.['proximity']).toBe('must');
+  expect(next.criteria.proximity?.radiusMi).toBe(0.5);
+  const found = resolvePlacesPayload({ places: [{ id: 'far', displayName: { text: 'Whole Foods Market' }, formattedAddress: 'Coordinate fixture', location: { latitude: 34.10, longitude: -118.25 } }] }, { request: next.criteria.proximity ?? { destination: 'Whole Foods', radiusMi: .5, mode: 'near' }, location: next.criteria.location });
+  expect(personalizedSearch(units, next.criteria, next.preferences, {}, {}, found).matches).toHaveLength(0);
+});
+it('keeps vague pet policies and incomplete monthly budgets unconfirmed', () => {
+  const first = units[0]; if (!first) throw new Error('Missing fixture');
+  const unit = { ...first, petPolicy: 'Contact property for pet details', cost: { ...first.cost, requiredFees: null } };
+  const c = { ...emptyCriteria, pet: 'pet-friendly' as const, budget: 10000, budgetBasis: 'total' as const };
+  expect(mustHaveGaps(unit, c).map(g => [g.key, g.status])).toEqual([['budget', 'unknown'], ['pet', 'unknown']]);
+  const match = personalizedSearch([unit], c, emptyConversation).matches[0];
+  expect(match?.reasons.some(r => r.startsWith('Pet policy:'))).toBe(false);
+  expect(match?.reasons.some(r => r.includes('total-budget eligibility needs confirmation'))).toBe(true);
 });

@@ -102,22 +102,34 @@ export function conversationalTurn(text: string, current: SearchCriteria, previo
     p.flexible = /amenities|gym|pool/.test(t) ? 'amenities' : /size/.test(t) ? 'size' : 'commute';
     acknowledgement = p.flexible === 'amenities' ? "Perfect! I'll prioritize what matters most to you rather than extras like a gym or pool." : p.flexible === 'size' ? 'Understood! Apartment size is flexible; your other must-haves stay in place.' : 'Understood! Commute time is flexible; your budget stays unchanged.';
   }
-  const amount = t.match(/\$\s*([\d,]+)|(?:budget(?:\s+of)?|under|up to)\s+(?:around\s+)?([\d,]{3,})/);
+  const amount = apartmentText.match(/\$\s*([\d,]+)|(?:budget(?:\s+of)?|under|up to)\s+(?:around\s+)?([\d,]{3,})/);
   const budgetText = amount?.[1] ?? amount?.[2];
   if (budgetText) c.budget = Number(budgetText.replaceAll(',', ''));
   if (/total monthly|all.inclusive|(?:including|includes) (utilities|fees)|all.in|rent only|base.rent/.test(t)) { c.budgetBasis = /rent only|base.rent/.test(t) ? 'rent' : 'total'; p.budgetConfirmed = true; p.pending = 'none'; }
-  if (/usc|campus/.test(t)) { c.location = 'Near USC'; c.lifestyle = [...new Set([...c.lifestyle.filter(x => !/USC/.test(x)), 'USC commute: estimate unavailable'])]; }
-  else if (/dtla|downtown (?:los angeles|la)/.test(t)) c.location = 'Downtown LA';
-  for (const location of ['Echo Park', 'Westlake', 'Arts District', 'South Park', 'Little Tokyo', 'Financial District', 'Historic Core']) if (t.includes(location.toLowerCase())) c.location = location;
+  if (/usc|campus/.test(apartmentText)) { c.location = 'Near USC'; c.lifestyle = [...new Set([...c.lifestyle.filter(x => !/USC/.test(x)), 'USC commute: estimate unavailable'])]; }
+  else if (/dtla|downtown (?:los angeles|la)/.test(apartmentText)) c.location = 'Downtown LA';
+  for (const location of ['Echo Park', 'Westlake', 'Arts District', 'South Park', 'Little Tokyo', 'Financial District', 'Historic Core']) if (apartmentText.includes(location.toLowerCase())) c.location = location;
   c.proximity = extractDestinations(text, c.proximity);
+  if (destinationRequests(c.proximity).some(rule => /^(?:usc|(?:the )?usc campus|university of southern california)$/i.test(rule.destination))) {
+    c.location = 'Near USC';
+    c.lifestyle = [...new Set([...c.lifestyle.filter(x => !/USC/.test(x)), 'USC commute: estimate unavailable'])];
+  }
   if (/\b(?:preferably|ideally|nice.to.have)\s+(?:near|close to)/i.test(text)) {
     c.importance = { ...c.importance };
-    for (const [index, rule] of destinationRequests(c.proximity).entries()) c.importance[index === 0 ? 'proximity' : `destination:${rule.destination}`] = 'high';
+    const preferredClause = text.slice(text.search(/\b(?:preferably|ideally|nice.to.have)\s+(?:near|close to)/i));
+    const preferred = destinationRequests(extractDestinations(preferredClause, null)).map(rule => rule.destination);
+    for (const [index, rule] of destinationRequests(c.proximity).entries()) if (preferred.includes(rule.destination)) c.importance[index === 0 ? 'proximity' : `destination:${rule.destination}`] = 'high';
+  }
+  if (/\b(?:must|required|need to be)\s+(?:be\s+)?(?:near|close to|within)/i.test(text)) {
+    const requiredClause = text.slice(text.search(/\b(?:must|required|need to be)\s+(?:be\s+)?(?:near|close to|within)/i));
+    const required = destinationRequests(extractDestinations(requiredClause, null)).map(rule => rule.destination);
+    c.importance = { ...c.importance };
+    for (const [index, rule] of destinationRequests(c.proximity).entries()) if (required.includes(rule.destination)) c.importance[index === 0 ? 'proximity' : `destination:${rule.destination}`] = 'must';
   }
   if (c.proximity && !c.location) c.location = 'Downtown LA';
   if (!/usc|campus|^dtla$|^downtown (?:la|los angeles)$/i.test(c.location)) p.classroom = false;
-  if (/studio/.test(t)) c.beds = 0;
-  const beds = t.match(/\b(\d|one|two|three)[- ]?(?:bedrooms?|beds?|br)\b/); if (beds) c.beds = ({ one: 1, two: 2, three: 3 } as Record<string, number>)[beds[1] ?? ''] ?? Number(beds[1]);
+  if (/studio/.test(apartmentText)) c.beds = 0;
+  const beds = apartmentText.match(/\b(\d|one|two|three)[- ]?(?:bedrooms?|beds?|br)\b/); if (beds) c.beds = ({ one: 1, two: 2, three: 3 } as Record<string, number>)[beds[1] ?? ''] ?? Number(beds[1]);
   if (/any (bedroom|size)|open to studios/.test(t)) c.beds = null;
   if (/sunlight|natural light|sunny|bright/.test(t)) { c.sunlight = /afternoon/.test(t) ? 'afternoon' : /morning/.test(t) ? 'morning' : 'bright'; c.priorities = [...new Set([...c.priorities, 'light' as const])]; }
   if (/sunlight.*(more|over|than|first)|more.*sunlight|prioritize sunlight/.test(t)) { p.lightFirst = true; c.sort = 'relevance'; acknowledgement = 'Sunlight now leads your ranking. Your budget and other requirements stay unchanged; destination-specific commute estimates remain unavailable.'; }

@@ -1,3 +1,7 @@
+# Targeted natural-language search refinement
+- [x] Refine general business identity, apartment-only extraction, per-destination strength and evidence-backed card distances without layout changes.
+- [x] Verify budget clarification, required versus preferred proximity and missing evidence with 109 passing tests in real/demo fixture modes. Signed-in desktop/mobile search preserves $3,500/two bedrooms/pets/DTLA after Rent only and reload, resolves Whole Foods Market at 788 S Grand Ave without branch selection, and displays Pegasus at calculated 0.27 miles (rounded card summary 0.3). No overflow/runtime errors; map interaction verification remains separately blocked below. Nothing published.
+
 # Current search update
 - [x] Validate named-chain identity, keep housing results visible during budget clarification and place resolution, and isolate fresh requests from follow-ups.
 - [x] Add synchronized editable filters, Results / Map / Priorities, explicit apply/remove/clear, and labeled closest alternatives.

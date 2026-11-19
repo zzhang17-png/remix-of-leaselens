@@ -22,16 +22,16 @@ describe('Google Places proximity resolution', () => {
     expect(found.status).toBe('resolved'); expect(found.branches.map(b => b.id)).toEqual(['a', 'b']);
     expect(found.candidates).toEqual([]);
   });
-  it('accepts same-address market departments as one exact destination', () => {
+  it('requires the named market identity even at an exact address', () => {
     const result = resolvePlacesPayload(exactPlaces, input('Whole Foods at 788 S Grand Avenue'));
     expect(result.status).toBe('resolved');
-    expect(result.branches.map(branch => branch.id)).toEqual(['market', 'bakery']);
+    expect(result.branches.map(branch => branch.id)).toEqual(['market']);
     expect(result.candidates).toEqual([]);
   });
   it('ignores nearby parking at a different street number for an exact-address request', () => {
     const result = resolvePlacesPayload({ places: [...exactPlaces.places, place('parking', 'WHOLE FOODS PARKING', '770 S Grand Ave, Los Angeles, CA 90014, USA', 34.0465, -118.257)] }, input('Whole Foods at 788 S Grand Avenue'));
     expect(result.status).toBe('resolved');
-    expect(result.branches.map(branch => branch.id)).toEqual(['market', 'bakery']);
+    expect(result.branches.map(branch => branch.id)).toEqual(['market']);
   });
   it('asks for clarification when a specific destination resolves to different addresses', () => {
     const result = resolvePlacesPayload({ places: [exactPlaces.places[0], place('other', 'Whole Foods Market', '788 S Hope St, Los Angeles, CA 90017, USA', 34.043, -118.261)] }, input('Whole Foods at 788 S Grand Avenue'));
