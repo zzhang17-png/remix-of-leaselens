@@ -141,7 +141,7 @@ function UnitPage() {
               <Button size="sm" onClick={() => setTourOpen(true)}>
                 Plan a Tour
               </Button>
-              <Button size="sm" variant="outline" onClick={() => demo.openAction("email",unit.id)}><Mail className="size-4"/>Draft Email</Button>
+              <Link to="/profile" search={{tab:"mail",unitId:unit.id}} className="inline-flex min-h-9 items-center justify-center gap-2 rounded-lg border border-border px-3 text-sm font-medium"><Mail className="size-4"/>Contact property with LeaseLens Mail</Link>
               <Button size="sm" variant="ghost" onClick={() => setNotInterested(true)}>
                 Not Interested
               </Button>

@@ -275,7 +275,7 @@ function ToursTab() {
                 >
                   Mark {t.completed ? "upcoming" : "completed"}
                 </Button>
-                {!t.date && <Link to="/demo-calendar" className="inline-flex min-h-11 items-center text-primary">Choose date & time</Link>}
+                {!t.date && <Link to="/profile" search={{tab:"calendar"}} className="inline-flex min-h-11 items-center text-primary">Choose date & time</Link>}
                 <Button size="sm" variant="ghost" onClick={() => setSharing(t.id)}>
                   Share
                 </Button>

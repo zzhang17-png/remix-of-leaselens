@@ -63,13 +63,13 @@ export function Shell({ children }: { children: ReactNode }) {
                 </span>
               </span>
             </Link>
-            <nav className="hidden xl:flex xl:items-center xl:gap-1">
+            <nav aria-label="Main navigation" className="hidden xl:flex xl:items-center xl:gap-1">
               {tabs.map((t) => (
                 <Link
                   key={t.to}
                   to={t.to}
                   activeOptions={{ exact: t.to === "/" }}
-                  className="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary/60 data-[status=active]:bg-secondary data-[status=active]:text-secondary-foreground"
+                  className="inline-flex min-h-10 items-center justify-center rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary/60 data-[status=active]:bg-secondary data-[status=active]:text-secondary-foreground"
                 >
                   {t.label}
                   {t.to === "/compare" && state.compare.length > 0 ? (
@@ -79,15 +79,14 @@ export function Shell({ children }: { children: ReactNode }) {
                   ) : null}
                 </Link>
               ))}
-              <Link to="/demo-mail" className="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground data-[status=active]:bg-secondary data-[status=active]:text-secondary-foreground">Mail</Link>
-              <Link to="/demo-calendar" className="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground data-[status=active]:bg-secondary data-[status=active]:text-secondary-foreground">Calendar</Link>
-              <details className="relative"><summary className="cursor-pointer px-3 py-2 text-sm font-medium text-muted-foreground">More</summary><div className="absolute right-0 top-full z-40 grid w-48 gap-1 rounded-lg border border-border bg-card p-2 shadow-[var(--shadow-float)]"><Link to="/my-space" className="px-3 py-2 text-sm">My Space</Link><Link to="/community" className="px-3 py-2 text-sm">Community</Link><Link to="/verification" className="px-3 py-2 text-sm">Verification</Link><Link to="/problem" className="px-3 py-2 text-sm">The Problem</Link></div></details>
-              <Link to="/leasing-insights" className="rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground data-[status=active]:bg-secondary data-[status=active]:text-secondary-foreground">Leasing Insights</Link>
+              <details className="relative"><summary className={cn("flex min-h-10 cursor-pointer items-center justify-center rounded-lg px-3 py-2 text-sm font-medium", ["/my-space","/community","/verification","/problem"].includes(pathname) ? "bg-secondary text-secondary-foreground" : "text-muted-foreground hover:bg-secondary/60")}>More</summary><div className="absolute right-0 top-full z-40 grid w-48 gap-1 rounded-lg border border-border bg-card p-2 shadow-[var(--shadow-float)]"><Link to="/my-space" className="px-3 py-2 text-sm">My Space</Link><Link to="/community" className="px-3 py-2 text-sm">Community</Link><Link to="/verification" className="px-3 py-2 text-sm">Verification</Link><Link to="/problem" className="px-3 py-2 text-sm">The Problem</Link></div></details>
+              <Link to="/leasing-insights" className="inline-flex min-h-10 items-center justify-center rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground data-[status=active]:bg-secondary data-[status=active]:text-secondary-foreground">Leasing Insights</Link>
             </nav>
           </div>
           <div className="flex items-center gap-2">
+            <details className="relative xl:hidden"><summary className={cn("flex min-h-10 cursor-pointer items-center rounded-lg px-2 text-xs font-medium", ["/my-space","/community","/verification","/problem"].includes(pathname) ? "bg-secondary text-secondary-foreground" : "text-muted-foreground")}>More</summary><div className="absolute right-0 top-full z-40 grid w-48 gap-1 rounded-lg border border-border bg-card p-2 shadow-[var(--shadow-float)]"><Link to="/my-space" className="px-3 py-2 text-sm">My Space</Link><Link to="/community" className="px-3 py-2 text-sm">Community</Link><Link to="/verification" className="px-3 py-2 text-sm">Verification</Link><Link to="/problem" className="px-3 py-2 text-sm">The Problem</Link></div></details>
             <Link to="/leasing-insights" className="rounded-lg px-2 py-2 text-xs font-medium text-muted-foreground data-[status=active]:bg-secondary data-[status=active]:text-secondary-foreground xl:hidden">Leasing Insights</Link>
-            <span className="rounded-full border border-border bg-card px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
+            <span className="hidden sm:inline-flex rounded-full border border-border bg-card px-2.5 py-1 text-[11px] font-medium text-muted-foreground">
               {pathname === '/real-listings' ? 'User-supplied data' : pathname === '/gmail-extension' ? 'Gmail Companion' : 'Demo data'}
             </span>
             {renter.user ? <Link to="/profile" className="hidden">Account</Link> : <Link to="/auth" search={{mode:"login"}} className="hidden">Log In</Link>}
@@ -106,7 +105,7 @@ export function Shell({ children }: { children: ReactNode }) {
             key={t.to}
             to={t.to}
             activeOptions={{ exact: t.to === "/" }}
-            className="flex min-h-14 flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium text-muted-foreground data-[status=active]:text-primary"
+            className="flex min-h-14 flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium text-muted-foreground data-[status=active]:bg-secondary data-[status=active]:text-secondary-foreground rounded-lg"
           >
             <Icon d={t.icon} />
             {t.label}

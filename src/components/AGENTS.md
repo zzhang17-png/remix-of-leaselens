@@ -3,3 +3,4 @@
 - Resolve explicit furniture status through its shared helper; missing values remain Not Specified and simulations or images never establish inclusion.
 - Keep Discover placeholder animation presentation-only through a pure timed sequence; its entry filters exclude location so a removed dropdown cannot append hidden criteria.
 - Share the compact search bar across Discover and results; isolate horizontal search-result cards from manual browsing cards, and reopen validated message snapshots through the root chat owner without clearing history.
+- Embed existing Mail and Calendar panels in URL-selected Profile tabs with unit-ID handoff and legacy redirects; root tool state stays unchanged to preserve communication and tour records.
