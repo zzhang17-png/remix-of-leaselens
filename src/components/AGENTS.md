@@ -6,3 +6,4 @@
 - Use Profile dropdown links to separate existing Mail and Calendar routes; preserve old tab URLs through redirects and unit-ID handoff without changing root tool state.
 - Profile dropdown exposes existing Preferences and Tours & Notes through validated section URLs on the legacy page; Saved shortcuts use the canonical saved route and existing root store.
 - Keep the account avatar at the header's right edge; personal Verification stays in its menu, while the unchanged problem narrative lives within Leasing Insights with a legacy URL redirect.
+- Render nearby-place markers through the shared pure marker module as one consistent pin distinct from apartment price badges; keep place names off the map canvas and reveal name plus calculated distance only in a click popup.

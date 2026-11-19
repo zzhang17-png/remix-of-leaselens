@@ -9,7 +9,7 @@ import { partitionMapListings, unitCount, type MappedBuilding } from '@/lib/map-
 import { moneyOrNA } from '@/lib/cost';
 import { useStore } from '@/lib/store';
 import { SafeImage } from '@/components/SafeImage';
-import type { PlaceBranch } from '@/lib/search-proximity';
+import { destinationPopupHtml, placeMarkerSize, placeMarkerSvg, type MapPlace } from '@/lib/map-place-markers';
 import { Button, Pill } from '@/components/ui';
 
 let mapsPromise: Promise<void> | null = null;
@@ -70,8 +70,18 @@ function markerIcon(text: string, selected = false, cluster = false): google.map
   };
 }
 
-function fitMapToListings(map: google.maps.Map, listings: MappedBuilding[]) {
-  if (!listings.length) return;
+/** Every nearby place shares this one pin so it never reads as an apartment price badge. */
+function placeMarkerIcon(): google.maps.Icon {
+  const svg = placeMarkerSvg(cssColor('--sun') || '#E8C36B', cssColor('--sun-foreground') || '#5C4526');
+  const size = placeMarkerSize();
+  return {
+    url: `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`,
+    scaledSize: new google.maps.Size(size.width, size.height),
+    anchor: new google.maps.Point(size.anchorX, size.anchorY),
+  };
+}
+
+function fitMapToListings(map: google.maps.Map, listings: MappedBuilding[]) {  if (!listings.length) return;
   if (listings.length === 1) {
     const first = listings[0];
     if (!first) return;
@@ -98,7 +108,7 @@ export function GoogleApartmentMap({
   selectedId: string | null;
   onSelect: (id: string) => void;
   buildingMode?: boolean;
-  destinations?: PlaceBranch[];
+  destinations?: MapPlace[];
 }) {
   const container = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<google.maps.Map | null>(null);
@@ -178,11 +188,31 @@ export function GoogleApartmentMap({
     };
   }, [map, resultSignature, selectedId]);
 
-  const destinationSignature = destinations.map(b => `${b.id}:${b.latitude},${b.longitude}`).join('|');
+  const destinationSignature = destinations.map(b => `${b.id}:${b.latitude},${b.longitude}:${Number.isFinite(b.distanceMi) ? b.distanceMi : ''}`).join('|');
   useEffect(() => {
     if (!map || !selected || dismissed) return;
-    const markers = destinations.map(branch => new google.maps.Marker({ map, position: { lat: branch.latitude, lng: branch.longitude }, title: `${branch.name} · ${branch.address}`, label: branch.name, zIndex: 1100 }));
-    return () => markers.forEach(marker => marker.setMap(null));
+    const popup = new google.maps.InfoWindow({ ariaLabel: 'Nearby place details', maxWidth: 260 });
+    const markers = destinations.map(branch => {
+      const marker = new google.maps.Marker({
+        map,
+        position: { lat: branch.latitude, lng: branch.longitude },
+        title: `${branch.name} · ${branch.address}`,
+        icon: placeMarkerIcon(),
+        zIndex: 1100,
+      });
+      marker.addListener('click', () => {
+        popup.setContent(destinationPopupHtml(branch));
+        popup.open({ anchor: marker, map, shouldFocus: false });
+      });
+      return marker;
+    });
+    return () => {
+      popup.close();
+      markers.forEach(marker => {
+        google.maps.event.clearInstanceListeners(marker);
+        marker.setMap(null);
+      });
+    };
   }, [map, selectedId, destinationSignature, dismissed]);
 
   useEffect(() => setDismissed(false), [selectedId]);

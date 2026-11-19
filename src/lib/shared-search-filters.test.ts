@@ -41,6 +41,11 @@ it('high preferences outweigh nice-to-haves but neither excludes apartment candi
 it('map destinations remain empty with no selected apartment assessment',()=>{
  expect(matchedMapDestinations(null)).toEqual([]);
 });
+it('map destinations carry the calculated distance used by the place popup',()=>{
+ const branch={id:'wf',name:'Whole Foods Market',address:'100 Test St',latitude:34.045,longitude:-118.25};
+ const assessment={status:'confirmed' as const,label:'ok',branch,distanceMi:0.345,assessments:[{status:'confirmed' as const,label:'ok',branch,distanceMi:0.345},{status:'unknown' as const,label:'nope'}]};
+ expect(matchedMapDestinations(assessment)).toEqual([{ ...branch, distanceMi:0.345 }]);
+});
 it('species, parking inclusion, and five-plus bedrooms retain exact manual semantics',()=>{
  const c=applyFilterPatch(emptyCriteria,{pets:'both',parking:'included',beds:'5+'});
  expect(c).toMatchObject({pet:'both',parkingChoice:'included',beds:5,bedsMin:5});
