@@ -7,7 +7,7 @@ import { usePrivateCosts } from './PrivateCostProvider';
 import { useRenter } from './RenterProvider';
 import { Button, Field, Input, Select, Textarea, Pill } from './ui';
 
-export function FeeAnswerEditor({ initial, suggestion, existing, save, cancel }: { initial?: FeeAnswer | null; suggestion?: FeeSuggestion; existing?: FeeAnswer | null; save: (answer: FeeAnswer) => Promise<boolean>; cancel: () => void }) {
+export function FeeAnswerEditor({ initial, suggestion, existing, save, cancel }: { initial?: FeeAnswer | null; suggestion?: FeeSuggestion; existing?: FeeAnswer | null | undefined; save: (answer: FeeAnswer) => Promise<boolean>; cancel: () => void }) {
   const [amount, setAmount] = useState(initial ? String(initial.amount) : suggestion?.amount === null || suggestion?.amount === undefined ? '' : String(suggestion.amount));
   const [frequency, setFrequency] = useState(initial?.frequency ?? suggestion?.frequency ?? '');
   const [due, setDue] = useState(initial ? String(initial.dueAtMoveIn) : '');
@@ -18,6 +18,8 @@ export function FeeAnswerEditor({ initial, suggestion, existing, save, cancel }:
   const [error, setError] = useState(''); const [saving, setSaving] = useState(false);
   const isDeposit = suggestion?.key.includes('Deposit') || /deposit/i.test(quote);
   const confirm = async () => {
+    if (/depends|screening|subject to|up to|may|estimated/i.test(conditions)) { setError('This quote is conditional. Leave it open until the exact fee is confirmed, then update the conditions.'); return; }
+    if (isDeposit && frequency !== 'one-time') { setError('Confirm deposits as one-time charges.'); return; }
     if (!amount.trim() || !frequency || !due || (isDeposit && !refundable)) { setError('Enter the amount, payment frequency, move-in timing and deposit refundability.'); return; }
     const parsed = feeAnswerSchema.safeParse({ amount: Number(amount), frequency, dueAtMoveIn: due === 'true', refundable: refundable ? refundable === 'true' : null, quoteDate: date, conditions, quote });
     if (!parsed.success) { setError('Enter a non-negative amount and the quote date.'); return; }

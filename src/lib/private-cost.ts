@@ -10,9 +10,16 @@ export const feeAnswerSchema = z.object({
   conditions: z.string().max(2000), quote: z.string().max(4000),
 });
 export type FeeAnswer = z.infer<typeof feeAnswerSchema>;
-export const costQuestionSchema = z.object({ id: z.string().min(1).max(100), key: z.enum(feeKeys).nullable(), text: z.string().min(1).max(500), answer: feeAnswerSchema.nullable() });
+export const costQuestionSchema = z.object({ id: z.string().min(1).max(100), key: z.enum(feeKeys).nullable(), text: z.string().min(1).max(500), answer: feeAnswerSchema.nullable() }).superRefine((q, ctx) => {
+  if (!q.answer) return;
+  if (!q.key || /depends|screening|subject to|up to|may|estimated/i.test(q.answer.conditions)) ctx.addIssue({ code: 'custom', message: 'Conditional or unsupported fees must remain unresolved.' });
+  if (q.key?.includes('Deposit') && (q.answer.frequency !== 'one-time' || q.answer.refundable === null)) ctx.addIssue({ code: 'custom', message: 'Confirm deposit timing and refundability.' });
+});
 export type CostQuestion = z.infer<typeof costQuestionSchema>;
-export const notebookSchema = z.object({ questions: z.array(costQuestionSchema).max(100), notes: z.string().max(20000) });
+export const notebookSchema = z.object({ questions: z.array(costQuestionSchema).max(100), notes: z.string().max(20000) }).superRefine((n, ctx) => {
+  const keys = n.questions.filter(q => q.answer && q.key).map(q => q.key);
+  if (new Set(keys).size !== keys.length) ctx.addIssue({ code: 'custom', message: 'Each fee may have only one confirmed quote.' });
+});
 export type CostNotebook = z.infer<typeof notebookSchema>;
 export const emptyNotebook: CostNotebook = { questions: [], notes: '' };
 const labelKeys: Record<string, typeof feeKeys[number]> = { 'Base rent': 'rent', 'Required monthly fees': 'requiredFees', Utilities: 'utilities', Insurance: 'insurance', 'Parking rent': 'parking', 'Pet rent': 'petRent', 'Refundable deposit': 'refundableDeposit', 'Non-refundable deposit': 'nonrefundableDeposit' };
