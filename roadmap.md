@@ -133,3 +133,7 @@
 - [x] Integrate AI comparison and advanced filters, save, compare, and map actions.
 - [x] Verify search, refinement, browser restoration, comparisons, and mobile layout.
 - [x] Finalize conversation shape and history storage: one ongoing conversation saved in this browser.
+# Nearby-place marker styling
+- [x] Give every nearby place one consistent pin in the warm sun color, distinct from apartment price badges; remove always-visible place names and show name plus calculated distance only in a click popup.
+- [x] Carried the already-calculated distance into the map overlay, added 4 focused marker tests plus a distance-passthrough test, and confirmed the served module attaches no text label to place markers while apartment badges, clustering, fit, Show all and selection stay unchanged. Build clean.
+- [ ] Verify the rendered pins and popups on an authorized deployed origin; the sandbox browser cannot load Google Maps ("This page didn't load Google Maps correctly"), so marker appearance and popup opening were not visually confirmed here. Nothing published.
