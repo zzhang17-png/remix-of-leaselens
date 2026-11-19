@@ -1,5 +1,6 @@
 # Lease Lens AI discovery
 - [x] Connect Saved and Compare with an inline saved-home picker, shared three-unit selection and undoable saved removal; verified desktop/mobile selection, deselection, minimum two, three-unit limit, saved retention, Undo and reload. All 46 focused regression tests pass in their intended demo fixture mode; real-inventory selection tests and browser flows pass. Nothing published.
+- [x] Rechecked all 15 saved-building cards and all 66 unit cards in the app's single light theme at desktop and phone widths: individual selection/deselection, heart removal/Undo, all comparison columns and their unit-detail links, saved retention after compare removal, and reload persistence pass with no runtime errors or horizontal overflow.
 - [x] Re-verified every requested tour-booking step on all 66 real units at desktop and phone widths in the app's single light theme, including edited date/time and the opened inbox confirmation; no overflows or browser errors.
 - [x] Replace the unit-page Plan a Tour note dialog with sample date/time availability and an AI Tour Assistant review page.
 - [x] Confirm the simulated tour once, create its canonical Calendar visit, and deliver its details to the simulated LeaseLens Inbox without external actions.
