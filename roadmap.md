@@ -1,4 +1,6 @@
 # Lease Lens AI discovery
+- [ ] Restore real Email and Calendar from the last pre-revert implementation while preserving current features; awaiting confirmation whether to retain named demo accounts or use each renter’s personal accounts.
+- [ ] Verify Email and Calendar separately with explicit confirmation and truthful service results; live sends and event creation require reviewed user approval.
 - [x] Add standalone Leasing Insights with illustrative property switching and the requested analytics sections, preserving all renter tools.
 - [x] Verify navigation, all three mock property switches and laptop/mobile dashboard layout; five tests pass, no page errors or horizontal overflow. Not published.
 - [x] Normalize onboarding to five clean locations, verify address-based building areas, persist the chosen location and share location filtering across Discover, Search and Map without changing listing facts. Artisan on 2nd, STOA and THEA remain DTLA-only because boundaries are uncertain.
