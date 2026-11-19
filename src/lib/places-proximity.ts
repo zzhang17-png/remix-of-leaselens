@@ -46,7 +46,7 @@ const providerPlaceSchema = z.object({
   location: z.object({ latitude: z.number(), longitude: z.number() }),
   types: z.array(z.string()).optional(),
 });
-const providerResponseSchema = z.object({ places: z.array(providerPlaceSchema).max(20).optional() });
+const providerResponseSchema = z.object({ places: z.array(z.unknown()).max(20).optional() });
 
 function addressKey(address: string) {
   return address.toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -67,15 +67,23 @@ export function resolvePlacesPayload(payload: unknown, input: PlacesProximityInp
   const parsed = providerResponseSchema.safeParse(payload);
   const base = resolutionBase(input);
   if (!parsed.success) return { ...base, status: 'failed', branches: [], candidates: [], message: 'Google Places returned an unreadable response. Distances were not calculated; try the lookup again.' };
+  // An incomplete provider row must not discard other verified locations.
+  const places = (parsed.data.places ?? []).flatMap(value => {
+    const place = providerPlaceSchema.safeParse(value);
+    if (!place.success) return [];
+    const coordinates = placeBranchSchema.safeParse({ id: place.data.id, name: place.data.displayName.text, address: place.data.formattedAddress, ...place.data.location });
+    return coordinates.success ? [place.data] : [];
+  });
+  if (parsed.data.places?.length && !places.length) return { ...base, status: 'failed', branches: [], candidates: [], message: 'Google Places returned locations without valid names, addresses or coordinates. No distances were calculated; try the lookup again.' };
   const category = /^(?:parks?|church(?:es)?|caf[eé]s?|restaurants?|pharmac(?:y|ies)|grocery stores?|supermarkets?|gyms?|ice cream shops?|metro stations?)$/i.test(input.request.destination);
   const specific = input.request.kind === 'specific' || isSpecificDestination(input.request.destination);
   const business = input.request.destination.split(/\s+at\s+\d/i)[0]?.trim() ?? '';
   const identity = namedChainIdentity(business);
   const knownChain = /^(?:wholefoodsmarket|vons|ralphs|traderjoes|target|costco|starbucks|cvspharmacy|walgreens)$/.test(identity);
   const identityMatch = (name: string) => namedChainIdentity(name) === identity;
-  const chain = !specific && !category && (knownChain || (parsed.data.places ?? []).some(p => identityMatch(p.displayName.text)));
+  const chain = !specific && !category && (knownChain || places.some(p => identityMatch(p.displayName.text)));
   const namedAddress = specific && !/^\d/.test(business) && Boolean(business);
-  const accepted = (parsed.data.places ?? []).filter(p => !(chain || namedAddress) || identityMatch(p.displayName.text));
+  const accepted = places.filter(p => !(chain || namedAddress) || identityMatch(p.displayName.text));
   const branches = accepted.map(place => placeBranchSchema.parse({
     id: place.id,
     name: place.displayName.text,
@@ -87,7 +95,7 @@ export function resolvePlacesPayload(payload: unknown, input: PlacesProximityInp
   const requested = input.request.destination.toLowerCase().replace(/[^a-z0-9]/g, '');
   const named = branches.filter(b => b.name.toLowerCase().replace(/[^a-z0-9]/g, '').includes(requested));
   const names = new Set(named.map(b => b.name.toLowerCase().replace(/[^a-z0-9]/g, '')));
-  const typeMatch = (parsed.data.places ?? []).some(p => p.types?.some(type => type.replaceAll('_', '').includes(requested.replace(/s$/, ''))));
+  const typeMatch = places.some(p => p.types?.some(type => type.replaceAll('_', '').includes(requested.replace(/s$/, ''))));
   const ambiguousName = !specific && input.request.kind !== 'multiple' && !category && !chain && !typeMatch && branches.length > 1 && (named.length === 0 || names.size > 1);
   if (ambiguousName) return { ...base, status: 'ambiguous', branches: [], candidates: branches.slice(0, 5), message: `Several places could mean “${input.request.destination}”. Choose an exact destination, or clarify that any matching branch or category is acceptable.` };
   if (!specific && !category && !chain && !typeMatch && input.request.kind !== 'multiple') return { ...base, status: 'not_found', branches: [], candidates: [], message: `No verified ${input.request.destination} business was found. No similarly named business was substituted; apartment requirements are unchanged.` };

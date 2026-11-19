@@ -36,7 +36,7 @@ export type ProximityAssessment = DestinationAssessment & { assessments?: Destin
 /** Card summaries only expose distances computed from verified coordinate evidence. */
 export function proximityCardSummary(assessment: DestinationAssessment, destination: string) {
   if ('branch' in assessment && 'distanceMi' in assessment && Number.isFinite(assessment.distanceMi)) {
-    return `${assessment.branch.name} · ${assessment.distanceMi.toFixed(1)} miles away · straight-line distance`;
+    return `${assessment.branch.name} · ${assessment.distanceMi.toFixed(1)} miles away`;
   }
   return `${destination} distance unavailable`;
 }

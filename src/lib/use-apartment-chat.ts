@@ -116,7 +116,8 @@ export function useApartmentChat(visibleIds: string[] | (() => string[]), compar
       messagesRef.current = [...history, { id, role: 'assistant', parts: [{ type: 'text', text: turn.text }, ...(turn.clarify ? [{ type: 'data-question' as const, data: turn.preferences.pending }] : []), provisionalTool] }];
       setMessages(messagesRef.current);
       let proximityResolution: ProximityResolution | null = null;
-      if (!turn.clarify && turn.criteria.proximity) {
+      // Budget/priority clarification does not block independent place evidence.
+      if (turn.criteria.proximity) {
         const resolutions: ProximityResolution[] = [];
         // At most eight deduplicated destinations; sequential lookups keep paid fan-out bounded.
         for (const request of destinationRequests(turn.criteria.proximity)) {
@@ -136,7 +137,12 @@ export function useApartmentChat(visibleIds: string[] | (() => string[]), compar
           }
           if (!resolved) {
             try { resolved = await lookupProximity({ data: { request, location: turn.criteria.location } }); }
-            catch { resolved = failedProximity(request, turn.criteria.location, 'Downtown Los Angeles', 'Sign in to use real Google Places lookups. No destination or distance was verified; your other filters are unchanged.'); }
+            catch (failure) {
+              const detail = failure instanceof Error ? failure.message : 'The Places request failed';
+              resolved = failedProximity(request, turn.criteria.location, 'Downtown Los Angeles', /unauthorized|not authenticated|auth session|jwt|sign.?in/i.test(detail)
+                ? 'Sign in to use real Google Places lookups. No destination or distance was verified; your other filters are unchanged.'
+                : `Google Places lookup could not complete: ${detail.slice(0, 700)}. No destination or distance was verified; your other filters are unchanged.`);
+            }
           }
           if (resolved.status === 'resolved') proximityCache.current.set(cacheKey, resolved);
           resolutions.push(resolved);
@@ -145,7 +151,10 @@ export function useApartmentChat(visibleIds: string[] | (() => string[]), compar
         proximityResolution = first ? { ...first, ...(additional.length ? { additional } : {}) } : null;
       }
       let parts: UIMessage['parts'] = [{ type: 'text', text: turn.text }];
-      if (turn.clarify) parts.push({ type: 'data-question', data: turn.preferences.pending }, provisionalTool);
+      if (turn.clarify) {
+        const recommendations = conversationalRecommendations(units, turn.criteria, turn.preferences, state.costAssumptions, state.sunScenarios, proximityResolution);
+        parts.push({ type: 'data-question', data: turn.preferences.pending }, { ...provisionalTool, output: { matchedIds: recommendations.map(m => m.unit.id), criteria: turn.criteria, personalization: turn.preferences, assumptions: state.costAssumptions, scenarios: state.sunScenarios, proximityResolution } });
+      }
       if (!turn.clarify) {
         const outcome = personalizedSearch(units, turn.criteria, turn.preferences, state.costAssumptions, comparisonMode ? state.compareScenarios : state.sunScenarios, proximityResolution);
         const ordered = idsRef.current.length ? idsRef.current : comparisonMode ? state.compare : typeof visibleIds === 'function' ? visibleIds() : visibleIds;

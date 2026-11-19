@@ -1,3 +1,9 @@
+# Whole Foods lookup debugging
+- [x] Reproduce missing distances: budget clarification skips Places entirely and persists null destination evidence; no provider error appeared in available logs.
+- [x] Resolve Places independently of clarification, retain evidence on cards, handle incomplete provider coordinates and preserve meaningful request errors.
+- [x] Passed 62 real-inventory tests and four demo-mode recommendation regressions; all 66 official units produce nonzero distances using existing coordinate fixtures (Pegasus 0.27 miles). Signed-in browser reproduction confirms budget clarification now attempts the lookup and exposes a deliberately blocked request accurately, without changing the interface. Compilation is clean.
+- [ ] Verify live Places results and rendered calculated card distances on an authorized deployed origin; Google-dependent checks are unsupported in the sandbox, so no live API requests or fabricated browser responses were used. Nothing published.
+
 # Targeted natural-language search refinement
 - [x] Refine general business identity, apartment-only extraction, per-destination strength and evidence-backed card distances without layout changes.
 - [x] Verify budget clarification, required versus preferred proximity and missing evidence with 109 passing tests in real/demo fixture modes. Signed-in desktop/mobile search preserves $3,500/two bedrooms/pets/DTLA after Rent only and reload, resolves Whole Foods Market at 788 S Grand Ave without branch selection, and displays Pegasus at calculated 0.27 miles (rounded card summary 0.3). No overflow/runtime errors; map interaction verification remains separately blocked below. Nothing published.

@@ -28,6 +28,23 @@ describe('Google Places proximity resolution', () => {
     expect(result.branches.map(branch => branch.id)).toEqual(['market']);
     expect(result.candidates).toEqual([]);
   });
+  it('keeps a verified Whole Foods branch when another provider row lacks coordinates', () => {
+    const result = resolvePlacesPayload({ places: [exactPlaces.places[0], { id: 'incomplete', displayName: { text: 'Whole Foods Market' }, formattedAddress: 'Missing coordinate fixture' }] }, input('Whole Foods'));
+    expect(result.status).toBe('resolved');
+    expect(result.branches.map(branch => branch.id)).toEqual(['market']);
+    expect(result.candidates).toEqual([]);
+  });
+  it('does not manufacture coordinates when all provider locations are incomplete', () => {
+    const result = resolvePlacesPayload({ places: [{ id: 'missing', displayName: { text: 'Whole Foods Market' }, formattedAddress: 'Missing coordinate fixture' }] }, input('Whole Foods'));
+    expect(result.status).toBe('failed');
+    expect(result.branches).toEqual([]);
+    expect(result.message).toContain('coordinates');
+  });
+  it('rejects out-of-range provider coordinates without losing a valid market', () => {
+    const result = resolvePlacesPayload({ places: [exactPlaces.places[0], place('invalid', 'Whole Foods Market', 'Invalid coordinate fixture', 134, -118.25)] }, input('Whole Foods'));
+    expect(result.status).toBe('resolved');
+    expect(result.branches.map(branch => branch.id)).toEqual(['market']);
+  });
   it('ignores nearby parking at a different street number for an exact-address request', () => {
     const result = resolvePlacesPayload({ places: [...exactPlaces.places, place('parking', 'WHOLE FOODS PARKING', '770 S Grand Ave, Los Angeles, CA 90014, USA', 34.0465, -118.257)] }, input('Whole Foods at 788 S Grand Avenue'));
     expect(result.status).toBe('resolved');

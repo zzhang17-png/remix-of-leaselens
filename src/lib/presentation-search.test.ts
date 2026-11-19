@@ -90,7 +90,7 @@ it('calculates each apartment distance to its own nearest verified branch', () =
   expect('branch' in aa ? aa.branch.id : null).toBe('0');
   expect('branch' in bb ? bb.branch.id : null).toBe('1');
   expect('distanceMi' in aa ? aa.distanceMi : null).toBe(0);
-  expect(proximityCardSummary(aa, 'Whole Foods')).toBe('Whole Foods Market · 0.0 miles away · straight-line distance');
+  expect(proximityCardSummary(aa, 'Whole Foods')).toBe('Whole Foods Market · 0.0 miles away');
   expect(proximityCardSummary(assessDestinations(a, request, null), 'Whole Foods')).toBe('Whole Foods distance unavailable');
 });
 it('keeps an existing required place required when another place is preferred', () => {
@@ -114,4 +114,27 @@ it('keeps vague pet policies and incomplete monthly budgets unconfirmed', () => 
   const match = personalizedSearch([unit], c, emptyConversation).matches[0];
   expect(match?.reasons.some(r => r.startsWith('Pet policy:'))).toBe(false);
   expect(match?.reasons.some(r => r.includes('total-budget eligibility needs confirmation'))).toBe(true);
+});
+it('calculates nonzero market distances for all 66 official units while budget clarification stays pending', () => {
+  const turn = conversationalTurn(query, emptyCriteria, emptyConversation, emptyCriteria);
+  const request = turn.criteria.proximity;
+  if (!request) throw new Error('Missing Whole Foods request');
+  expect(turn.clarify).toBe(true);
+  expect(turn.preferences.pending).toBe('budget');
+  const found = resolvePlacesPayload({ places: [{ id: 'market', displayName: { text: 'Whole Foods Market' }, formattedAddress: '788 S Grand Ave, Los Angeles, CA 90017, USA', location: { latitude: 34.0461171, longitude: -118.25748 } }] }, { request, location: turn.criteria.location });
+  expect(found.status).toBe('resolved');
+  expect(found.candidates).toEqual([]);
+  expect(units).toHaveLength(66);
+  for (const unit of units) {
+    const assessment = assessDestinations(unit, request, found);
+    expect('distanceMi' in assessment && assessment.distanceMi > 0).toBe(true);
+    expect('branch' in assessment ? assessment.branch.id : null).toBe('market');
+  }
+  const pegasus = units.find(u => u.buildingId === 'dtla-pegasus');
+  if (!pegasus) throw new Error('Missing Pegasus');
+  const assessment = assessDestinations(pegasus, request, found);
+  expect('distanceMi' in assessment ? assessment.distanceMi : null).toBeCloseTo(0.27, 2);
+  const matches = conversationalRecommendations(units, turn.criteria, turn.preferences, {}, {}, found);
+  expect(matches.length).toBeGreaterThan(0);
+  expect(matches.every(m => m.proximity?.assessments?.every(a => 'distanceMi' in a && Number.isFinite(a.distanceMi)))).toBe(true);
 });
