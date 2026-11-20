@@ -16,7 +16,7 @@ import { StoreProvider } from "../lib/store";
 import { Shell } from "../components/Shell";
 import { RenterProvider } from "../components/RenterProvider";
 import { WelcomeJourney } from "../components/WelcomeJourney";
-import { ApartmentWorkspaceProvider } from "../components/ApartmentWorkspace";
+import { ApartmentWorkspaceProvider, useWorkspace } from "../components/ApartmentWorkspace";
 import { DemoToolsProvider } from "../components/DemoToolsProvider";
 import { PrivateCostProvider } from "../components/PrivateCostProvider";
 
@@ -126,6 +126,11 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+function AppShell({ children }: { children: ReactNode }) {
+  const { close } = useWorkspace();
+  return <Shell onHome={close}>{children}</Shell>;
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
@@ -133,10 +138,10 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <RenterProvider><PrivateCostProvider><DemoToolsProvider><StoreProvider>
         <ApartmentWorkspaceProvider>
-          <Shell>
+          <AppShell>
             {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
             <Outlet />
-          </Shell>
+          </AppShell>
         <WelcomeJourney />
         </ApartmentWorkspaceProvider>
         </StoreProvider></DemoToolsProvider></PrivateCostProvider></RenterProvider>

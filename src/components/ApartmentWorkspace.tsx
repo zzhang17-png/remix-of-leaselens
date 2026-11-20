@@ -16,6 +16,7 @@ import { PREFERENCES_CLEARED_EVENT } from '@/lib/privacy-data';
 interface WorkspaceContext {
   chat: ReturnType<typeof useApartmentChat>;
   open: (prompt?: string) => void;
+  close: () => void;
   active: boolean;
   openVoice: () => void;
   discover: DiscoverState;
@@ -109,6 +110,7 @@ export function ApartmentWorkspaceProvider({ children }: { children: ReactNode }
       value={{
         chat,
         open,
+        close,
         active,
         openVoice: () => setVoice(true),
         discover: { ...discover, ...(chat.ready ? criteriaFilters(chat.criteria) : {}) },
