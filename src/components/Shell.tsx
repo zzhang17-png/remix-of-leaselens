@@ -31,7 +31,7 @@ function Icon({ d }: { d: string }) {
   );
 }
 
-export function Shell({ children, onHome }: { children: ReactNode; onHome?: () => void }) {
+export function Shell({ children }: { children: ReactNode }) {
   const { state, toasts, dismissToast } = useStore();
   const renter = useRenter();
   const [feedbackOpen, setFeedbackOpen] = useState(false);
@@ -43,7 +43,7 @@ export function Shell({ children, onHome }: { children: ReactNode; onHome?: () =
       <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur">
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 lg:mx-auto lg:max-w-[1440px] lg:px-10">
           <div className="flex min-w-0 items-center gap-3">
-            <Link to="/" search={{}} onClick={onHome} aria-label="LeaseLens homepage" className="flex min-w-0 items-center gap-2">
+            <Link to="/" className="flex min-w-0 items-center gap-2">
               <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground">
                 <svg
                   viewBox="0 0 24 24"
